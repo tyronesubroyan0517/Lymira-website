@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions'
 import '../styles/global.css'
 import Monogram from '../components/Monogram.astro'
 import Sprig from '../components/Sprig.astro'
+import GiftPopup from '../components/GiftPopup.astro'
 import { site, shelves } from '../data/content.js'
 
 const { title, description, bodyClass = "" } = Astro.props
@@ -99,6 +100,8 @@ const pageTransition = {
       <div class="footer-legal"><p>{site.legal}</p><p>© {new Date().getFullYear()} Lymira Creations. All creations are digital. Nothing is shipped.</p></div>
     </div>
   </footer>
+
+  <GiftPopup />
 
   <script>
     import { boot } from '../scripts/motion.js'

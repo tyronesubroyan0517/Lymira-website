@@ -329,7 +329,46 @@ function teardown() {
   mm = null
 }
 
+// ---------- The welcome gift ----------
+// Shown once per visitor, a moment after their first page opens. Closing it, or
+// claiming the gift, means it does not come back.
+const GIFT_KEY = 'lymira-gift-seen'
+const seen = () => { try { return localStorage.getItem(GIFT_KEY) === '1' } catch { return false } }
+const remember = () => { try { localStorage.setItem(GIFT_KEY, '1') } catch {} }
+function gift() {
+  const dlg = document.getElementById('gift-popup')
+  if (!dlg || dlg.dataset.bound) return
+  dlg.dataset.bound = '1'
+  const close = () => { remember(); dlg.close() }
+  dlg.addEventListener('close', () => { remember(); lenis?.start() })
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-gift-close]')) close() })
+  dlg.querySelector('[data-gift-claim]')?.addEventListener('click', () => setTimeout(close, 300))
+  const form = dlg.querySelector('[data-gift-form]')
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const input = form.querySelector('input[type=email]'), msg = form.querySelector('.gift-msg'), btn = form.querySelector('button')
+    if (!input.checkValidity()) { msg.textContent = 'Please check your email address, it looks incomplete.'; input.focus(); return }
+    btn.disabled = true; msg.textContent = 'Sending…'
+    try {
+      await fetch(dlg.dataset.form, { method: 'POST', mode: 'no-cors', body: new FormData(form) })
+      form.innerHTML = '<p class="gift-done">It’s on its way. Check your inbox (and your promotions folder) in the next few minutes.</p>'
+      remember()
+      setTimeout(() => dlg.close(), 4500)
+    } catch {
+      btn.disabled = false; msg.textContent = 'That didn’t go through. Please try again in a moment.'
+    }
+  })
+  if (seen()) return
+  setTimeout(() => {
+    if (seen() || dlg.open) return
+    lenis?.stop()
+    dlg.showModal()
+    if (!reduce()) gsap.fromTo(dlg.querySelector('.gift-card'), { y: 40, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' })
+  }, 1600)
+}
+
 export function boot() {
+  document.addEventListener('astro:page-load', gift)
   document.addEventListener('astro:page-load', init)
   document.addEventListener('astro:before-swap', teardown)
 }

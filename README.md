@@ -32,6 +32,12 @@ sends the buy button to the Beacons store home page.
 - Shop: the wall of doors links to each shelf
 - Everything calms down when a visitor's device is set to reduce motion
 
+## Welcome gift pop-up
+
+New visitors see the free ebook offer once, a moment after their first page opens
+(`src/components/GiftPopup.astro`). Until `giftForm` in `src/data/content.js` holds an email
+service's sign-up form address, the button opens the ebook's Beacons page.
+
 ## Prices and checkout
 
 - Prices are in US dollars with dirhams beside them, converted at the fixed peg in `src/data/content.js`

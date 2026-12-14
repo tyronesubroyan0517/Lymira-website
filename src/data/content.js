@@ -16,6 +16,9 @@ export const site = {
   domain: 'https://lymiracollective.com',
   store: 'https://beacons.ai/lymiracreations',
   ebook: 'https://shop.beacons.ai/lymiracreations/be879189-4a68-423e-aaa1-6eb85b101e00',
+  // The address of the email sign-up form that sends the free ebook (MailerLite,
+  // Kit and similar services give you one). Leave empty to use the Beacons page.
+  giftForm: '',
   whatsapp: 'https://wa.me/971501799508',
   email: 'hello@lymiracollective.com',
   legal: 'Lymira Creations is a trading name of Lymira FZ-LLC.',

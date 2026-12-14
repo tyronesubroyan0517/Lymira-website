@@ -1,0 +1,36 @@
+---
+// The welcome gift: shown once, on a visitor's first page, a moment after it opens.
+// With site.giftForm set (a sign-up form address from an email service such as
+// MailerLite or Kit), visitors type their email here and the service sends the ebook.
+// Without it, the button opens the ebook's Beacons page, where Beacons asks for the
+// email and delivers the ebook.
+import { site } from '../data/content.js'
+import { asset } from '../lib/assets.js'
+const cover = asset('products/the-last-time-i-came-last')
+const ext = { target: '_blank', rel: 'noopener' }
+---
+<dialog class="gift" id="gift-popup" aria-labelledby="gift-title" data-form={site.giftForm || undefined} transition:persist="gift-popup">
+  <div class="gift-card">
+    <button class="gift-close" type="button" data-gift-close aria-label="Close">×</button>
+    {cover && <div class="gift-cover"><img src={cover} alt="The Last Time I Came Last ebook cover" width="400" height="400" loading="lazy" /></div>}
+    <div class="gift-body">
+      <p class="eyebrow">Welcome to Lymira Creations</p>
+      <h2 id="gift-title">This time, <span class="script">you</span> come first</h2>
+      <p class="gift-lede">Before you look around, a gift from Yuri: <em>The Last Time I Came Last</em>, a short ebook on how to stop showing up for everyone except yourself.</p>
+      {site.giftForm ? (
+        <form class="gift-form" data-gift-form novalidate>
+          <label class="sr-only" for="gift-email">Your email address</label>
+          <input id="gift-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email address" required />
+          <button class="btn" type="submit">Send me my gift</button>
+          <p class="gift-msg" role="status" aria-live="polite"></p>
+        </form>
+      ) : (
+        <div class="gift-form">
+          <a class="btn" href={site.ebook} data-gift-claim {...ext}>Send me my gift</a>
+          <p class="gift-small">Pop in your email on the next page and it arrives in your inbox.</p>
+        </div>
+      )}
+      <button class="gift-later" type="button" data-gift-close>Maybe later</button>
+    </div>
+  </div>
+</dialog>
