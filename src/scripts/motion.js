@@ -119,7 +119,7 @@ function reveals() {
 // ---------- Home: the boutique hero ----------
 // The facade settles into place, the lettering rises, and the butterflies wander
 // across it for as long as the page is open.
-function hero() {
+function hero(calm = false) {
   const hero = document.querySelector('.hero-facade')
   if (!hero) return
   const field = hero
@@ -129,7 +129,7 @@ function hero() {
     .from(hero.querySelectorAll('.hero-title span'), { yPercent: 60, opacity: 0, duration: 1.3, stagger: 0.12 }, 0.35)
     .from(hero.querySelector('.hero-made'), { y: 20, opacity: 0, duration: 1.1 }, 0.7)
     .from(hero.querySelectorAll('[data-intro]'), { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.9)
-  gsap.to(hero.querySelector('.facade-art'), { yPercent: 8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
+  if (!calm) gsap.to(hero.querySelector('.facade-art'), { yPercent: 8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
 
   // Each butterfly has five poses. It picks the one that matches where it is
   // heading, and faces us while it rests. The flying poses load after the page.
@@ -153,7 +153,7 @@ function hero() {
     gsap.delayedCall(rest, () => alive && setPose(el, pose))
     gsap.to(el, { rotation: tilt, duration: 0.6, ease: 'sine.out', delay: rest })
     gsap.to(el, {
-      x, y, duration: gsap.utils.random(4, 7.5), ease: 'sine.inOut', delay: rest,
+      x, y, duration: gsap.utils.random(4, 7.5) * (calm ? 1.8 : 1), ease: 'sine.inOut', delay: rest,
       onComplete: () => { el.dataset.pose = 'front'; gsap.to(el, { rotation: 0, duration: 0.5 }); wander(el) },
     })
   }
@@ -178,24 +178,26 @@ function walk(img, stepSeconds = 0.42) {
 // ---------- Home: the girl at the shop door ----------
 // As the scene scrolls into view she walks up to the doors. Tapping it opens the
 // doors, she walks inside, and the shop page fades in.
-function doorway() {
+function doorway(calm = false) {
   const link = document.querySelector('.door-scene')
   if (!link) return
   const stage = link.querySelector('.door-stage'), girl = link.querySelector('.door-girl'), body = girl.querySelector('img')
   const inside = link.querySelector('.door-inside'), flash = document.querySelector('.door-flash'), cta = link.querySelector('.door-cta')
   let going = false
   const gait = walk(body).pause()
-  gsap.fromTo(girl, { scale: 1.34, yPercent: 9 }, {
-    scale: 1, yPercent: 0, ease: 'none',
-    scrollTrigger: {
-      trigger: link, start: 'top 80%', end: 'center 55%', scrub: 0.8,
-      onUpdate: (self) => { // her steps follow the scroll, so she only walks while the page moves
-        if (going) return
-        gait.time((self.progress * 9 * 0.42) % gait.duration())
+  if (!calm) {
+    gsap.fromTo(girl, { scale: 1.34, yPercent: 9 }, {
+      scale: 1, yPercent: 0, ease: 'none',
+      scrollTrigger: {
+        trigger: link, start: 'top 80%', end: 'center 55%', scrub: 0.8,
+        onUpdate: (self) => { // her steps follow the scroll, so she only walks while the page moves
+          if (going) return
+          gait.time((self.progress * 9 * 0.42) % gait.duration())
+        },
       },
-    },
-  })
-  gsap.fromTo(stage, { scale: 1 }, { scale: 1.1, ease: 'none', scrollTrigger: { trigger: link, start: 'top 85%', end: 'bottom 30%', scrub: 0.6 } })
+    })
+    gsap.fromTo(stage, { scale: 1 }, { scale: 1.1, ease: 'none', scrollTrigger: { trigger: link, start: 'top 85%', end: 'bottom 30%', scrub: 0.6 } })
+  }
   const enter = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || going) return
     e.preventDefault()
@@ -297,8 +299,17 @@ function tilt() {
 function init() {
   markCurrent()
   menu()
+  // A device set to reduce motion still gets the story: the butterflies (slower),
+  // the girl walking to the doors and through them. Smooth scrolling, scroll
+  // zooms and reveal effects are left out.
   if (reduce()) {
     document.documentElement.classList.add('no-motion')
+    mm = gsap.matchMedia()
+    ctx = gsap.context(() => {
+      hero(true)
+      doorway(true)
+      doorsWall()
+    })
     return
   }
   startLenis()

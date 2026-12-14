@@ -295,7 +295,7 @@ export const products = [
   // ---------------- Celebrations: invitation websites ----------------
   {
     slug: 'tailor-made-wedding-website',
-    shelf: 'websites',
+    shelf: 'tailor-made',
     title: 'Tailor-Made Wedding Website Invitation',
     category: 'celebrations',
     group: 'websites',
@@ -432,6 +432,7 @@ export const shelves = [
   { id: 'journals', name: 'Journal', blurb: 'Guided pages for the quiet minutes you keep for yourself.' },
   { id: 'invites', name: 'Invites', blurb: 'Editable Canva invitations to send on WhatsApp or by text.' },
   { id: 'cards', name: 'Cards', blurb: 'Editable Canva greeting cards.' },
+  { id: 'tailor-made', name: 'Tailor-Made', blurb: 'Designed only for you, in the style you choose. Ordered on WhatsApp.' },
 ]
 
 // US dollars to UAE dirhams at the fixed peg (1 USD = 3.6725 AED), rounded to a whole dirham.
