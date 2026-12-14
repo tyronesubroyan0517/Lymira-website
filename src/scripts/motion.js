@@ -142,14 +142,21 @@ function hero() {
   // Butterflies pick a new spot, fly there, rest a moment, and go again.
   const flies = gsap.utils.toArray('.butterfly', hero)
   let alive = true
+  // Each butterfly has three poses. It turns to face the way it is flying and
+  // faces us while it rests.
   const wander = (el, first) => {
     if (!alive) return
     const w = field.offsetWidth, h = field.offsetHeight
     const x = gsap.utils.random(-0.08, 1.02) * w, y = gsap.utils.random(0.1, 0.88) * h
-    const from = { x: gsap.getProperty(el, 'x'), y: gsap.getProperty(el, 'y') }
-    const angle = Math.atan2(y - from.y, x - from.x) * (180 / Math.PI) + 90
-    gsap.to(el, { rotation: gsap.utils.clamp(-50, 50, angle > 180 ? angle - 360 : angle), duration: 0.6, ease: 'sine.out' })
-    gsap.to(el, { x, y, duration: gsap.utils.random(4, 7.5), ease: 'sine.inOut', delay: first ? gsap.utils.random(0, 1.5) : gsap.utils.random(0.2, 1.4), onComplete: () => wander(el) })
+    const dx = x - gsap.getProperty(el, 'x'), dy = y - gsap.getProperty(el, 'y')
+    const rest = first ? gsap.utils.random(0, 1.5) : gsap.utils.random(0.6, 2.2)
+    const tilt = gsap.utils.clamp(-22, 22, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI) * (dx > 0 ? 1 : -1)
+    gsap.delayedCall(rest, () => { if (alive) el.dataset.pose = dx > 0 ? 'right' : 'left' })
+    gsap.to(el, { rotation: tilt, duration: 0.6, ease: 'sine.out', delay: rest })
+    gsap.to(el, {
+      x, y, duration: gsap.utils.random(4, 7.5), ease: 'sine.inOut', delay: rest,
+      onComplete: () => { el.dataset.pose = 'front'; gsap.to(el, { rotation: 0, duration: 0.5 }); wander(el) },
+    })
   }
   flies.forEach((el, i) => {
     gsap.set(el, { x: (i % 2 ? 1.05 : -0.08) * field.offsetWidth, y: gsap.utils.random(0.2, 0.7) * field.offsetHeight, scale: gsap.utils.random(0.75, 1.2) })
