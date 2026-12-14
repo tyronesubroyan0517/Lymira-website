@@ -4,8 +4,9 @@
 // Prices, titles and links match the Payhip store as read on 21 November 2026.
 // price: null  -> the page shows "See price in store" instead of a number.
 // url: null    -> the buy button links to the main Payhip store page.
-// stripe: '...' -> a Stripe Payment Link. When set, the Buy button goes there
-//                 instead of Payhip.
+// beacons: '...' -> the product's Beacons link. The Buy button goes there first.
+// stripe: '...'  -> a Stripe Payment Link. When set, it takes priority over both.
+// With neither, the Buy button goes to Payhip (url).
 // Buy buttons go straight to Payhip's payment page. payhipPage: true
 // sends the buyer to the Payhip product page instead.
 
@@ -16,8 +17,9 @@ export const site = {
   subtagline:
     'From quiet self-care moments to milestone celebrations, creations crafted for every connection that matters.',
   domain: 'https://lymiracollective.com',
-  store: 'https://payhip.com/LymiraCreations',
-  ebook: 'https://payhip.com/b/drQoC',
+  store: 'https://beacons.ai/lymiracreations',
+  payhipStore: 'https://payhip.com/LymiraCreations',
+  ebook: 'https://shop.beacons.ai/lymiracreations/be879189-4a68-423e-aaa1-6eb85b101e00',
   whatsapp: 'https://wa.me/971501799508',
   email: 'hello@lymiracollective.com',
   legal: 'Lymira Creations is a trading name of Lymira FZ-LLC.',
@@ -79,6 +81,7 @@ export const products = [
   // ---------------- Little Hearts Big Feelings ----------------
   {
     slug: 'poppy-and-the-garden-of-feelings',
+    beacons: 'https://shop.beacons.ai/lymiracreations/164db9b4-c4b4-46ea-8bfd-5e4bbdc9778e',
     shelf: 'storybooks',
     title: 'Poppy and the Garden of Feelings',
     category: 'little-hearts',
@@ -98,6 +101,7 @@ export const products = [
   },
   {
     slug: 'poppys-feelings-activity-book',
+    beacons: 'https://shop.beacons.ai/lymiracreations/50c48767-c605-4a8f-b83c-94dc57797405',
     shelf: 'storybooks',
     title: "Poppy's Feelings Activity Book",
     category: 'little-hearts',
@@ -115,6 +119,7 @@ export const products = [
   },
   {
     slug: 'poppys-feelings-bundle',
+    beacons: 'https://shop.beacons.ai/lymiracreations/0487513c-e62a-4d60-a378-d519aab91689',
     shelf: 'storybooks',
     title: "Poppy's Feelings Bundle",
     category: 'little-hearts',
@@ -139,6 +144,7 @@ export const products = [
   },
   {
     slug: 'poppy-and-the-lonely-hedgehog',
+    beacons: 'https://shop.beacons.ai/lymiracreations/e4236099-2984-4db9-af3d-97a7094ee153',
     shelf: 'storybooks',
     title: 'Poppy and the Lonely Hedgehog',
     category: 'little-hearts',
@@ -157,6 +163,7 @@ export const products = [
   },
   {
     slug: 'hugos-kindness-activity-book',
+    beacons: 'https://shop.beacons.ai/lymiracreations/bdadb0bb-6981-46cd-8b2e-e7e8994d10b3',
     shelf: 'storybooks',
     title: "Hugo's Kindness Activity Book",
     category: 'little-hearts',
@@ -174,6 +181,7 @@ export const products = [
   },
   {
     slug: 'hugos-kindness-bundle',
+    beacons: 'https://shop.beacons.ai/lymiracreations/2fa6b8c3-39cd-4402-acc9-0483400bbaac',
     shelf: 'storybooks',
     title: "Hugo's Kindness Bundle",
     category: 'little-hearts',
@@ -200,6 +208,7 @@ export const products = [
   // ---------------- Journals & Reflection ----------------
   {
     slug: 'bloom-where-you-are',
+    beacons: 'https://shop.beacons.ai/lymiracreations/7f2ab58c-fb62-4fac-bdaf-49a42d74ceb7',
     shelf: 'journals',
     title: 'Bloom Where You Are',
     subtitle: '30 Days of Self-Care',
@@ -221,6 +230,7 @@ export const products = [
   // ---------------- Celebrations: invitations and cards ----------------
   {
     slug: 'christmas-as-we-lived-it',
+    beacons: 'https://shop.beacons.ai/lymiracreations/2c8908f3-4217-4888-9d89-f50eeab38b7a',
     shelf: 'cards',
     title: 'Christmas As We Lived It',
     category: 'celebrations',
@@ -279,6 +289,7 @@ export const products = [
   },
   {
     slug: 'silly-goose-baby-shower-invitation',
+    beacons: 'https://shop.beacons.ai/lymiracreations/c9ea1462-97b9-4aba-a98b-2cef9cdf1352',
     shelf: 'invites',
     title: 'Silly Goose Baby Shower Invitation',
     category: 'celebrations',
@@ -325,6 +336,7 @@ export const products = [
   },
   {
     slug: 'wedding-website-template',
+    beacons: 'https://shop.beacons.ai/lymiracreations/50f69575-a20c-41a0-a247-6a0c65914a61',
     shelf: 'websites',
     title: 'Dusty Blue Wedding Website Template',
     category: 'celebrations',
@@ -344,6 +356,7 @@ export const products = [
   },
   {
     slug: 'princess-unicorn-birthday-website',
+    beacons: 'https://shop.beacons.ai/lymiracreations/db06c6aa-8bad-4678-a395-0e8bd095b29d',
     shelf: 'websites',
     title: 'Princess Unicorn Birthday Website Template',
     category: 'celebrations',
@@ -364,6 +377,7 @@ export const products = [
   },
   {
     slug: 'santas-coming-to-town-website',
+    beacons: 'https://shop.beacons.ai/lymiracreations/563b5f42-480c-46ee-b579-6b7faaa2ccb3',
     shelf: 'websites',
     title: 'Santa\'s Coming to Town Website Invitation',
     category: 'celebrations',
@@ -384,6 +398,7 @@ export const products = [
   },
   {
     slug: 'cherry-on-top-bachelorette',
+    beacons: 'https://shop.beacons.ai/lymiracreations/85d15744-af2b-4621-bc85-76cd91decc5b',
     shelf: 'websites',
     title: 'Cherry On Top Bachelorette Website Invitation',
     category: 'celebrations',

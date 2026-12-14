@@ -35,8 +35,8 @@ sends the buy button to the main Payhip store page.
 ## Prices and checkout
 
 - Prices are in US dollars with dirhams beside them, converted at the fixed peg in `src/data/content.js`
-- Buy buttons go to Payhip's payment page. Give a product a `stripe: 'https://buy.stripe.com/...'`
-  Payment Link in `src/data/content.js` and its Buy button goes to Stripe instead
+- Buy buttons go to the product's Beacons page (`beacons:` in `src/data/content.js`).
+  Products without a Beacons link go to Payhip. A `stripe:` Payment Link overrides both.
 - Tailor-made and custom storybook prices are at the top of `src/pages/tailor-made.astro`
 
 ## Adding artwork

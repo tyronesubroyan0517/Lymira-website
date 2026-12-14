@@ -17,7 +17,7 @@ const related = products.filter((x) => x.shelf === p.shelf && x.slug !== p.slug)
 
 let buy
 if (p.comingSoon) buy = { href: wa(site.whatsapp, `Hello Lymira Creations, please let me know when ${p.title} is available.`), label: 'Tell me when it is ready', ghost: true }
-else buy = { href: p.stripe || p.url || site.store, label: p.price ? 'Buy now' : 'See price and buy', key: p.stripe || p.payhipPage ? null : payhipKey(p.url) }
+else buy = { href: p.stripe || p.beacons || p.url || site.store, label: p.price ? 'Buy now' : 'See price and buy', key: p.stripe || p.beacons || p.payhipPage ? null : payhipKey(p.url) }
 
 const sections = [{ title: 'What you will receive', items: p.receive, open: true }]
 if (p.canva)

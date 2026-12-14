@@ -75,7 +75,7 @@ const pageTransition = {
             </li>
           ))}
         </ul>
-        <p class="menu-foot"><a href={site.whatsapp} {...ext}>WhatsApp</a><a href={`mailto:${site.email}`}>Email</a><a href={site.store} {...ext}>Payhip store</a></p>
+        <p class="menu-foot"><a href={site.whatsapp} {...ext}>WhatsApp</a><a href={`mailto:${site.email}`}>Email</a><a href={site.store} {...ext}>Online store</a></p>
       </nav>
     </div>
   </header>
@@ -93,7 +93,7 @@ const pageTransition = {
       </div>
       <div class="footer-cols">
         <div><h2>Shop</h2><ul>{shelves.map((c) => <li><a href={`/shop/${c.id}`}>{c.name}</a></li>)}</ul></div>
-        <div><h2>Studio</h2><ul><li><a href="/tailor-made">Tailor-made designs</a></li><li><a href="/contact">Contact</a></li><li><a href={site.store} {...ext}>Payhip store</a></li></ul></div>
+        <div><h2>Studio</h2><ul><li><a href="/tailor-made">Tailor-made designs</a></li><li><a href="/contact">Contact</a></li><li><a href={site.store} {...ext}>Online store</a></li></ul></div>
         <div><h2>Follow</h2><ul>{site.social.map((s) => <li><a href={s.url} {...ext}>{s.label}</a></li>)}</ul></div>
         <div class="footer-contact"><h2>Contact</h2><ul><li><a href={site.whatsapp} {...ext}>WhatsApp</a></li><li><a class="one-line" href={`mailto:${site.email}`}>{site.email}</a></li></ul></div>
       </div>
