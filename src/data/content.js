@@ -1,14 +1,11 @@
 // All site content lives here. Edit prices, links and copy in this file,
 // then run `npm run build`.
 //
-// Prices, titles and links match the Payhip store as read on 21 November 2026.
-// price: null  -> the page shows "See price in store" instead of a number.
-// url: null    -> the buy button links to the main Payhip store page.
-// beacons: '...' -> the product's Beacons link. The Buy button goes there first.
-// stripe: '...'  -> a Stripe Payment Link. When set, it takes priority over both.
-// With neither, the Buy button goes to Payhip (url).
-// Buy buttons go straight to Payhip's payment page. payhipPage: true
-// sends the buyer to the Payhip product page instead.
+// Prices and titles match the store as of November 2026.
+// beacons: '...'  the product's Beacons page. The Buy button goes there.
+//                 Products without one send the buyer to the Beacons store home page.
+// stripe: '...'   a Stripe Payment Link. When set, it takes priority over Beacons.
+// price: null     the page shows "See price in store" instead of a number.
 
 export const site = {
   name: 'Lymira Creations',
@@ -18,7 +15,6 @@ export const site = {
     'From quiet self-care moments to milestone celebrations, creations crafted for every connection that matters.',
   domain: 'https://lymiracollective.com',
   store: 'https://beacons.ai/lymiracreations',
-  payhipStore: 'https://payhip.com/LymiraCreations',
   ebook: 'https://shop.beacons.ai/lymiracreations/be879189-4a68-423e-aaa1-6eb85b101e00',
   whatsapp: 'https://wa.me/971501799508',
   email: 'hello@lymiracollective.com',
@@ -87,7 +83,6 @@ export const products = [
     category: 'little-hearts',
     type: 'Storybook · Book 1',
     price: '$7.49',
-    url: 'https://payhip.com/b/90YtD',
     featured: false,
     line: 'A first story about big feelings.',
     problem: 'For the moments a small child feels something big and has no word for it yet.',
@@ -107,7 +102,6 @@ export const products = [
     category: 'little-hearts',
     type: 'Interactive activity book',
     price: '$5.99',
-    url: 'https://payhip.com/b/gdaZJ',
     line: 'Interactive activities with read-along audio.',
     problem: 'Keeps the conversation about feelings going after the story ends.',
     body: [
@@ -125,7 +119,6 @@ export const products = [
     category: 'little-hearts',
     type: 'Storybook + activity book',
     price: '$10.99',
-    url: 'https://payhip.com/b/vSLQc',
     featured: true,
     line: 'The storybook and its activity book together.',
     problem: 'Read the story, then practise what Poppy learned, in one download.',
@@ -139,8 +132,6 @@ export const products = [
     ],
     poppy: true,
     alt: "Poppy's Feelings Bundle, the storybook and activity book shown side by side on two devices",
-    // Bundles use Payhip pricing plans, which Payhip's buy-button script does not support.
-    payhipPage: true,
   },
   {
     slug: 'poppy-and-the-lonely-hedgehog',
@@ -150,7 +141,6 @@ export const products = [
     category: 'little-hearts',
     type: 'Storybook · Book 2',
     price: '$8.49',
-    url: 'https://payhip.com/b/03GrV',
     line: 'A story about empathy: Notice, Wonder, Care.',
     problem: 'Helps children spot when someone feels left out, and know what to do next.',
     body: [
@@ -169,7 +159,6 @@ export const products = [
     category: 'little-hearts',
     type: 'Interactive activity book',
     price: '$5.99',
-    url: 'https://payhip.com/b/oRIaA',
     line: 'Kindness and empathy games for ages 3 to 8.',
     problem: 'Turns "be kind" into something a young child can practise.',
     body: [
@@ -187,7 +176,6 @@ export const products = [
     category: 'little-hearts',
     type: 'Storybook + activity book',
     price: '$11.99',
-    url: 'https://payhip.com/b/M1d7O',
     featured: true,
     line: 'The Lonely Hedgehog story with its activity book.',
     problem: 'A story about empathy and the games to practise it, in one download.',
@@ -201,8 +189,6 @@ export const products = [
     ],
     poppy: true,
     alt: "Hugo's Kindness Bundle, the storybook and activity book shown together on two devices",
-    // Bundles use Payhip pricing plans, which Payhip's buy-button script does not support.
-    payhipPage: true,
   },
 
   // ---------------- Journals & Reflection ----------------
@@ -215,7 +201,6 @@ export const products = [
     category: 'journals',
     type: 'Self-care journal',
     price: '$8.49',
-    url: 'https://payhip.com/b/LctbX',
     featured: true,
     line: 'A 30-day self-care journal.',
     problem: 'For when you look after everyone else first and your own day never comes.',
@@ -237,7 +222,6 @@ export const products = [
     group: 'cards',
     type: 'Festive cards · Set of two',
     price: '$4.49',
-    url: 'https://payhip.com/b/sXhA4',
     featured: true,
     line: 'A greeting card and a photo card in one set.',
     problem: 'One card to say it, one to show it: your wishes and your year, sent together.',
@@ -257,7 +241,6 @@ export const products = [
     group: 'cards',
     type: 'Radiant cards · Greeting card',
     price: '$2.99',
-    url: 'https://payhip.com/b/HGQqS',
     line: 'A greeting card in landscape and portrait.',
     problem: 'A Diwali greeting with detail in it, for sending to the people you cannot visit.',
     body: [
@@ -276,7 +259,6 @@ export const products = [
     group: 'cards',
     type: 'Invitation · Dreamy pastel',
     price: '$2.49',
-    url: 'https://payhip.com/b/L0yrl',
     line: 'A dreamy pastel party invitation.',
     problem: 'A Halloween invitation that is sweet instead of scary, ready to send tonight.',
     body: [
@@ -296,7 +278,6 @@ export const products = [
     group: 'cards',
     type: 'Invitation · 3D Pop',
     price: '$4.99',
-    url: 'https://payhip.com/b/pZcf9',
     line: 'A playful 3D Pop baby shower invitation.',
     problem: 'A baby shower invitation with character, for hosts who want guests to smile before they arrive.',
     body: [
@@ -331,7 +312,6 @@ export const products = [
     ],
     website: true,
     alt: 'Tailor-made wedding invitation website shown on a phone held in warm sunlight',
-    url: 'https://payhip.com/b/naBRO',
     tailor: true,
   },
   {
@@ -343,7 +323,6 @@ export const products = [
     group: 'websites',
     type: 'Invitation website · DIY Canva template',
     price: '$24',
-    url: 'https://payhip.com/b/YjBHf',
     line: 'A dusty blue wedding site to edit yourself.',
     problem: 'A wedding website you can finish in an evening, without hiring a designer.',
     body: [
@@ -363,7 +342,6 @@ export const products = [
     group: 'websites',
     type: 'Invitation website · Canva template',
     price: '$20',
-    url: 'https://payhip.com/b/pKg0d',
     showcase: 'Birthday',
     line: "A children's birthday invitation website.",
     problem: 'A birthday invitation that keeps the time, the place and the RSVP in one link.',
@@ -384,7 +362,6 @@ export const products = [
     group: 'websites',
     type: 'Invitation website · Canva template',
     price: '$20',
-    url: 'https://payhip.com/b/rJZFu',
     showcase: 'Christmas',
     line: 'A Christmas party invitation website.',
     problem: 'A Christmas party invitation guests can open, read and answer from their phone.',
@@ -415,7 +392,6 @@ export const products = [
     canva: true,
     website: true,
     alt: 'Cherry On Top bachelorette high tea invitation website shown on a phone',
-    url: 'https://payhip.com/b/huHDm',
   },
 ]
 

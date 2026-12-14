@@ -14,14 +14,14 @@ npm run build      # writes dist/
 
 | To change | Edit |
 |---|---|
-| Products, prices, Payhip links, reviews, contact links | `src/data/content.js` |
+| Products, prices, Beacons links, reviews, contact links | `src/data/content.js` |
 | Pages | `src/pages/` (one file per page; product pages come from `products/[slug].astro`) |
 | Header, footer, page transitions | `src/layouts/Layout.astro` |
 | Colours, fonts, spacing | `src/styles/global.css` |
 | Animation | `src/scripts/motion.js` |
 
-A product with `price: null` shows "See price in store". A product with `url: null`
-sends the buy button to the main Payhip store page.
+A product with `price: null` shows "See price in store". A product without a `beacons:` link
+sends the buy button to the Beacons store home page.
 
 ## Motion
 
@@ -36,7 +36,7 @@ sends the buy button to the main Payhip store page.
 
 - Prices are in US dollars with dirhams beside them, converted at the fixed peg in `src/data/content.js`
 - Buy buttons go to the product's Beacons page (`beacons:` in `src/data/content.js`).
-  Products without a Beacons link go to Payhip. A `stripe:` Payment Link overrides both.
+  Products without one go to the Beacons store home page. A `stripe:` Payment Link overrides Beacons.
 - Tailor-made and custom storybook prices are at the top of `src/pages/tailor-made.astro`
 
 ## Adding artwork
