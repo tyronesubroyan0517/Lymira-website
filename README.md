@@ -25,16 +25,23 @@ sends the buy button to the main Payhip store page.
 
 ## Motion
 
-- Page transitions between every page (Astro view transitions)
-- Smooth scrolling (Lenis)
-- Living hero: the artwork ripples under a finger or pointer, seeds drift and the lantern glows (`src/scripts/surface.js`)
-- Scrolling zooms through the hero artwork into the page
-- Featured creations sit on a 3D rail you drag, swipe or step through (`src/scripts/rail.js`)
-- Headings that rise into place, and a statement that fills in word by word
-- The four shop categories scroll sideways in a pinned section on desktop
-- Invitation-website phones fan out from a stack
-- Reviews drift past in a slow marquee that pauses on hover
-- Everything switches off when a visitor's device is set to reduce motion
+- Page transitions between every page (Astro view transitions) and smooth scrolling (Lenis)
+- Home hero: watercolour butterflies fly across the scene, the lantern flickers, the lady and lantern settle in
+- Featured creations: a 3D rail per shelf, switched with the tabs (`src/scripts/rail.js`)
+- Shop: the wall of doors links to each shelf
+- Everything calms down when a visitor's device is set to reduce motion
+
+## Prices and checkout
+
+- Prices are in US dollars with dirhams beside them, converted at the fixed peg in `src/data/content.js`
+- Buy buttons go to Payhip's payment page. Give a product a `stripe: 'https://buy.stripe.com/...'`
+  Payment Link in `src/data/content.js` and its Buy button goes to Stripe instead
+- Tailor-made and custom storybook prices are at the top of `src/pages/tailor-made.astro`
+
+## Full banner
+
+Put the wide banner artwork at `public/assets/brand/banner.webp` (or .jpg/.png) and the home
+page shows it full width at the top, with the butterflies flying over it.
 
 ## Adding artwork
 

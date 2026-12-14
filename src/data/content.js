@@ -4,6 +4,8 @@
 // Prices, titles and links match the Payhip store as read on 21 November 2026.
 // price: null  -> the page shows "See price in store" instead of a number.
 // url: null    -> the buy button links to the main Payhip store page.
+// stripe: '...' -> a Stripe Payment Link. When set, the Buy button goes there
+//                 instead of Payhip.
 // Buy buttons go straight to Payhip's payment page. payhipPage: true
 // sends the buyer to the Payhip product page instead.
 
@@ -77,6 +79,7 @@ export const products = [
   // ---------------- Little Hearts Big Feelings ----------------
   {
     slug: 'poppy-and-the-garden-of-feelings',
+    shelf: 'storybooks',
     title: 'Poppy and the Garden of Feelings',
     category: 'little-hearts',
     type: 'Storybook · Book 1',
@@ -95,6 +98,7 @@ export const products = [
   },
   {
     slug: 'poppys-feelings-activity-book',
+    shelf: 'storybooks',
     title: "Poppy's Feelings Activity Book",
     category: 'little-hearts',
     type: 'Interactive activity book',
@@ -111,6 +115,7 @@ export const products = [
   },
   {
     slug: 'poppys-feelings-bundle',
+    shelf: 'storybooks',
     title: "Poppy's Feelings Bundle",
     category: 'little-hearts',
     type: 'Storybook + activity book',
@@ -134,6 +139,7 @@ export const products = [
   },
   {
     slug: 'poppy-and-the-lonely-hedgehog',
+    shelf: 'storybooks',
     title: 'Poppy and the Lonely Hedgehog',
     category: 'little-hearts',
     type: 'Storybook · Book 2',
@@ -151,6 +157,7 @@ export const products = [
   },
   {
     slug: 'hugos-kindness-activity-book',
+    shelf: 'storybooks',
     title: "Hugo's Kindness Activity Book",
     category: 'little-hearts',
     type: 'Interactive activity book',
@@ -167,6 +174,7 @@ export const products = [
   },
   {
     slug: 'hugos-kindness-bundle',
+    shelf: 'storybooks',
     title: "Hugo's Kindness Bundle",
     category: 'little-hearts',
     type: 'Storybook + activity book',
@@ -192,6 +200,7 @@ export const products = [
   // ---------------- Journals & Reflection ----------------
   {
     slug: 'bloom-where-you-are',
+    shelf: 'journals',
     title: 'Bloom Where You Are',
     subtitle: '30 Days of Self-Care',
     category: 'journals',
@@ -212,6 +221,7 @@ export const products = [
   // ---------------- Celebrations: invitations and cards ----------------
   {
     slug: 'christmas-as-we-lived-it',
+    shelf: 'cards',
     title: 'Christmas As We Lived It',
     category: 'celebrations',
     group: 'cards',
@@ -231,6 +241,7 @@ export const products = [
   },
   {
     slug: 'diwali-radiant-cards',
+    shelf: 'cards',
     title: 'Radiant Diwali Cards',
     category: 'celebrations',
     group: 'cards',
@@ -249,6 +260,7 @@ export const products = [
   },
   {
     slug: 'halloween-party-invitation',
+    shelf: 'invites',
     title: 'Dreamy Pastel Halloween Party Invitation',
     category: 'celebrations',
     group: 'cards',
@@ -267,6 +279,7 @@ export const products = [
   },
   {
     slug: 'silly-goose-baby-shower-invitation',
+    shelf: 'invites',
     title: 'Silly Goose Baby Shower Invitation',
     category: 'celebrations',
     group: 'cards',
@@ -287,6 +300,7 @@ export const products = [
   // ---------------- Celebrations: invitation websites ----------------
   {
     slug: 'tailor-made-wedding-website',
+    shelf: 'websites',
     title: 'Tailor-Made Wedding Website Invitation',
     category: 'celebrations',
     group: 'websites',
@@ -311,6 +325,7 @@ export const products = [
   },
   {
     slug: 'wedding-website-template',
+    shelf: 'websites',
     title: 'Dusty Blue Wedding Website Template',
     category: 'celebrations',
     group: 'websites',
@@ -329,6 +344,7 @@ export const products = [
   },
   {
     slug: 'princess-unicorn-birthday-website',
+    shelf: 'websites',
     title: 'Princess Unicorn Birthday Website Template',
     category: 'celebrations',
     group: 'websites',
@@ -348,6 +364,7 @@ export const products = [
   },
   {
     slug: 'santas-coming-to-town-website',
+    shelf: 'websites',
     title: 'Santa\'s Coming to Town Website Invitation',
     category: 'celebrations',
     group: 'websites',
@@ -367,6 +384,7 @@ export const products = [
   },
   {
     slug: 'cherry-on-top-bachelorette',
+    shelf: 'websites',
     title: 'Cherry On Top Bachelorette Website Invitation',
     category: 'celebrations',
     group: 'websites',
@@ -412,3 +430,15 @@ export const reviews = [
     about: 'Diwali card',
   },
 ]
+
+// The shop is arranged on these shelves, in this order.
+export const shelves = [
+  { id: 'websites', name: 'Websites', blurb: 'Invitation websites your guests open with one link.' },
+  { id: 'storybooks', name: 'Stories + Activity Books', blurb: 'The Poppy series, for ages 3 to 8.' },
+  { id: 'journals', name: 'Journal', blurb: 'Guided pages for the quiet minutes you keep for yourself.' },
+  { id: 'invites', name: 'Invites', blurb: 'Editable Canva invitations to send on WhatsApp or by text.' },
+  { id: 'cards', name: 'Cards', blurb: 'Editable Canva greeting cards.' },
+]
+
+// US dollars to UAE dirhams at the fixed peg (1 USD = 3.6725 AED), rounded to a whole dirham.
+export const aed = (usd) => `AED ${Math.round(parseFloat(String(usd).replace(/[^0-9.]/g, '')) * 3.6725).toLocaleString('en-US')}`

@@ -1,31 +1,56 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import { site, reviews } from '../data/content.js'
+import { site, reviews, aed } from '../data/content.js'
 import { wa } from '../lib/assets.js'
 const ext = { target: '_blank', rel: 'noopener' }
 const order = wa(site.whatsapp, 'Hello Lymira Creations, I would like to order a tailor-made design.')
+const storyOrder = wa(site.whatsapp, 'Hello Lymira Creations, I would like a custom storybook.')
 const steps = [
   ['Tell us about the occasion', 'Message us on WhatsApp and we will send a short order form for your details, wording and style.'],
   ['Receive your first draft', 'Invitations and cards arrive within 3 working days. Invitation websites take about 5 working days.'],
   ['Refine it together', 'Two rounds of revisions are included, so the final design reads exactly as you want it.'],
 ]
+// Direct prices, booked on WhatsApp. Edit the dollar amounts here; AED follows automatically.
+const invitationFrom = 10
 const rates = [
-  ['Extra page', '+$5'],
-  ['Extra photo, QR code, map or size, each', '+$2'],
-  ['Extra revision round', '+$2'],
+  ['Extra page', 5],
+  ['Extra photo, QR code, map or size, each', 2],
+  ['Extra revision round', 2],
 ]
-const nutan = reviews[0]
+const website = 180
+// The custom storybook packages as listed on Fiverr.
+const storybooks = [
+  ['Story character', 'One custom character for your story', 40],
+  ['Mini storybook', '8 illustrated pages', 250],
+  ['Storybook + activity book', '16 pages, story and activities together', 450],
+]
+const nutan = reviews.find((r) => r.name === 'Nutan')
+const ty = reviews.find((r) => r.about === 'Poppy and the Garden of Feelings')
+const usd = (n) => `$${n}`
 ---
 <Layout
-  title="Tailor-Made Invitations & Wedding Websites | Lymira Creations"
-  description="Custom invitations, cards and wedding invitation websites designed to order by Lymira Creations. From $10, first draft within 3 working days. Order on WhatsApp."
+  title="Tailor-Made Invitations, Websites & Custom Storybooks | Lymira Creations"
+  description="Custom invitations, cards, wedding invitation websites and SEL storybooks designed to order by Lymira Creations. Book directly on WhatsApp. Prices in USD and AED."
 >
   <section class="page-head">
     <div class="wrap section-head">
       <p class="eyebrow">Tailor-made designs</p>
       <h1 data-split>Designed to order, in any style you like</h1>
-      <p class="lede" data-reveal>Invitations, cards and invitation websites made for one occasion: yours. You are not limited to the Lymira styles.</p>
-      <div class="btn-row" data-reveal><a class="btn" href={order} {...ext}>Start on WhatsApp <span class="arrow" aria-hidden="true">→</span></a></div>
+      <p class="lede" data-reveal>Invitations, cards, invitation websites and custom storybooks made for one occasion: yours.</p>
+      <div class="btn-row" data-reveal><a class="btn" href={order} {...ext}>Book on WhatsApp <span class="arrow" aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="save-note" data-reveal>
+        <h2>Book directly and save</h2>
+        <p>You can also order through Fiverr, but Fiverr adds its own fees, so prices there are a little higher. Booking directly with us on WhatsApp is the lowest price.</p>
+        <div class="btn-row">
+          <a class="btn" href={order} {...ext}>Book direct on WhatsApp</a>
+          <a class="btn btn-ghost" href={site.fiverr.profile} {...ext}>Order on Fiverr</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -45,26 +70,46 @@ const nutan = reviews[0]
       <div class="stack">
         <h2 data-split>Invitations and cards</h2>
         <div class="rates">
-          <div class="rate rate-lead" data-reveal><span>Tailor-made invitation or card</span><strong>from $10</strong></div>
-          {rates.map(([k, v]) => <div class="rate" data-reveal><span>{k}</span><strong>{v}</strong></div>)}
+          <div class="rate rate-lead" data-reveal><span>Tailor-made invitation or card</span><strong>from {usd(invitationFrom)} <small>{aed(invitationFrom)}</small></strong></div>
+          {rates.map(([k, v]) => <div class="rate" data-reveal><span>{k}</span><strong>+{usd(v)} <small>{aed(v)}</small></strong></div>)}
         </div>
-        <p class="muted" data-reveal>Tailor-made storybooks for schools are priced on request.</p>
       </div>
       <div class="stack">
         <h2 data-split>Invitation websites</h2>
+        <div class="rates">
+          <div class="rate rate-lead" data-reveal><span>Tailor-made wedding website invitation</span><strong>{usd(website)} <small>{aed(website)}</small></strong></div>
+        </div>
         <p data-reveal>The wedding range covers engagements, save the dates and weddings. The bridal party range covers bachelorettes and similar gatherings. Multi-event weddings are quoted per event.</p>
         <ul class="ticks" data-reveal><li>Your site stays live until the day of the event</li><li>Custom domains are not provided</li><li>RSVP forms and gift details stay in your own accounts</li></ul>
-        <a class="text-link" href={wa(site.whatsapp, 'Hello Lymira Creations, I would like price details for a tailor-made invitation website.')} {...ext}>WhatsApp us for price details</a>
+        {nutan && <p class="yuri-aside" data-reveal>“{nutan.quote}” {nutan.name}, {nutan.about.toLowerCase()}</p>}
       </div>
     </div>
   </section>
 
-  <section class="section band-blue">
-    <div class="wrap narrow stack center">
-      <span class="review-mark" aria-hidden="true">“</span>
-      <p class="statement" style="font-size:clamp(1.6rem,3.6vw,2.6rem)" data-fill>{nutan.quote}</p>
-      <p class="eyebrow">{nutan.name} · {nutan.about}</p>
-      <p class="muted" style="margin-top:1.5rem">Prefer Fiverr? Find <a href={site.fiverr.invitations} {...ext}>custom invitations and invitation websites</a> and <a href={site.fiverr.storybooks} {...ext}>storybooks and activity books for kids</a> there.</p>
+  <section class="section band-sage" id="storybooks">
+    <div class="wrap stack-lg">
+      <div class="section-head">
+        <p class="eyebrow">Custom SEL storybooks</p>
+        <h2 data-split>A story written for your child or your classroom</h2>
+        <p class="lede" data-reveal>Social-emotional learning storybooks and activity books, written and illustrated to order by a former teacher. For families, teachers and schools.</p>
+      </div>
+      <div class="steps">
+        {storybooks.map(([t, d, v]) => (
+          <div class="step" data-reveal><h3>{t}</h3><p>{d}</p><p class="price">{usd(v)} <span class="aed">· {aed(v)}</span></p></div>
+        ))}
+      </div>
+      <p class="muted" data-reveal>These are the prices listed on Fiverr, which include Fiverr’s fees. Book directly on WhatsApp and you pay less. Storybooks for schools are quoted on request.</p>
+      {ty && (
+        <figure class="review" style="width:100%;max-width:44rem" data-reveal>
+          <span class="review-mark" aria-hidden="true">“</span>
+          <blockquote>{ty.quote}</blockquote>
+          <figcaption><strong>{ty.name}</strong> · {ty.about}</figcaption>
+        </figure>
+      )}
+      <div class="btn-row" data-reveal>
+        <a class="btn" href={storyOrder} {...ext}>Ask about a custom storybook</a>
+        <a class="btn btn-ghost" href={site.fiverr.storybooks} {...ext}>See it on Fiverr</a>
+      </div>
     </div>
   </section>
 </Layout>

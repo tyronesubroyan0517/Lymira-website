@@ -3,15 +3,14 @@ import { ClientRouter } from 'astro:transitions'
 import '../styles/global.css'
 import Monogram from '../components/Monogram.astro'
 import Sprig from '../components/Sprig.astro'
-import { site, categories } from '../data/content.js'
+import { site, shelves } from '../data/content.js'
 
 const { title, description, bodyClass = "" } = Astro.props
 const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '/'), site.domain).href
 const NAV = [
   ['/', 'Home'],
   ['/shop', 'Shop'],
-  ['/story', 'Story'],
-  ['/about', 'About'],
+  ['/tailor-made', 'Tailor-Made'],
   ['/contact', 'Contact'],
 ]
 const ext = { target: '_blank', rel: 'noopener' }
@@ -72,7 +71,7 @@ const pageTransition = {
           {NAV.map(([href, label]) => (
             <li>
               <a href={href} data-nav>{label}</a>
-              {href === '/shop' && <span class="menu-sub">{categories.map((c) => <a href={`/shop#${c.id}`}>{c.name}</a>)}</span>}
+              {href === '/shop' && <span class="menu-sub">{shelves.map((c) => <a href={`/shop#${c.id}`}>{c.name}</a>)}</span>}
             </li>
           ))}
         </ul>
@@ -93,10 +92,10 @@ const pageTransition = {
         <Sprig />
       </div>
       <div class="footer-cols">
-        <div><h2>Shop</h2><ul>{categories.map((c) => <li><a href={`/shop#${c.id}`}>{c.name}</a></li>)}</ul></div>
-        <div><h2>Studio</h2><ul><li><a href="/about">About</a></li><li><a href="/tailor-made">Tailor-made designs</a></li><li><a href="/story">Our story</a></li><li><a href={site.store} {...ext}>Payhip store</a></li></ul></div>
+        <div><h2>Shop</h2><ul>{shelves.map((c) => <li><a href={`/shop#${c.id}`}>{c.name}</a></li>)}</ul></div>
+        <div><h2>Studio</h2><ul><li><a href="/tailor-made">Tailor-made designs</a></li><li><a href="/contact">Contact</a></li><li><a href={site.store} {...ext}>Payhip store</a></li></ul></div>
         <div><h2>Follow</h2><ul>{site.social.map((s) => <li><a href={s.url} {...ext}>{s.label}</a></li>)}</ul></div>
-        <div><h2>Contact</h2><ul><li><a href={site.whatsapp} {...ext}>WhatsApp</a></li><li><a href={`mailto:${site.email}`}>hello<wbr />@lymiracollective.com</a></li></ul></div>
+        <div class="footer-contact"><h2>Contact</h2><ul><li><a href={site.whatsapp} {...ext}>WhatsApp</a></li><li><a class="one-line" href={`mailto:${site.email}`}>{site.email}</a></li></ul></div>
       </div>
       <div class="footer-legal"><p>{site.legal}</p><p>© {new Date().getFullYear()} Lymira Creations. All creations are digital. Nothing is shipped.</p></div>
     </div>

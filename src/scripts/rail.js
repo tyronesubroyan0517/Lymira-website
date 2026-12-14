@@ -89,6 +89,7 @@ export function createRail(root) {
   const st = ScrollTrigger.create({ trigger: root, start: 'top 75%', once: true, onEnter: () => go(target, 1.6) })
 
   return {
+    refresh: render,
     destroy() {
       st.kill()
       gsap.killTweensOf(state)

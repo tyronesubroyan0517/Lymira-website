@@ -472,18 +472,7 @@ body::before {
 .lantern-glow { position: absolute; left: 50%; top: 68%; width: 70%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 140, 0.75), rgba(255, 214, 140, 0) 65%); mix-blend-mode: screen; animation: flicker 3.2s ease-in-out infinite; }
 @keyframes flicker { 0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); } 22% { opacity: 0.9; } 40% { opacity: 0.6; transform: translate(-50%, -50%) scale(1.06); } 63% { opacity: 1; } 80% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.97); } }
 .butterflies { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.butterfly { position: absolute; left: 0; top: 0; width: clamp(1.7rem, 5vw, 2.6rem); margin: -1rem 0 0 -1rem; filter: drop-shadow(0 6px 6px rgba(58, 44, 53, 0.18)); }
-.butterfly svg { width: 100%; height: auto; overflow: visible; }
-.butterfly .wing { transform-origin: 30px 24px; animation: flap 0.36s ease-in-out infinite alternate; }
-.butterfly .wing-r { animation-delay: 0.02s; }
-@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }
-.butterfly .upper { fill: #F3D9A4; stroke: #C99A55; stroke-width: 1; }
-.butterfly .lower { fill: #F8E7C4; stroke: #C99A55; stroke-width: 1; }
-.butterfly .body { stroke: #7A5A34; stroke-width: 2; stroke-linecap: round; fill: none; }
-.butterfly.tone-rose .upper { fill: #F2C4C0; stroke: #C97C7C; }
-.butterfly.tone-rose .lower { fill: #F9DEDA; stroke: #C97C7C; }
-.butterfly.tone-blue .upper { fill: #C4D6E2; stroke: #7F9DB3; }
-.butterfly.tone-blue .lower { fill: #DDE8EF; stroke: #7F9DB3; }
+.butterfly { position: absolute; left: 0; top: 0; width: clamp(2.6rem, 9vw, 4.6rem); height: auto; margin: -1.5rem 0 0 -1.5rem; filter: drop-shadow(0 8px 8px rgba(58, 44, 53, 0.16)); will-change: transform; }
 @media (min-width: 60rem) {
   .hero-center { padding-bottom: 4rem; gap: 0.9rem; justify-content: center; flex: 1; }
   .hero-girl { left: 0; width: min(31vw, 30rem); }
@@ -504,7 +493,7 @@ body::before {
 .rail-story .rail-card .card-media { aspect-ratio: 738 / 922; }
 .rail-story.is-3d .rail-stage { height: calc(var(--card) * 1.25 + 4rem); }
 
-@media (prefers-reduced-motion: reduce) { .butterfly .wing, .lantern-glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lantern-glow { animation: none; } .butterfly:nth-child(n+3) { display: none; } .butterfly:nth-child(1) { left: 14%; top: 22%; } .butterfly:nth-child(2) { left: 82%; top: 30%; } }
 
 .menu-sub { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0.4rem 0 0.9rem; }
 .menu-panel .menu-sub a { font-family: var(--label); font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sage-deep); text-decoration: none; }
@@ -536,3 +525,55 @@ body::before {
 .split-media .slot.has-img img { object-fit: cover; }
 .split-media.plain { border-radius: var(--radius); max-width: 32rem; box-shadow: 0 40px 60px -40px rgba(58, 44, 53, 0.55); }
 .split-media.plain .slot { transform: none; }
+
+/* ---------- Full banner hero (used when public/assets/brand/banner.* exists) ---------- */
+.hero-banner { padding-top: var(--header-h); padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+.banner-frame { position: relative; overflow: hidden; }
+.banner-frame > img { width: 100%; height: auto; }
+.hero-banner .hero-center { padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter-r) 0 var(--gutter-l); }
+
+/* ---------- Prices in dirhams ---------- */
+.aed { font-size: 0.78em; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+.rate strong small { display: block; font-size: 0.7em; font-weight: 500; opacity: 0.85; text-align: right; }
+.rate-lead strong small { font-size: 0.6em; }
+
+/* ---------- Featured creations: shelf tabs ---------- */
+.tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding: 0.25rem 0; margin-inline: calc(var(--gutter-l) * -1) calc(var(--gutter-r) * -1); padding-inline: var(--gutter-l) var(--gutter-r); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; font-family: var(--label); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 0.7rem 1.2rem; cursor: pointer; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.tab[aria-selected='true'] { background: var(--sage-deep); color: var(--cream); border-color: var(--sage-deep); }
+.shelf-few { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; padding-top: clamp(2rem, 4vw, 3rem); }
+.shelf-few .card { width: min(100%, 22rem); text-align: center; }
+.rail-card .card-media .slot { height: 100%; }
+
+/* ---------- Shop: the shopfront and the wall of doors ---------- */
+.shopfront { display: grid; gap: 0; justify-items: center; padding-top: var(--header-h); }
+.shop-art { position: relative; width: 100%; max-width: 34rem; }
+.shop-art > img { width: 100%; height: auto; }
+.shop-sign { position: absolute; left: 16%; right: 16%; top: 13.5%; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; }
+.shop-sign h1 { font-size: clamp(1.7rem, 7.4vw, 2.9rem); line-height: 1.05; color: var(--sage-deep); }
+.shop-sign p { font-family: var(--label); font-size: clamp(0.55rem, 2vw, 0.7rem); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-ink); }
+.doors-title { position: absolute; left: 0; right: 0; top: 12.5%; text-align: center; font-family: var(--script); font-size: clamp(2.2rem, 10vw, 3.6rem); color: var(--rose-text); text-shadow: 0 2px 0 rgba(255, 251, 244, 0.9), 0 0 18px rgba(255, 251, 244, 0.9); line-height: 1; }
+.door { position: absolute; display: flex; align-items: flex-end; justify-content: center; text-decoration: none; border-radius: 45% 45% 6% 6% / 30% 30% 4% 4%; transition: box-shadow 0.4s, transform 0.4s var(--ease); }
+.door span {
+  transform: translateY(55%); max-width: 135%; flex: none; text-align: center; line-height: 1.15;
+  font-family: var(--label); font-size: clamp(0.5rem, 2.05vw, 0.72rem); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); background: rgba(255, 251, 244, 0.94); border: 1px solid var(--gold); border-radius: 999px; padding: 0.3em 0.7em;
+  box-shadow: 0 6px 12px -6px rgba(58, 44, 53, 0.4); transition: background 0.3s, color 0.3s;
+}
+.door:hover, .door:focus-visible { box-shadow: 0 0 0 3px rgba(255, 236, 190, 0.9), 0 0 30px 8px rgba(255, 224, 160, 0.8); transform: scale(1.04); }
+.door:hover span, .door:focus-visible span { background: var(--sage-deep); color: var(--cream); border-color: var(--sage-deep); }
+@media (min-width: 64rem) { .shopfront { grid-template-columns: repeat(2, minmax(0, 34rem)); justify-content: center; gap: 2rem; padding-inline: var(--gutter-l) var(--gutter-r); padding-bottom: 3rem; } .shop-art { border-radius: var(--radius); overflow: hidden; box-shadow: 0 50px 80px -50px rgba(58, 44, 53, 0.5); } .door span { font-size: 0.72rem; } }
+.arch-grid .card-media, .arch-grid .card-media .slot { border-radius: 999px 999px var(--radius) var(--radius); }
+.arch-grid .card { text-align: center; }
+.arch-grid .card .slot.has-img img { object-fit: cover; }
+.shelf .grid { justify-content: center; }
+@media (min-width: 48rem) { .shelf .grid { grid-template-columns: repeat(auto-fit, minmax(0, 20rem)); } }
+
+/* ---------- Tailor-made: book direct note ---------- */
+.save-note { display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; background: rgba(255, 251, 244, 0.85); border-radius: var(--radius); padding: clamp(1.75rem, 4vw, 2.75rem); box-shadow: inset 0 0 0 1px var(--gold); }
+.save-note h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+
+/* ---------- Footer: email on one line ---------- */
+.one-line { white-space: nowrap; }
+@media (max-width: 47.99rem) { .footer-contact { grid-column: 1 / -1; } }

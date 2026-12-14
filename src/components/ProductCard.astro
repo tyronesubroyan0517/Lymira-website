@@ -1,6 +1,6 @@
 ---
 import Slot from './Slot.astro'
-import { categories } from '../data/content.js'
+import { categories, aed } from '../data/content.js'
 const { p, size = '', natural = false } = Astro.props
 const c = categories.find((x) => x.id === p.category)
 const price = p.price ?? (p.comingSoon ? 'Coming soon' : p.whatsapp ? 'Price on request' : 'See price in store')
@@ -14,6 +14,6 @@ const price = p.price ?? (p.comingSoon ? 'Coming soon' : p.whatsapp ? 'Price on 
     <p class="card-meta">{p.type}</p>
     <h3>{p.title}</h3>
     <p class="card-line">{p.line}</p>
-    <p class={p.price ? 'price' : 'price small'}>{price}</p>
+    <p class={p.price ? 'price' : 'price small'}>{price}{p.price && <span class="aed"> · {aed(p.price)}</span>}</p>
   </div>
 </a>

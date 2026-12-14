@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import Slot from '../../components/Slot.astro'
 import ProductCard from '../../components/ProductCard.astro'
-import { site, categories, products } from '../../data/content.js'
+import { site, categories, products, shelves, aed } from '../../data/content.js'
 import { wa, asset, payhipKey } from '../../lib/assets.js'
 
 export function getStaticPaths() {
@@ -12,11 +12,12 @@ export function getStaticPaths() {
 const { p } = Astro.props
 const c = categories.find((x) => x.id === p.category)
 const ext = { target: '_blank', rel: 'noopener' }
-const related = products.filter((x) => x.category === p.category && x.slug !== p.slug && (!p.group || x.group === p.group)).slice(0, 3)
+const shelf = shelves.find((x) => x.id === p.shelf)
+const related = products.filter((x) => x.shelf === p.shelf && x.slug !== p.slug).slice(0, 3)
 
 let buy
 if (p.comingSoon) buy = { href: wa(site.whatsapp, `Hello Lymira Creations, please let me know when ${p.title} is available.`), label: 'Tell me when it is ready', ghost: true }
-else buy = { href: p.url || site.store, label: p.price ? 'Buy now' : 'See price and buy', key: p.payhipPage ? null : payhipKey(p.url) }
+else buy = { href: p.stripe || p.url || site.store, label: p.price ? 'Buy now' : 'See price and buy', key: p.stripe || p.payhipPage ? null : payhipKey(p.url) }
 
 const sections = [{ title: 'What you will receive', items: p.receive, open: true }]
 if (p.canva)
@@ -44,7 +45,7 @@ if (p.poppy)
 ---
 <Layout title={`${p.title} | Lymira Creations`} description={`${p.problem} ${p.line} Instant digital download from Lymira Creations.`}>
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop">Shop</a> / <a href={`/shop#${c.id}`}>{c.name}</a></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/shop">Shop</a> / <a href={`/shop#${shelf.id}`}>{shelf.name}</a></nav>
     <article class="product">
       <div class="product-media">
         <div class="main-shot">
@@ -68,14 +69,14 @@ if (p.poppy)
         <p class="eyebrow">{p.type}</p>
         <h1 data-split>{p.title}</h1>
         {p.subtitle && <p class="product-sub">{p.subtitle}</p>}
-        {p.price ? <p class="product-price">{p.price}</p> : p.priceNote ? <p class="price small">{p.priceNote}</p> : p.comingSoon ? <p class="price small">Coming soon</p> : null}
+        {p.price ? <p class="product-price">{p.price} <span class="aed">· {aed(p.price)}</span></p> : p.priceNote ? <p class="price small">{p.priceNote}</p> : p.comingSoon ? <p class="price small">Coming soon</p> : null}
         <p class="problem">{p.problem}</p>
         {p.body.map((b) => <p>{b}</p>)}
         <div class="btn-row">
           {p.tailor && <a class="btn btn-ghost" href={wa(site.whatsapp, `Hello Lymira Creations, I have a question about the ${p.title}.`)} {...ext}>Ask on WhatsApp</a>}
           <a class={buy.ghost ? 'btn btn-ghost' : 'btn'} href={buy.href} data-payhip={buy.key} {...ext}>{buy.label} <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-        <p class="assure">{p.tailor ? <><span>Tailor-made for you</span><span>Available worldwide</span><span>Secure checkout by Payhip</span></> : <><span>Instant digital download</span><span>Available worldwide</span><span>Secure checkout by Payhip</span></>}</p>
+        <p class="assure">{p.tailor ? <><span>Tailor-made for you</span><span>Available worldwide</span><span>Secure checkout</span></> : <><span>Instant digital download</span><span>Available worldwide</span><span>Secure checkout</span></>}</p>
         <div class="details">
           {sections.map((s) => (
             <details open={s.open}>

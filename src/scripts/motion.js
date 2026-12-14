@@ -120,44 +120,67 @@ function reveals() {
 // The lady and the lantern settle in from the sides, the lettering rises, the
 // lantern flickers and the butterflies wander for as long as the page is open.
 function hero() {
-  const hero = document.querySelector('.hero-garden')
+  const hero = document.querySelector('.hero-garden, .hero-banner')
   if (!hero) return
   const girl = hero.querySelector('.hero-girl'), lantern = hero.querySelector('.hero-lantern')
+  const field = hero.querySelector('.banner-frame') || hero
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-  tl.from(hero.querySelector('.hero-mono'), { scale: 0.6, opacity: 0, rotation: -12, duration: 1.6 }, 0.1)
-    .from(hero.querySelectorAll('.hero-title span'), { yPercent: 60, opacity: 0, duration: 1.3, stagger: 0.12 }, 0.35)
-    .from(hero.querySelector('.hero-made'), { y: 20, opacity: 0, duration: 1.1 }, 0.7)
-    .from(hero.querySelectorAll('[data-intro]'), { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.9)
-    .from(girl, { xPercent: -30, opacity: 0, duration: 2 }, 0.3)
-    .from(lantern, { xPercent: 30, opacity: 0, duration: 2 }, 0.45)
-
-  // The lady drifts as if mid-step; the lantern sways.
-  gsap.to(girl, { y: -7, rotation: 0.6, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 100%' })
-  gsap.to(lantern, { rotation: 1.6, duration: 2.8, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 0%' })
+  tl.from(hero.querySelectorAll('[data-intro]'), { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.9)
+  if (girl) {
+    tl.from(hero.querySelector('.hero-mono'), { scale: 0.6, opacity: 0, rotation: -12, duration: 1.6 }, 0.1)
+      .from(hero.querySelectorAll('.hero-title span'), { yPercent: 60, opacity: 0, duration: 1.3, stagger: 0.12 }, 0.35)
+      .from(hero.querySelector('.hero-made'), { y: 20, opacity: 0, duration: 1.1 }, 0.7)
+      .from(girl, { xPercent: -30, opacity: 0, duration: 2 }, 0.3)
+      .from(lantern, { xPercent: 30, opacity: 0, duration: 2 }, 0.45)
+    // The lady drifts as if mid-step; the lantern sways.
+    gsap.to(girl, { y: -7, rotation: 0.6, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 100%' })
+    gsap.to(lantern, { rotation: 1.6, duration: 2.8, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 0%' })
+  } else {
+    tl.from(field.querySelector('img'), { scale: 1.12, duration: 2.4 }, 0)
+  }
 
   // Butterflies pick a new spot, fly there, rest a moment, and go again.
   const flies = gsap.utils.toArray('.butterfly', hero)
   let alive = true
   const wander = (el, first) => {
     if (!alive) return
-    const w = hero.offsetWidth, h = hero.offsetHeight
-    const x = gsap.utils.random(0.04, 0.9) * w, y = gsap.utils.random(0.12, 0.85) * h
+    const w = field.offsetWidth, h = field.offsetHeight
+    const x = gsap.utils.random(-0.08, 1.02) * w, y = gsap.utils.random(0.1, 0.88) * h
     const from = { x: gsap.getProperty(el, 'x'), y: gsap.getProperty(el, 'y') }
     const angle = Math.atan2(y - from.y, x - from.x) * (180 / Math.PI) + 90
     gsap.to(el, { rotation: gsap.utils.clamp(-50, 50, angle > 180 ? angle - 360 : angle), duration: 0.6, ease: 'sine.out' })
     gsap.to(el, { x, y, duration: gsap.utils.random(4, 7.5), ease: 'sine.inOut', delay: first ? gsap.utils.random(0, 1.5) : gsap.utils.random(0.2, 1.4), onComplete: () => wander(el) })
   }
   flies.forEach((el, i) => {
-    gsap.set(el, { x: (i % 2 ? 0.8 : 0.1) * hero.offsetWidth, y: gsap.utils.random(0.2, 0.7) * hero.offsetHeight, scale: gsap.utils.random(0.7, 1.15) })
+    gsap.set(el, { x: (i % 2 ? 1.05 : -0.08) * field.offsetWidth, y: gsap.utils.random(0.2, 0.7) * field.offsetHeight, scale: gsap.utils.random(0.75, 1.2) })
     gsap.from(el, { opacity: 0, duration: 1.5, delay: 0.8 + i * 0.2 })
     wander(el, true)
   })
   extras.push({ destroy: () => { alive = false; gsap.killTweensOf(flies) } })
 
   // Depth on scroll: the scene falls away at different speeds.
-  const depth = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-  gsap.to(hero.querySelector('.hero-center'), { yPercent: -12, ease: 'none', scrollTrigger: depth })
-  gsap.to(hero.querySelectorAll('.hero-girl, .hero-lantern img'), { yPercent: 10, scale: 1.08, ease: 'none', scrollTrigger: depth })
+  if (girl) {
+    const depth = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
+    gsap.to(hero.querySelector('.hero-center'), { yPercent: -12, ease: 'none', scrollTrigger: depth })
+    gsap.to(hero.querySelectorAll('.hero-girl, .hero-lantern img'), { yPercent: 10, scale: 1.08, ease: 'none', scrollTrigger: depth })
+  }
+}
+
+// ---------- Home: featured creations, one shelf at a time ----------
+function shelfTabs() {
+  const tabs = gsap.utils.toArray('[data-shelf-tab]')
+  if (!tabs.length) return
+  const show = (id) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.shelfTab === id)))
+    document.querySelectorAll('[data-shelf-panel]').forEach((panel) => {
+      const on = panel.dataset.shelfPanel === id
+      panel.hidden = !on
+      if (!on) return
+      panel.querySelector('.rail')?._rail?.refresh()
+      gsap.fromTo(panel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' })
+    })
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.shelfTab)))
 }
 
 // ---------- Home: statement that fills in word by word ----------
@@ -239,7 +262,8 @@ function init() {
     statement()
     worlds()
     phones()
-    document.querySelectorAll('.rail').forEach((el) => { const r = createRail(el); if (r) extras.push(r) })
+    document.querySelectorAll('.rail').forEach((el) => { const r = createRail(el); if (r) { extras.push(r); el._rail = r } })
+    shelfTabs()
     reveals()
     tilt()
   })
