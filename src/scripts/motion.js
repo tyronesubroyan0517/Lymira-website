@@ -4,7 +4,7 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { createRail } from './rail.js'
+import { navigate } from 'astro:transitions/client'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -116,34 +116,25 @@ function reveals() {
   })
 }
 
-// ---------- Home: the garden hero ----------
-// The lady and the lantern settle in from the sides, the lettering rises, the
-// lantern flickers and the butterflies wander for as long as the page is open.
+// ---------- Home: the boutique hero ----------
+// The facade settles into place, the lettering rises, and the butterflies wander
+// across it for as long as the page is open.
 function hero() {
-  const hero = document.querySelector('.hero-garden, .hero-banner')
+  const hero = document.querySelector('.hero-facade')
   if (!hero) return
-  const girl = hero.querySelector('.hero-girl'), lantern = hero.querySelector('.hero-lantern')
-  const field = hero.querySelector('.banner-frame') || hero
+  const field = hero
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-  tl.from(hero.querySelectorAll('[data-intro]'), { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.9)
-  if (girl) {
-    tl.from(hero.querySelector('.hero-mono'), { scale: 0.6, opacity: 0, rotation: -12, duration: 1.6 }, 0.1)
-      .from(hero.querySelectorAll('.hero-title span'), { yPercent: 60, opacity: 0, duration: 1.3, stagger: 0.12 }, 0.35)
-      .from(hero.querySelector('.hero-made'), { y: 20, opacity: 0, duration: 1.1 }, 0.7)
-      .from(girl, { xPercent: -30, opacity: 0, duration: 2 }, 0.3)
-      .from(lantern, { xPercent: 30, opacity: 0, duration: 2 }, 0.45)
-    // The lady drifts as if mid-step; the lantern sways.
-    gsap.to(girl, { y: -7, rotation: 0.6, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 100%' })
-    gsap.to(lantern, { rotation: 1.6, duration: 2.8, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 0%' })
-  } else {
-    tl.from(field.querySelector('img'), { scale: 1.12, duration: 2.4 }, 0)
-  }
+  tl.from(hero.querySelector('.facade-art'), { scale: 1.14, duration: 2.6 }, 0)
+    .from(hero.querySelector('.hero-mono'), { scale: 0.6, opacity: 0, rotation: -12, duration: 1.6 }, 0.1)
+    .from(hero.querySelectorAll('.hero-title span'), { yPercent: 60, opacity: 0, duration: 1.3, stagger: 0.12 }, 0.35)
+    .from(hero.querySelector('.hero-made'), { y: 20, opacity: 0, duration: 1.1 }, 0.7)
+    .from(hero.querySelectorAll('[data-intro]'), { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.9)
+  gsap.to(hero.querySelector('.facade-art'), { yPercent: 8, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
 
-  // Butterflies pick a new spot, fly there, rest a moment, and go again.
-  const flies = gsap.utils.toArray('.butterfly', hero)
-  let alive = true
   // Each butterfly has five poses. It picks the one that matches where it is
   // heading, and faces us while it rests. The flying poses load after the page.
+  const flies = gsap.utils.toArray('.butterfly', hero)
+  let alive = true
   hero.querySelectorAll('.butterfly img[data-src]').forEach((img) => { img.src = img.dataset.src })
   const setPose = (el, pose) => {
     const img = el.querySelector(`[data-pose-img="${pose}"]`)
@@ -158,7 +149,6 @@ function hero() {
     const slope = (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI // above 0 means climbing
     const climbing = slope > 28
     const pose = dx > 0 ? (climbing ? 'climb' : 'right') : climbing ? 'diagonal' : 'left'
-    // The climbing poses already point upward, so they need less tilt.
     const tilt = gsap.utils.clamp(-20, 20, -(slope - (climbing ? 40 : 0))) * (dx > 0 ? 1 : -1)
     gsap.delayedCall(rest, () => alive && setPose(el, pose))
     gsap.to(el, { rotation: tilt, duration: 0.6, ease: 'sine.out', delay: rest })
@@ -173,30 +163,30 @@ function hero() {
     wander(el, true)
   })
   extras.push({ destroy: () => { alive = false; gsap.killTweensOf(flies) } })
-
-  // Depth on scroll: the scene falls away at different speeds.
-  if (girl) {
-    const depth = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-    gsap.to(hero.querySelector('.hero-center'), { yPercent: -12, ease: 'none', scrollTrigger: depth })
-    gsap.to(hero.querySelectorAll('.hero-girl, .hero-lantern img'), { yPercent: 10, scale: 1.08, ease: 'none', scrollTrigger: depth })
-  }
 }
 
-// ---------- Home: featured creations, one shelf at a time ----------
-function shelfTabs() {
-  const tabs = gsap.utils.toArray('[data-shelf-tab]')
-  if (!tabs.length) return
-  const show = (id) => {
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.shelfTab === id)))
-    document.querySelectorAll('[data-shelf-panel]').forEach((panel) => {
-      const on = panel.dataset.shelfPanel === id
-      panel.hidden = !on
-      if (!on) return
-      panel.querySelector('.rail')?._rail?.refresh()
-      gsap.fromTo(panel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' })
-    })
+// ---------- Home: the girl at the shop door ----------
+// Scrolling brings the view closer to the door and the light inside grows.
+// Tapping it pushes through the door into the shop.
+function doorway() {
+  const link = document.querySelector('.door-scene')
+  if (!link) return
+  const art = link.querySelector('.door-art'), glow = link.querySelector('.door-glow'), flash = document.querySelector('.door-flash')
+  gsap.fromTo(art, { scale: 1 }, { scale: 1.22, ease: 'none', scrollTrigger: { trigger: link, start: 'top 85%', end: 'bottom 30%', scrub: 0.6 } })
+  gsap.fromTo(glow, { opacity: 0.25 }, { opacity: 0.9, ease: 'none', scrollTrigger: { trigger: link, start: 'top 70%', end: 'center 40%', scrub: 0.6 } })
+  let going = false
+  const enter = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || going) return
+    e.preventDefault()
+    going = true
+    lenis?.stop()
+    gsap.timeline({ onComplete: () => { lenis?.start(); navigate(link.getAttribute('href')) } })
+      .to(glow, { opacity: 1, scale: 2.4, duration: 1.1, ease: 'power2.in' }, 0)
+      .to(art, { scale: 3.4, duration: 1.3, ease: 'power3.in', overwrite: true }, 0)
+      .to(flash, { autoAlpha: 1, duration: 0.6, ease: 'power1.in' }, 0.7)
   }
-  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.shelfTab)))
+  link.addEventListener('click', enter)
+  extras.push({ destroy: () => { link.removeEventListener('click', enter); gsap.set(flash, { autoAlpha: 0 }) } })
 }
 
 // ---------- Home: statement that fills in word by word ----------
@@ -278,8 +268,7 @@ function init() {
     statement()
     worlds()
     phones()
-    document.querySelectorAll('.rail').forEach((el) => { const r = createRail(el); if (r) { extras.push(r); el._rail = r } })
-    shelfTabs()
+    doorway()
     reveals()
     tilt()
   })

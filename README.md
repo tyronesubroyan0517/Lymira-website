@@ -26,8 +26,9 @@ sends the buy button to the main Payhip store page.
 ## Motion
 
 - Page transitions between every page (Astro view transitions) and smooth scrolling (Lenis)
-- Home hero: watercolour butterflies fly across the scene, the lantern flickers, the lady and lantern settle in
-- Featured creations: a 3D rail per shelf, switched with the tabs (`src/scripts/rail.js`)
+- Home hero: the boutique facade with eight watercolour butterflies, each with five poses
+- Home: the girl at the shop door. Scrolling moves closer to the door; tapping it pushes
+  through into the shop page
 - Shop: the wall of doors links to each shelf
 - Everything calms down when a visitor's device is set to reduce motion
 
@@ -37,11 +38,6 @@ sends the buy button to the main Payhip store page.
 - Buy buttons go to Payhip's payment page. Give a product a `stripe: 'https://buy.stripe.com/...'`
   Payment Link in `src/data/content.js` and its Buy button goes to Stripe instead
 - Tailor-made and custom storybook prices are at the top of `src/pages/tailor-made.astro`
-
-## Full banner
-
-Put the wide banner artwork at `public/assets/brand/banner.webp` (or .jpg/.png) and the home
-page shows it full width at the top, with the butterflies flying over it.
 
 ## Adding artwork
 
