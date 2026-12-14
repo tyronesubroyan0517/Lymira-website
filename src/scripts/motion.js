@@ -165,28 +165,70 @@ function hero() {
   extras.push({ destroy: () => { alive = false; gsap.killTweensOf(flies) } })
 }
 
+// A walking gait for a cut-out figure: she rises and settles with each step and
+// her dress swings from side to side. Returns the tween so it can be stopped.
+function walk(img, stepSeconds = 0.42) {
+  return gsap.timeline({ repeat: -1, defaults: { ease: 'sine.inOut', duration: stepSeconds } })
+    .to(img, { yPercent: -1.6, rotation: 1.4, skewX: -1.2 })
+    .to(img, { yPercent: 0, rotation: 0, skewX: 0 })
+    .to(img, { yPercent: -1.6, rotation: -1.4, skewX: 1.2 })
+    .to(img, { yPercent: 0, rotation: 0, skewX: 0 })
+}
+
 // ---------- Home: the girl at the shop door ----------
-// Scrolling brings the view closer to the door and the light inside grows.
-// Tapping it pushes through the door into the shop.
+// As the scene scrolls into view she walks up to the doors. Tapping it opens the
+// doors, she walks inside, and the shop page fades in.
 function doorway() {
   const link = document.querySelector('.door-scene')
   if (!link) return
-  const art = link.querySelector('.door-art'), glow = link.querySelector('.door-glow'), flash = document.querySelector('.door-flash')
-  gsap.fromTo(art, { scale: 1 }, { scale: 1.22, ease: 'none', scrollTrigger: { trigger: link, start: 'top 85%', end: 'bottom 30%', scrub: 0.6 } })
-  gsap.fromTo(glow, { opacity: 0.25 }, { opacity: 0.9, ease: 'none', scrollTrigger: { trigger: link, start: 'top 70%', end: 'center 40%', scrub: 0.6 } })
+  const stage = link.querySelector('.door-stage'), girl = link.querySelector('.door-girl'), body = girl.querySelector('img')
+  const inside = link.querySelector('.door-inside'), flash = document.querySelector('.door-flash'), cta = link.querySelector('.door-cta')
   let going = false
+  const gait = walk(body).pause()
+  gsap.fromTo(girl, { scale: 1.34, yPercent: 9 }, {
+    scale: 1, yPercent: 0, ease: 'none',
+    scrollTrigger: {
+      trigger: link, start: 'top 80%', end: 'center 55%', scrub: 0.8,
+      onUpdate: (self) => { // her steps follow the scroll, so she only walks while the page moves
+        if (going) return
+        gait.time((self.progress * 9 * 0.42) % gait.duration())
+      },
+    },
+  })
+  gsap.fromTo(stage, { scale: 1 }, { scale: 1.1, ease: 'none', scrollTrigger: { trigger: link, start: 'top 85%', end: 'bottom 30%', scrub: 0.6 } })
   const enter = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || going) return
     e.preventDefault()
     going = true
     lenis?.stop()
+    gait.time(0).play()
     gsap.timeline({ onComplete: () => { lenis?.start(); navigate(link.getAttribute('href')) } })
-      .to(glow, { opacity: 1, scale: 2.4, duration: 1.1, ease: 'power2.in' }, 0)
-      .to(art, { scale: 3.4, duration: 1.3, ease: 'power3.in', overwrite: true }, 0)
-      .to(flash, { autoAlpha: 1, duration: 0.6, ease: 'power1.in' }, 0.7)
+      .to(cta, { autoAlpha: 0, duration: 0.3 }, 0)
+      .to(girl, { scale: 1, yPercent: 0, duration: 0.3, overwrite: true }, 0)
+      .to(inside, { opacity: 1, duration: 0.5 }, 0.1)
+      .to(link.querySelector('.leaf-l'), { rotationY: 78, duration: 1.3, ease: 'power2.inOut' }, 0.1)
+      .to(link.querySelector('.leaf-r'), { rotationY: -78, duration: 1.3, ease: 'power2.inOut' }, 0.1)
+      .to(girl, { xPercent: 30, yPercent: -7, scale: 0.74, duration: 2.1, ease: 'power1.inOut' }, 0.5)
+      .to(girl, { opacity: 0, duration: 0.6, ease: 'power1.in' }, 2.0)
+      .to(stage, { scale: 1.9, duration: 1.6, ease: 'power2.in', overwrite: true }, 1.3)
+      .to(flash, { autoAlpha: 1, duration: 0.8, ease: 'power1.in' }, 2.0)
   }
   link.addEventListener('click', enter)
-  extras.push({ destroy: () => { link.removeEventListener('click', enter); gsap.set(flash, { autoAlpha: 0 }) } })
+  extras.push({ destroy: () => { gait.kill(); link.removeEventListener('click', enter); gsap.set(flash, { autoAlpha: 0 }) } })
+}
+
+// ---------- Shop: the girl walks up to the wall of doors ----------
+function doorsWall() {
+  const scene = document.querySelector('.shop-doors.scene')
+  if (!scene) return
+  const girl = scene.querySelector('.doors-girl'), body = girl.querySelector('img'), doors = scene.querySelectorAll('.door')
+  const gait = walk(body)
+  gsap.set(doors, { opacity: 0, y: 12 })
+  gsap.timeline({ delay: 0.5 })
+    .fromTo(girl, { scale: 1.55, yPercent: 14, xPercent: -6 }, { scale: 1, yPercent: 0, xPercent: 0, duration: 3.2, ease: 'power1.out' })
+    .add(() => { gait.kill(); gsap.to(body, { yPercent: 0, rotation: 0, skewX: 0, duration: 0.4 }) })
+    .to(doors, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09, ease: 'expo.out' }, '-=1.1')
+  extras.push({ destroy: () => gait.kill() })
 }
 
 // ---------- Home: statement that fills in word by word ----------
@@ -269,6 +311,7 @@ function init() {
     worlds()
     phones()
     doorway()
+    doorsWall()
     reveals()
     tilt()
   })

@@ -587,12 +587,15 @@ body::before {
 /* ---------- Home hero: the boutique facade ---------- */
 .hero-facade { position: relative; overflow: hidden; min-height: 100svh; padding: calc(var(--header-h) + 1rem) 0 2.5rem; display: flex; align-items: center; }
 .facade-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
-.hero-facade .butterflies { z-index: 2; }
+.hero-facade .butterflies { z-index: 5; }
+.hero-card .ht-name, .hero-card .ht-sub, .hero-card .hero-made, .hero-card .lede { text-shadow: 0 0 10px rgba(255, 250, 242, 0.95), 0 0 2px rgba(255, 250, 242, 0.9); }
+.hero-card .lede { font-weight: 600; color: var(--ink); }
+.hero-card .btn-ghost { background: rgba(255, 251, 244, 0.85); }
 .hero-facade .hero-center { padding-bottom: 0; }
 .hero-card {
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.7rem;
   width: min(100%, 34rem); margin-inline: auto; padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.1rem, 4vw, 2.5rem) clamp(1.75rem, 5vw, 2.5rem);
-  background: rgba(255, 250, 242, 0.86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: rgba(255, 250, 242, 0.42); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
   border-radius: 999px 999px var(--radius) var(--radius); box-shadow: inset 0 0 0 1px rgba(212, 168, 116, 0.7), 0 40px 60px -40px rgba(58, 44, 53, 0.55);
 }
 .hero-card .hero-mono { width: clamp(5.5rem, 20vw, 8rem); margin-top: clamp(1rem, 4vw, 2rem); }
@@ -606,10 +609,23 @@ body::before {
 .door-section { display: grid; }
 .door-copy { display: flex; flex-direction: column; gap: 0.9rem; align-items: center; text-align: center; padding-block: clamp(3.5rem, 8vw, 5rem) clamp(1.75rem, 4vw, 2.5rem); }
 .door-scene { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 9 / 16; text-decoration: none; cursor: pointer; }
-.door-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 48%; will-change: transform; }
-.door-glow { position: absolute; left: 50%; top: 47%; width: 62%; aspect-ratio: 1 / 1.5; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 232, 170, 0.95), rgba(255, 232, 170, 0.35) 55%, rgba(255, 232, 170, 0) 100%); mix-blend-mode: screen; }
+.door-stage { position: absolute; inset: 0; display: block; transform-origin: 50% 48%; will-change: transform; perspective: 1100px; }
+.scene { position: relative; overflow: hidden; }
+.scene-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shop-doors .scene-plate { position: static; display: block; height: auto; }
+.scene-girl { position: absolute; display: block; pointer-events: none; will-change: transform; }
+.scene-girl img { display: block; width: 100%; height: auto; transform-origin: 50% 96%; }
+.door-girl { left: 13.33%; top: 43.75%; width: 44.44%; transform-origin: 50% 92%; z-index: 4; }
+.doors-girl { left: 12.22%; top: 58.75%; width: 45.56%; transform-origin: 50% 55%; z-index: 4; }
+/* The two door leaves are slices of the same picture, hinged at their outer edges. */
+.door-inside, .door-leaf { position: absolute; top: 25.31%; height: 61.25%; }
+.door-inside { left: 26.44%; width: 47.12%; border-radius: 50% 50% 0 0 / 16% 16% 0 0; opacity: 0; background: radial-gradient(ellipse at 50% 55%, #FFFDF2 0%, #FFE9B0 45%, #F6C98A 100%); z-index: 1; }
+.door-leaf { width: 23.56%; background-image: url('/assets/brand/door-plate.webp'); background-size: 424.53% auto; background-repeat: no-repeat; z-index: 2; backface-visibility: hidden; }
+.leaf-l { left: 26.44%; background-position: 34.59% 65.32%; border-radius: 100% 0 0 0 / 16% 0 0 0; transform-origin: 0 50%; }
+.leaf-r { left: 50%; background-position: 65.41% 65.32%; border-radius: 0 100% 0 0 / 0 16% 0 0; transform-origin: 100% 50%; }
+.door-glow { display: none; }
 .door-cta {
-  position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); white-space: nowrap;
+  z-index: 6; position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); white-space: nowrap;
   font-family: var(--label); font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cream);
   background: var(--sage-deep); border-radius: 999px; padding: 0.95rem 1.6rem; box-shadow: 0 16px 28px -14px rgba(58, 44, 53, 0.7);
   animation: nudge 2.4s ease-in-out infinite;

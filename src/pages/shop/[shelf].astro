@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import ProductCard from '../../components/ProductCard.astro'
+import { products, shelves } from '../../data/content.js'
+
+export function getStaticPaths() {
+  return shelves.map((shelf) => ({ params: { shelf: shelf.id }, props: { shelf } }))
+}
+const { shelf } = Astro.props
+const items = products.filter((p) => p.shelf === shelf.id)
+---
+<Layout title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
+  <section class="page-head">
+    <div class="wrap section-head center" style="text-align:center">
+      <nav class="crumbs" aria-label="Breadcrumb" style="padding-top:0"><a href="/shop">← Back to the doors</a></nav>
+      <h1 data-split>{shelf.name}</h1>
+      <p class="lede" data-reveal>{shelf.blurb}</p>
+    </div>
+  </section>
+  <section class="section-tight shelf">
+    <div class="wrap">
+      <div class="grid arch-grid">{items.map((p) => <ProductCard p={p} />)}</div>
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="wrap stack center">
+      <div class="chips" style="flex-wrap:wrap;justify-content:center">
+        {shelves.filter((s) => s.id !== shelf.id).map((s) => <a class="chip" href={`/shop/${s.id}`}>{s.name}</a>)}
+      </div>
+    </div>
+  </section>
+</Layout>

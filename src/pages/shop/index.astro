@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/Layout.astro'
+// Each door on the wall artwork opens its own page. x, y, w, h are percentages of the image.
+const doors = [
+  { label: 'Websites', href: '/shop/websites', x: 13.5, y: 21, w: 16.5, h: 13.5 },
+  { label: 'Storybooks', href: '/shop/storybooks', x: 41.5, y: 21, w: 16.5, h: 13.5 },
+  { label: 'Journal', href: '/shop/journals', x: 69.5, y: 21, w: 16.5, h: 13.5 },
+  { label: 'Invites', href: '/shop/invites', x: 13, y: 39, w: 16.5, h: 13.5 },
+  { label: 'Cards', href: '/shop/cards', x: 41.5, y: 39, w: 16.5, h: 13.5 },
+  { label: 'Contact', href: '/contact', x: 69.5, y: 39, w: 16.5, h: 13.5 },
+  { label: 'Tailor-Made', href: '/tailor-made', x: 55.5, y: 56.5, w: 19, h: 13.5 },
+]
+---
+<Layout
+  title="Shop the Collection | Lymira Creations"
+  description="Printable feelings books for kids, a 30 day self-care journal, editable Canva invitations and cards, and wedding website templates. Instant digital download from Lymira Creations."
+>
+  <section class="page-head shop-head">
+    <div class="wrap section-head center" style="text-align:center">
+      <h1 data-split>Shop the Collection</h1>
+      <p class="doors-title">Choose a door</p>
+    </div>
+  </section>
+
+  <section class="shopfront">
+    <div class="shop-art shop-entrance">
+      <img src="/assets/brand/shop-entrance.webp" alt="A girl in a pink dress and straw hat opening the door of a pastel boutique" width="900" height="1600" loading="lazy" />
+    </div>
+    <div class="shop-art shop-doors scene">
+      <img class="scene-plate" src="/assets/brand/doors-plate.webp" alt="A garden wall with small arched doors, each leading to a part of the shop" width="900" height="1600" fetchpriority="high" />
+      {doors.map((d) => (
+        <a class="door" href={d.href} style={`left:${d.x}%;top:${d.y}%;width:${d.w}%;height:${d.h}%`}><span>{d.label}</span></a>
+      ))}
+      <div class="scene-girl doors-girl" aria-hidden="true"><img src="/assets/brand/doors-girl.webp" alt="" width="410" height="660" /></div>
+    </div>
+  </section>
+</Layout>
