@@ -6,7 +6,9 @@ import { site, products, reviews, shelves, aed } from '../data/content.js'
 import { asset, wa } from '../lib/assets.js'
 
 const banner = asset('brand/banner')
-// One butterfly per colour. Each has three poses: facing us, flying right, flying left.
+// One butterfly per colour. Each has five poses: facing us, flying right, flying left,
+// climbing to the right and climbing to the left. Only the first loads with the page.
+const poses = ['front', 'right', 'left', 'climb', 'diagonal']
 const butterflies = ['blush-pink', 'lavender', 'powder-blue', 'sage-green', 'butter-yellow', 'peach', 'dusty-rose', 'mint-green']
 const showcase = products.filter((p) => p.showcase)
 const onShelf = (id) => products.filter((p) => p.shelf === id)
@@ -22,7 +24,7 @@ const ext = { target: '_blank', rel: 'noopener' }
       <div class="banner-frame">
         <img src={banner} alt="Lymira Creations, Made to Reconnect: the monogram and wordmark in a garden with a girl walking a path, dandelions and a lantern" fetchpriority="high" />
         <div class="butterflies" aria-hidden="true">
-          {butterflies.map((c) => <span class="butterfly" data-pose="front">{['front', 'right', 'left'].map((pose) => <img class={`pose-${pose}`} src={`/assets/butterflies/${c}-${pose}.webp`} alt="" />)}</span>)}
+          {butterflies.map((c) => <span class="butterfly" data-pose="front">{poses.map((pose) => <img data-pose-img={pose} src={pose === 'front' ? `/assets/butterflies/${c}-front.webp` : undefined} data-src={pose === 'front' ? undefined : `/assets/butterflies/${c}-${pose}.webp`} alt="" />)}</span>)}
         </div>
       </div>
       <div class="wrap hero-center">
@@ -42,7 +44,7 @@ const ext = { target: '_blank', rel: 'noopener' }
         <span class="lantern-glow"></span>
       </div>
       <div class="butterflies" aria-hidden="true">
-        {butterflies.map((c) => <span class="butterfly" data-pose="front">{['front', 'right', 'left'].map((pose) => <img class={`pose-${pose}`} src={`/assets/butterflies/${c}-${pose}.webp`} alt="" />)}</span>)}
+        {butterflies.map((c) => <span class="butterfly" data-pose="front">{poses.map((pose) => <img data-pose-img={pose} src={pose === 'front' ? `/assets/butterflies/${c}-front.webp` : undefined} data-src={pose === 'front' ? undefined : `/assets/butterflies/${c}-${pose}.webp`} alt="" />)}</span>)}
       </div>
       <div class="wrap hero-center">
         <img class="hero-mono" src="/assets/brand/monogram.webp" alt="" width="480" height="480" />

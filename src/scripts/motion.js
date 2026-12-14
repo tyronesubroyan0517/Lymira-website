@@ -142,16 +142,25 @@ function hero() {
   // Butterflies pick a new spot, fly there, rest a moment, and go again.
   const flies = gsap.utils.toArray('.butterfly', hero)
   let alive = true
-  // Each butterfly has three poses. It turns to face the way it is flying and
-  // faces us while it rests.
+  // Each butterfly has five poses. It picks the one that matches where it is
+  // heading, and faces us while it rests. The flying poses load after the page.
+  hero.querySelectorAll('.butterfly img[data-src]').forEach((img) => { img.src = img.dataset.src })
+  const setPose = (el, pose) => {
+    const img = el.querySelector(`[data-pose-img="${pose}"]`)
+    if (img?.complete && img.naturalWidth) el.dataset.pose = pose
+  }
   const wander = (el, first) => {
     if (!alive) return
     const w = field.offsetWidth, h = field.offsetHeight
     const x = gsap.utils.random(-0.08, 1.02) * w, y = gsap.utils.random(0.1, 0.88) * h
     const dx = x - gsap.getProperty(el, 'x'), dy = y - gsap.getProperty(el, 'y')
     const rest = first ? gsap.utils.random(0, 1.5) : gsap.utils.random(0.6, 2.2)
-    const tilt = gsap.utils.clamp(-22, 22, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI) * (dx > 0 ? 1 : -1)
-    gsap.delayedCall(rest, () => { if (alive) el.dataset.pose = dx > 0 ? 'right' : 'left' })
+    const slope = (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI // above 0 means climbing
+    const climbing = slope > 28
+    const pose = dx > 0 ? (climbing ? 'climb' : 'right') : climbing ? 'diagonal' : 'left'
+    // The climbing poses already point upward, so they need less tilt.
+    const tilt = gsap.utils.clamp(-20, 20, -(slope - (climbing ? 40 : 0))) * (dx > 0 ? 1 : -1)
+    gsap.delayedCall(rest, () => alive && setPose(el, pose))
     gsap.to(el, { rotation: tilt, duration: 0.6, ease: 'sine.out', delay: rest })
     gsap.to(el, {
       x, y, duration: gsap.utils.random(4, 7.5), ease: 'sine.inOut', delay: rest,
