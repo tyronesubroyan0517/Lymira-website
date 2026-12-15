@@ -1,0 +1,80 @@
+---
+// Yuri's story, told as one of her invitation websites: a sealed envelope that
+// opens onto four short pages (invitation, details, countdown, RSVP).
+// The countdown counts up from the day the store opened (site.founded).
+import { site } from '../data/content.js'
+import { wa } from '../lib/assets.js'
+const ext = { target: '_blank', rel: 'noopener' }
+const details = [
+  ['When', 'nearly two decades of teaching'],
+  ['Where', 'classrooms on three continents'],
+  ['Who', 'the children who found the world hardest, and taught me the most'],
+  ['Why', 'a gentle story reaches where words alone fall short'],
+  ['How', 'one journal, then Poppy’s storybooks, then invitations for every celebration worth gathering for'],
+]
+---
+<div class="invite-phone" data-invite data-founded={site.founded}>
+  <div class="invite-screen">
+    <div class="inv-track" data-lenis-prevent>
+      <article class="inv-page inv-p1" aria-label="The invitation">
+        <img class="inv-art" src="/assets/story/hillside.webp" alt="A girl in a pink dress walking a hillside path at sunset with a lantern" width="738" height="493" loading="lazy" />
+        <div class="inv-text">
+          <p class="inv-small">For years I said,</p>
+          <p class="inv-big">“I’m done.”</p>
+          <p class="inv-script">Then life finally listened.</p>
+        </div>
+      </article>
+      <article class="inv-page inv-p2" aria-label="The details">
+        <img class="inv-art" src="/assets/story/map.webp" alt="A watercolour world map with a little plane tracing a route across three continents" width="738" height="423" loading="lazy" />
+        <div class="inv-text">
+          <p class="inv-heading">The Details</p>
+          <dl class="inv-details">
+            {details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </div>
+      </article>
+      <article class="inv-page inv-p3" aria-label="The countdown">
+        <div class="inv-text">
+          <p class="inv-heading">Counting the days</p>
+          <p class="inv-small">since I said yes to my dream</p>
+          <div class="inv-count" data-count>
+            <span><b data-days>0</b><i>days</i></span>
+            <span><b data-hours>0</b><i>hours</i></span>
+            <span><b data-mins>0</b><i>mins</i></span>
+            <span><b data-secs>0</b><i>secs</i></span>
+          </div>
+          <p class="inv-script">and still counting</p>
+        </div>
+      </article>
+      <article class="inv-page inv-p4" aria-label="RSVP">
+        <img class="inv-art" src="/assets/story/monogram.webp" alt="The Lymira Creations L monogram in a ring of roses, lavender and a bluebird" width="738" height="660" loading="lazy" />
+        <div class="inv-text">
+          <p class="inv-small">For years I said “I’m done.”</p>
+          <p class="inv-big inv-big-sm">Now I’m just getting started.</p>
+          <p class="inv-script">Will you join me?</p>
+          <div class="inv-rsvp">
+            <a class="btn" href={wa(site.whatsapp, 'Hello Yuri, I would love you to design my invitation.')} {...ext}>Design my invitation</a>
+            <a class="btn btn-ghost" href="/shop">Browse the website</a>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="inv-nav" aria-hidden="true">
+      <span class="inv-dots"><i></i><i></i><i></i><i></i></span>
+      <button type="button" class="inv-next" tabindex="-1">Next →</button>
+    </div>
+
+    <div class="inv-envelope">
+      <p class="inv-cordially">You are cordially invited</p>
+      <p class="inv-to">to the story of <span>Lymira</span></p>
+      <div class="env">
+        <div class="env-back"></div>
+        <div class="env-card"><span>Lymira</span></div>
+        <div class="env-pocket"></div>
+        <div class="env-flap"></div>
+        <button type="button" class="env-seal" aria-label="Tap the seal to open the invitation"><img src="/assets/brand/monogram.webp" alt="" width="480" height="480" /></button>
+      </div>
+      <p class="inv-tap">Tap the seal to open</p>
+    </div>
+  </div>
+</div>

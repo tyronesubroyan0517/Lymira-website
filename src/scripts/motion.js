@@ -219,6 +219,48 @@ function doorway(calm = false) {
   extras.push({ destroy: () => { gait.kill(); link.removeEventListener('click', enter); gsap.set(flash, { autoAlpha: 0 }) } })
 }
 
+// ---------- Home: Yuri's story as an invitation website ----------
+function storyInvite() {
+  const root = document.querySelector('[data-invite]')
+  if (!root) return
+  root.classList.add('js-invite')
+  const track = root.querySelector('.inv-track'), pages = [...root.querySelectorAll('.inv-page')]
+  const dots = [...root.querySelectorAll('.inv-dots i')], next = root.querySelector('.inv-next')
+  const seal = root.querySelector('.env-seal')
+  // Open the envelope: the seal lifts, the flap folds back, the card rises, the pages appear.
+  const open = () => {
+    if (root.classList.contains('is-open')) return
+    root.classList.add('is-opening')
+    const tl = gsap.timeline({ onComplete: () => { root.classList.add('is-open'); root.classList.remove('is-opening') } })
+    tl.to(seal, { scale: 1.25, rotation: -12, opacity: 0, duration: 0.5, ease: 'back.in(2)' })
+      .to(root.querySelector('.env-flap'), { rotationX: 180, duration: 0.7, ease: 'power2.inOut' }, 0.3)
+      .to(root.querySelector('.env-card'), { yPercent: -70, duration: 0.8, ease: 'power2.out' }, 0.85)
+      .to(root.querySelector('.inv-envelope'), { autoAlpha: 0, duration: 0.6 }, 1.5)
+  }
+  seal.addEventListener('click', open)
+  // Page dots and the Next button follow the swipe.
+  const current = () => Math.round(track.scrollLeft / track.clientWidth)
+  const mark = () => { const n = current(); dots.forEach((d, k) => d.classList.toggle('on', k === n)); next.textContent = n === pages.length - 1 ? 'Back to start ↺' : 'Next →' }
+  track.addEventListener('scroll', mark, { passive: true })
+  next.addEventListener('click', () => {
+    const n = current()
+    track.scrollTo({ left: n === pages.length - 1 ? 0 : (n + 1) * track.clientWidth, behavior: reduce() ? 'auto' : 'smooth' })
+  })
+  mark()
+  // The live count, up from the day the store opened.
+  const start = new Date(root.dataset.founded + 'T00:00:00').getTime()
+  const f = { d: root.querySelector('[data-days]'), h: root.querySelector('[data-hours]'), m: root.querySelector('[data-mins]'), s: root.querySelector('[data-secs]') }
+  const tick = () => {
+    let t = Math.max(0, Math.floor((Date.now() - start) / 1000))
+    f.d.textContent = Math.floor(t / 86400); t %= 86400
+    f.h.textContent = String(Math.floor(t / 3600)).padStart(2, '0'); t %= 3600
+    f.m.textContent = String(Math.floor(t / 60)).padStart(2, '0'); f.s.textContent = String(t % 60).padStart(2, '0')
+  }
+  tick()
+  const timer = setInterval(tick, 1000)
+  extras.push({ destroy: () => clearInterval(timer) })
+}
+
 // ---------- Shop: the girl at the wall of doors ----------
 // When the scene comes into view she walks up to the wall, then waits, swaying,
 // with the key glinting. Tapping a door sends her walking to it; she steps
@@ -342,6 +384,7 @@ function init() {
     mm = gsap.matchMedia()
     ctx = gsap.context(() => {
       hero(true)
+      storyInvite()
       doorway(true)
       doorsWall()
     })
@@ -356,6 +399,7 @@ function init() {
     statement()
     worlds()
     phones()
+    storyInvite()
     doorway()
     doorsWall()
     reveals()

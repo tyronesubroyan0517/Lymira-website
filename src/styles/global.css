@@ -681,3 +681,75 @@ body::before {
   .gift-form { align-items: stretch; }
   .gift-close { top: 0.9rem; right: 0.9rem; left: auto; transform: none; }
 }
+
+/* ---------- Hi, I'm Yuri + her story as an invitation website ---------- */
+.yuri-invite { display: grid; gap: 2.5rem; align-items: center; justify-items: center; }
+.yuri-hello { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; max-width: 30rem; }
+.yuri-hello .yuri-photo { width: min(60vw, 15rem); margin-bottom: 0.5rem; }
+.yuri-hello h2 { font-size: clamp(2.4rem, 7vw, 3.8rem); }
+@media (min-width: 60rem) { .yuri-invite { grid-template-columns: 1fr 1fr; gap: 4rem; } .yuri-hello .yuri-photo { width: min(100%, 20rem); } }
+
+.invite-phone {
+  --inv-ink: #4A3A44; --inv-gold: #B8895A; --inv-blush: #F6E4DE;
+  width: min(100%, 22rem); aspect-ratio: 9 / 18.5; padding: 0.55rem; border-radius: 2.6rem;
+  background: #2F2830; box-shadow: 0 50px 80px -40px rgba(58, 44, 53, 0.7), inset 0 0 0 1.5px rgba(212, 168, 116, 0.7);
+}
+.invite-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 2.1rem; background: linear-gradient(180deg, #FFF9F1 0%, #FBEDE7 100%); }
+.inv-track { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.inv-track::-webkit-scrollbar { display: none; }
+.inv-page { flex: 0 0 100%; height: 100%; scroll-snap-align: start; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+.inv-art { width: 100%; height: auto; display: block; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+.inv-text { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.35rem; padding: 0.4rem 1.2rem 3.6rem; color: var(--inv-ink); }
+.inv-p1 .inv-art, .inv-p4 .inv-art { flex: 0 0 52%; height: 52%; object-fit: cover; }
+.inv-p1 .inv-big { font-size: 2.8rem; }
+.inv-p1 .inv-script { font-size: 2.1rem; }
+.inv-p3 .inv-text { background: radial-gradient(60% 40% at 50% 45%, rgba(246, 228, 222, 0.9), transparent 70%); }
+.inv-small { font-family: var(--body); font-style: italic; font-size: 1.05rem; }
+.inv-big { font-family: var(--display); font-size: 2.3rem; line-height: 1.05; color: var(--inv-gold); letter-spacing: 0.02em; }
+.inv-big-sm { font-size: 1.5rem; }
+.inv-script { font-family: var(--script); font-size: 1.8rem; color: var(--rose-deep); line-height: 1.1; }
+.inv-heading { font-family: var(--script); font-size: 2.1rem; color: var(--sage-deep); line-height: 1.1; }
+.inv-details { display: grid; gap: 0.45rem; text-align: left; margin: 0.3rem 0 0; }
+.inv-details div { display: grid; grid-template-columns: 3.6rem 1fr; gap: 0.5rem; align-items: baseline; }
+.inv-details dt { font-family: var(--label); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--inv-gold); }
+.inv-details dd { margin: 0; font-size: 0.96rem; line-height: 1.3; }
+.inv-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin: 0.8rem 0; width: 100%; }
+.inv-count span { display: flex; flex-direction: column; align-items: center; padding: 0.6rem 0.2rem; border-radius: 12px; background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px rgba(184, 137, 90, 0.45); }
+.inv-count b { font-family: var(--display); font-size: 1.6rem; font-weight: 500; color: var(--inv-gold); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.inv-count i { font-style: normal; font-family: var(--label); font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.inv-rsvp { display: flex; flex-direction: column; gap: 0.55rem; width: 100%; margin-top: 0.5rem; }
+.inv-rsvp .btn { min-height: 2.9rem; padding-inline: 1rem; font-size: 0.72rem; letter-spacing: 0.16em; }
+.inv-nav { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 1rem 0.9rem; background: linear-gradient(transparent, rgba(255, 249, 241, 0.96) 40%); }
+.inv-dots { display: flex; gap: 0.35rem; }
+.inv-dots i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: rgba(184, 137, 90, 0.35); transition: background 0.3s, transform 0.3s; }
+.inv-dots i.on { background: var(--inv-gold); transform: scale(1.3); }
+.inv-next { background: none; border: 0; cursor: pointer; font-family: var(--label); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sage-deep); padding: 0.4rem; }
+
+/* The envelope covers the pages until its seal is tapped (only when the script is running). */
+.inv-envelope { display: none; }
+.js-invite .inv-envelope {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: 1.5rem;
+  background: radial-gradient(120% 80% at 50% 0%, #FFFBF5 0%, #F8E6E0 70%, #F1DCD6 100%); text-align: center;
+}
+.js-invite.is-open .inv-envelope { visibility: hidden; }
+.inv-cordially { font-family: var(--script); font-size: 2.2rem; color: var(--rose-deep); line-height: 1.05; }
+.inv-to { font-family: var(--label); font-size: 0.78rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--inv-ink); }
+.inv-to span { display: block; font-family: var(--display); font-size: 2rem; letter-spacing: 0.14em; color: var(--sage-deep); margin-top: 0.2rem; }
+.inv-tap { font-family: var(--body); font-style: italic; color: var(--ink-soft); animation: nudge-y 2.2s ease-in-out infinite; }
+@keyframes nudge-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.env { position: relative; width: 82%; aspect-ratio: 1.45; margin: 1.6rem 0 0.8rem; perspective: 900px; }
+.env-back, .env-pocket, .env-flap { position: absolute; left: 0; right: 0; }
+.env-back { inset: 0; border-radius: 6px; background: #E9C9C3; }
+.env-card { position: absolute; left: 7%; right: 7%; top: 6%; height: 88%; border-radius: 4px; background: #FFFCF6; box-shadow: 0 2px 8px rgba(58, 44, 53, 0.15); display: flex; align-items: flex-start; justify-content: center; padding-top: 12%; }
+.env-card span { font-family: var(--script); font-size: 1.7rem; color: var(--rose-deep); }
+.env-pocket { bottom: 0; height: 100%; border-radius: 6px; background: linear-gradient(160deg, #F2D7D1, #E7C2BB); clip-path: polygon(0 30%, 50% 62%, 100% 30%, 100% 100%, 0 100%); box-shadow: inset 0 0 0 1px rgba(184, 137, 90, 0.35); }
+.env-flap { top: 0; height: 62%; background: linear-gradient(180deg, #EBC9C2, #E2B8B0); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; z-index: 3; backface-visibility: hidden; filter: drop-shadow(0 3px 3px rgba(58, 44, 53, 0.15)); }
+.env-seal {
+  position: absolute; left: 50%; top: 62%; z-index: 4; width: 30%; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 7%;
+  border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 35% 30%, #D99A94, #B5696B 60%, #8F4E52);
+  box-shadow: 0 6px 12px -4px rgba(58, 44, 53, 0.55), inset 0 -3px 6px rgba(0, 0, 0, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  animation: seal-pulse 2.4s ease-in-out infinite;
+}
+.env-seal img { width: 100%; height: 100%; border-radius: 50%; }
+.env-seal:focus-visible { outline: 3px solid var(--sage-deep); outline-offset: 4px; }
+@keyframes seal-pulse { 0%, 100% { box-shadow: 0 6px 12px -4px rgba(58, 44, 53, 0.55), 0 0 0 0 rgba(212, 168, 116, 0.6); } 50% { box-shadow: 0 6px 12px -4px rgba(58, 44, 53, 0.55), 0 0 0 10px rgba(212, 168, 116, 0); } }

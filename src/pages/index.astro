@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Slot from '../components/Slot.astro'
+import StoryInvite from '../components/StoryInvite.astro'
 import { site, reviews } from '../data/content.js'
 import { wa } from '../lib/assets.js'
 
@@ -35,14 +36,14 @@ const ext = { target: '_blank', rel: 'noopener' }
   </section>
 
   <section class="section yuri" id="about">
-    <div class="wrap yuri-grid">
-      <div class="yuri-photo" data-reveal><img src="/assets/brand/yuri.webp" alt="Yuri, creator of Lymira Creations" width="900" height="900" loading="lazy" /></div>
-      <div class="stack">
+    <div class="wrap yuri-invite">
+      <div class="yuri-hello">
+        <div class="yuri-photo" data-reveal><img src="/assets/brand/yuri.webp" alt="Yuri, founder of Lymira Creations" width="900" height="900" loading="lazy" /></div>
         <h2><span class="script yuri-hi">Hi,</span> I’m Yuri</h2>
-        <p class="lede" data-reveal>I’m the creator of Lymira Creations.</p>
-        <p data-reveal>I taught for nearly two decades across three continents, and the children who found the world hardest taught me the most: a gentle story reaches where words alone fall short.</p>
-        <p data-reveal>Now I make what I wished I’d had. A journal for slowing down, storybooks that help little ones name big feelings, and invitations for every celebration worth gathering for. Each one is made to reconnect you with yourself, your child and the people you love.</p>
+        <p class="lede" data-reveal>the founder of Lymira Creations.</p>
+        <p class="muted" data-reveal>I tell my story the way I tell every celebration: as an invitation.</p>
       </div>
+      <StoryInvite />
     </div>
   </section>
 
