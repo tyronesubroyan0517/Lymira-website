@@ -1,15 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro'
-// Each door on the wall artwork opens its own page. x, y, w, h are percentages of the image.
+// Each door on the wall artwork opens its own page. Two paintings of the same wall:
+// a tall one for phones and tablets held upright, and a wide 4K one for laptops and
+// anything held sideways (the switch is the screen's shape, in global.css).
+// x, y, w, h are percentages of the tall painting; wx, wy, ww, wh of the wide one.
 const doors = [
-  { label: 'Websites', href: '/shop/websites', x: 13.5, y: 21, w: 16.5, h: 13.5 },
-  { label: 'Storybooks', href: '/shop/storybooks', x: 41.5, y: 21, w: 16.5, h: 13.5 },
-  { label: 'Journal', href: '/shop/journals', x: 69.5, y: 21, w: 16.5, h: 13.5 },
-  { label: 'Invites', href: '/shop/invites', x: 13, y: 39, w: 16.5, h: 13.5 },
-  { label: 'Cards', href: '/shop/cards', x: 41.5, y: 39, w: 16.5, h: 13.5 },
-  { label: 'Contact', href: '/contact', x: 69.5, y: 39, w: 16.5, h: 13.5 },
-  { label: 'Tailor-Made', href: '/shop/tailor-made', x: 55.5, y: 56.5, w: 19, h: 13.5 },
+  { label: 'Websites', href: '/shop/websites', x: 13.5, y: 21, w: 16.5, h: 13.5, wx: 35.9, wy: 13.2, ww: 5.5, wh: 14.6 },
+  { label: 'Storybooks', href: '/shop/storybooks', x: 41.5, y: 21, w: 16.5, h: 13.5, wx: 47, wy: 13.2, ww: 5.5, wh: 14.6 },
+  { label: 'Journal', href: '/shop/journals', x: 69.5, y: 21, w: 16.5, h: 13.5, wx: 58, wy: 13.2, ww: 5.5, wh: 14.6 },
+  { label: 'Invites', href: '/shop/invites', x: 13, y: 39, w: 16.5, h: 13.5, wx: 35.8, wy: 35.7, ww: 5.6, wh: 15 },
+  { label: 'Cards', href: '/shop/cards', x: 41.5, y: 39, w: 16.5, h: 13.5, wx: 47, wy: 35.7, ww: 5.6, wh: 15 },
+  { label: 'Contact', href: '/contact', x: 69.5, y: 39, w: 16.5, h: 13.5, wx: 58, wy: 35.7, ww: 5.6, wh: 15 },
+  { label: 'Tailor-Made', href: '/shop/tailor-made', x: 55.5, y: 56.5, w: 19, h: 13.5, wx: 52.5, wy: 57.6, ww: 6.6, wh: 14.9 },
 ]
+const pos = (d) => `--x:${d.x};--y:${d.y};--w:${d.w};--h:${d.h};--wx:${d.wx};--wy:${d.wy};--ww:${d.ww};--wh:${d.wh}`
 ---
 <Layout
   title="Shop the Collection | Lymira Creations"
@@ -21,11 +25,14 @@ const doors = [
       <p class="doors-title">Choose a door</p>
     </div>
     <div class="shop-art shop-doors scene">
-      <img class="scene-plate" src="/assets/brand/doors-plate.webp" alt="A garden wall with small arched doors, each leading to a part of the shop" width="900" height="1600" fetchpriority="high" />
+      <picture>
+        <source media="(min-aspect-ratio: 5/4)" srcset="/assets/brand/doors-wide-2k.webp 2560w, /assets/brand/doors-wide.webp 3840w" sizes="100vw" />
+        <img class="scene-plate" src="/assets/brand/doors-plate.webp" alt="A garden wall with small arched doors, each leading to a part of the shop" width="1800" height="3200" fetchpriority="high" />
+      </picture>
       {doors.map((d) => (
-        <a class="door" href={d.href} style={`left:${d.x}%;top:${d.y}%;width:${d.w}%;height:${d.h}%`}><span>{d.label}</span></a>
+        <a class="door" href={d.href} style={pos(d)}><span>{d.label}</span></a>
       ))}
-      <div class="scene-girl doors-girl" aria-hidden="true"><img src="/assets/brand/doors-girl.webp" alt="" width="410" height="660" /><span class="key-glint"></span></div>
+      <div class="scene-girl doors-girl" aria-hidden="true"><img src="/assets/brand/doors-girl.webp" alt="" width="820" height="1320" /><span class="key-glint"></span></div>
     </div>
   </section>
   <div class="door-flash" aria-hidden="true"></div>

@@ -549,8 +549,8 @@ body::before {
 .rail-card .card-media .slot { height: 100%; }
 
 /* ---------- Shop: the shopfront and the wall of doors ---------- */
-/* Both artworks run edge to edge: stacked on phones and tablets, side by side on
-   wide screens. Text and door labels are sized from the artwork's own width. */
+/* The tall painting on tall screens, the wide one on wide screens (see below).
+   Door labels are sized from the artwork's own width. */
 .shopfront { display: grid; justify-items: center; position: relative; overflow: hidden; }
 .shop-entrance { display: none !important; }
 .shopfront { padding-top: 0; }
@@ -570,12 +570,24 @@ body::before {
 }
 .door:hover, .door:focus-visible { box-shadow: 0 0 0 3px rgba(255, 236, 190, 0.9), 0 0 30px 8px rgba(255, 224, 160, 0.8); transform: scale(1.04); }
 .door:hover span, .door:focus-visible span { background: var(--sage-deep); color: var(--cream); border-color: var(--sage-deep); }
-@media (min-width: 56rem) {
-  .shopfront::before { content: ''; position: absolute; inset: -40px; background: url('/assets/brand/doors-plate.webp') center / cover; filter: blur(28px) saturate(1.05); opacity: 0.85; }
-  .shopfront { padding-block: 0.5rem; }
-  .shop-title { position: absolute; left: 0; top: 0; bottom: 0; width: calc(50% - (100svh - var(--header-h) - 1rem) * 9 / 32); justify-content: center; padding: 1rem 2rem; }
-  .shop-title h1 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); text-shadow: 0 0 18px rgba(255, 250, 242, 0.95); }
-  .shopfront .shop-doors { width: min(100%, calc((100svh - var(--header-h) - 1rem) * 9 / 16)); box-shadow: 0 40px 80px -40px rgba(58, 44, 53, 0.55); }
+.door { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%); }
+.shop-art picture, .shop-art picture img { display: block; width: 100%; height: auto; }
+/* Wide screens (laptops, tablets and phones held sideways) get the wide 4K painting of
+   the same wall, filling the screen; tall screens keep the tall painting above. */
+@media (min-aspect-ratio: 5/4) {
+  .shopfront { padding: 0; background: #F3E2D6; }
+  .shopfront::before { content: ''; position: absolute; inset: -40px; background: url('/assets/brand/doors-wide-2k.webp') center / cover; filter: blur(30px); opacity: 0.8; }
+  .shopfront .shop-doors { width: 100%; }
+  .shop-title {
+    position: absolute; z-index: 6; top: 17%; left: 3vw; width: min(28vw, 28rem);
+    align-items: flex-start; text-align: left; padding: 2.5rem 2.5rem 2.5rem 1.6rem;
+    background: radial-gradient(closest-side, rgba(255, 250, 242, 0.88), rgba(255, 250, 242, 0.6) 60%, rgba(255, 250, 242, 0));
+  }
+  .shop-title h1 { font-size: clamp(2rem, 3.3vw, 3.6rem); line-height: 1.05; text-shadow: 0 0 18px rgba(255, 250, 242, 0.95); }
+  .shop-title .doors-title { font-size: clamp(2rem, 3vw, 3.4rem); }
+  .shop-doors .door { left: calc(var(--wx) * 1%); top: calc(var(--wy) * 1%); width: calc(var(--ww) * 1%); height: calc(var(--wh) * 1%); }
+  .shop-doors .door span { font-size: max(0.62rem, 0.82cqw); transform: translateY(62%); }
+  .shop-doors .doors-girl { left: 16%; top: 54%; width: 15.5%; }
 }
 .arch-grid .card-media, .arch-grid .card-media .slot { border-radius: 999px 999px var(--radius) var(--radius); }
 .arch-grid .card { text-align: center; }
