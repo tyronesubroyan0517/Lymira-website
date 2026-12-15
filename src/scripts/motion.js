@@ -220,34 +220,27 @@ function doorway(calm = false) {
 }
 
 // ---------- Home: Yuri's story as an invitation website ----------
+// The story waits behind a sealed invitation card. Tapping the seal lifts it,
+// the card opens and the four story sections unfold down the page.
 function storyInvite() {
   const root = document.querySelector('[data-invite]')
   if (!root) return
   root.classList.add('js-invite')
-  const track = root.querySelector('.inv-track'), pages = [...root.querySelectorAll('.inv-page')]
-  const dots = [...root.querySelectorAll('.inv-dots i')], next = root.querySelector('.inv-next')
-  const seal = root.querySelector('.env-seal')
-  // Open the envelope: the seal lifts, the flap folds back, the card rises, the pages appear.
+  const gate = root.querySelector('.si-gate'), seal = root.querySelector('.si-seal'), pages = root.querySelector('.si-pages')
   const open = () => {
     if (root.classList.contains('is-open')) return
-    root.classList.add('is-opening')
-    const tl = gsap.timeline({ onComplete: () => { root.classList.add('is-open'); root.classList.remove('is-opening') } })
-    tl.to(seal, { scale: 1.25, rotation: -12, opacity: 0, duration: 0.5, ease: 'back.in(2)' })
-      .to(root.querySelector('.env-flap'), { rotationX: 180, duration: 0.7, ease: 'power2.inOut' }, 0.3)
-      .to(root.querySelector('.env-card'), { yPercent: -70, duration: 0.8, ease: 'power2.out' }, 0.85)
-      .to(root.querySelector('.inv-envelope'), { autoAlpha: 0, duration: 0.6 }, 1.5)
+    root.classList.add('is-open')
+    const tl = gsap.timeline()
+    tl.to(seal, { scale: 1.3, rotation: -14, opacity: 0, duration: 0.55, ease: 'back.in(2)' })
+    const art = gate.querySelector('.si-env-open')
+    if (art) tl.to(art, { opacity: 1, duration: 0.7 }, 0.4)
+    tl.to(gate.querySelector('.si-card, .si-env-art'), { y: -16, scale: 0.97, duration: 0.6, ease: 'power2.out' }, 0.4)
+      .to(gate.querySelector('.si-tap'), { opacity: 0, duration: 0.3 }, 0)
+      .set(pages, { display: 'grid' }, 0.9)
+      .fromTo(pages.children, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1, stagger: 0.18, ease: 'expo.out' }, 0.95)
+      .add(() => { ScrollTrigger.refresh(); const top = pages.getBoundingClientRect().top + window.scrollY - 90; lenis ? lenis.scrollTo(top, { duration: 1.4 }) : window.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' }) }, 1.1)
   }
   seal.addEventListener('click', open)
-  // Page dots and the Next button follow the swipe.
-  const current = () => Math.round(track.scrollLeft / track.clientWidth)
-  const mark = () => { const n = current(); dots.forEach((d, k) => d.classList.toggle('on', k === n)); next.textContent = n === pages.length - 1 ? 'Back to start ↺' : 'Next →' }
-  track.addEventListener('scroll', mark, { passive: true })
-  next.addEventListener('click', () => {
-    const n = current()
-    track.scrollTo({ left: n === pages.length - 1 ? 0 : (n + 1) * track.clientWidth, behavior: reduce() ? 'auto' : 'smooth' })
-  })
-  mark()
-  // The live count, up from the day the store opened.
   const start = new Date(root.dataset.founded + 'T00:00:00').getTime()
   const f = { d: root.querySelector('[data-days]'), h: root.querySelector('[data-hours]'), m: root.querySelector('[data-mins]'), s: root.querySelector('[data-secs]') }
   const tick = () => {

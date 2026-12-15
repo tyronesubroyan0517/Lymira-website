@@ -1,80 +1,100 @@
 ---
-// Yuri's story, told as one of her invitation websites: a sealed envelope that
-// opens onto four short pages (invitation, details, countdown, RSVP).
-// The countdown counts up from the day the store opened (site.founded).
+// Yuri's story, told as one of her invitation websites, full width on the page.
+// A sealed invitation card opens onto four sections: the invitation, the details
+// (when, where, who, why, how), a live count of days since the store opened
+// (site.founded), and an RSVP.
+//
+// Yuri's own designs replace the built-in ones when these files are added to
+// public/assets/story/: envelope-closed, seal, envelope-open, details.
 import { site } from '../data/content.js'
-import { wa } from '../lib/assets.js'
+import { asset, wa } from '../lib/assets.js'
 const ext = { target: '_blank', rel: 'noopener' }
+const envClosed = asset('story/envelope-closed'), envOpen = asset('story/envelope-open'), sealArt = asset('story/seal'), detailsArt = asset('story/details')
 const details = [
-  ['When', 'nearly two decades of teaching'],
-  ['Where', 'classrooms on three continents'],
-  ['Who', 'the children who found the world hardest, and taught me the most'],
-  ['Why', 'a gentle story reaches where words alone fall short'],
-  ['How', 'one journal, then Poppy’s storybooks, then invitations for every celebration worth gathering for'],
+  ['When', 'After nearly two decades of teaching.'],
+  ['Where', 'Classrooms on three continents.'],
+  ['Who', 'The children who found the world hardest to navigate, and taught me the most.'],
+  ['Why', 'They showed me that a gentle story reaches where words alone fall short, and that when someone is truly heard, everything changes. I wanted to keep creating that feeling beyond the classroom: for women who keep putting themselves last, for little hearts with big feelings, and for families gathering to celebrate.'],
+  ['How', 'With the same care I gave my students. First a journal to help me slow down and find myself again, then Poppy’s storybooks to help children name their feelings, then invitations and invitation websites that draw people closer to the moments, and the faces, they love.'],
 ]
 ---
-<div class="invite-phone" data-invite data-founded={site.founded}>
-  <div class="invite-screen">
-    <div class="inv-track" data-lenis-prevent>
-      <article class="inv-page inv-p1" aria-label="The invitation">
-        <img class="inv-art" src="/assets/story/hillside.webp" alt="A girl in a pink dress walking a hillside path at sunset with a lantern" width="738" height="493" loading="lazy" />
-        <div class="inv-text">
-          <p class="inv-small">For years I said,</p>
-          <p class="inv-big">“I’m done.”</p>
-          <p class="inv-script">Then life finally listened.</p>
-        </div>
-      </article>
-      <article class="inv-page inv-p2" aria-label="The details">
-        <img class="inv-art" src="/assets/story/map.webp" alt="A watercolour world map with a little plane tracing a route across three continents" width="738" height="423" loading="lazy" />
-        <div class="inv-text">
-          <p class="inv-heading">The Details</p>
-          <dl class="inv-details">
-            {details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
-        </div>
-      </article>
-      <article class="inv-page inv-p3" aria-label="The countdown">
-        <div class="inv-text">
-          <p class="inv-heading">Counting the days</p>
-          <p class="inv-small">since I said yes to my dream</p>
-          <div class="inv-count" data-count>
-            <span><b data-days>0</b><i>days</i></span>
-            <span><b data-hours>0</b><i>hours</i></span>
-            <span><b data-mins>0</b><i>mins</i></span>
-            <span><b data-secs>0</b><i>secs</i></span>
-          </div>
-          <p class="inv-script">and still counting</p>
-        </div>
-      </article>
-      <article class="inv-page inv-p4" aria-label="RSVP">
-        <img class="inv-art" src="/assets/story/monogram.webp" alt="The Lymira Creations L monogram in a ring of roses, lavender and a bluebird" width="738" height="660" loading="lazy" />
-        <div class="inv-text">
-          <p class="inv-small">For years I said “I’m done.”</p>
-          <p class="inv-big inv-big-sm">Now I’m just getting started.</p>
-          <p class="inv-script">Will you join me?</p>
-          <div class="inv-rsvp">
-            <a class="btn" href={wa(site.whatsapp, 'Hello Yuri, I would love you to design my invitation.')} {...ext}>Design my invitation</a>
-            <a class="btn btn-ghost" href="/shop">Browse the website</a>
-          </div>
-        </div>
-      </article>
-    </div>
-    <div class="inv-nav" aria-hidden="true">
-      <span class="inv-dots"><i></i><i></i><i></i><i></i></span>
-      <button type="button" class="inv-next" tabindex="-1">Next →</button>
-    </div>
-
-    <div class="inv-envelope">
-      <p class="inv-cordially">You are cordially invited</p>
-      <p class="inv-to">to the story of <span>Lymira</span></p>
-      <div class="env">
-        <div class="env-back"></div>
-        <div class="env-card"><span>Lymira</span></div>
-        <div class="env-pocket"></div>
-        <div class="env-flap"></div>
-        <button type="button" class="env-seal" aria-label="Tap the seal to open the invitation"><img src="/assets/brand/monogram.webp" alt="" width="480" height="480" /></button>
+<div class="story-invite" data-invite data-founded={site.founded}>
+  <div class="si-gate" aria-label="Invitation to the story of Lymira">
+    {envClosed ? (
+      <div class="si-env-art">
+        <img class="si-env-closed" src={envClosed} alt="A sealed invitation: You are cordially invited to the story of Lymira" />
+        {envOpen && <img class="si-env-open" src={envOpen} alt="" aria-hidden="true" />}
       </div>
-      <p class="inv-tap">Tap the seal to open</p>
-    </div>
+    ) : (
+      <div class="si-card">
+        <p class="si-cordially">You are cordially invited</p>
+        <p class="si-to">to the story of</p>
+        <p class="si-name">Lymira</p>
+        <span class="si-rule" aria-hidden="true"></span>
+        <p class="si-by">told by Yuri, its founder</p>
+      </div>
+    )}
+    <button type="button" class="si-seal" aria-label="Tap the seal to open the story">
+      <img src={sealArt || '/assets/brand/monogram.webp'} alt="" width="480" height="480" />
+    </button>
+    <p class="si-tap">Tap the seal to open</p>
+  </div>
+
+  <div class="si-pages">
+    <section class="si-page si-invitation">
+      <div class="si-art"><img src="/assets/story/hillside.webp" alt="A girl in a pink dress walking a hillside path at sunset with a lantern" width="738" height="493" loading="lazy" /></div>
+      <div class="si-copy">
+        <p class="si-label">The Invitation</p>
+        <p class="si-lead">For years I said,</p>
+        <p class="si-big">“I’m done.”</p>
+        <p>I said it under my breath after long, exhausting afternoons, to anyone who would listen. But I never took the leap.</p>
+        <p>Then one day the chapter closed. I wasn’t heartbroken. I felt light, like I’d been holding my breath for years and could finally let it out.</p>
+      </div>
+    </section>
+
+    <section class="si-page si-details">
+      {detailsArt ? (
+        <div class="si-details-art">
+          <img src={detailsArt} alt="The details of the story of Lymira" />
+          <dl class="sr-only">{details.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+        </div>
+      ) : (
+        <>
+          <div class="si-art"><img src="/assets/story/map.webp" alt="A watercolour world map with a little plane tracing a route across three continents" width="738" height="423" loading="lazy" /></div>
+          <div class="si-copy">
+            <p class="si-label">The Details</p>
+            <dl class="si-dl">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          </div>
+        </>
+      )}
+    </section>
+
+    <section class="si-page si-countdown">
+      <div class="si-copy center">
+        <p class="si-label">The Countdown</p>
+        <p class="si-lead">Counting the days since I said yes to my dream</p>
+        <div class="si-count" aria-live="off">
+          <span><b data-days>0</b><i>days</i></span>
+          <span><b data-hours>00</b><i>hours</i></span>
+          <span><b data-mins>00</b><i>mins</i></span>
+          <span><b data-secs>00</b><i>secs</i></span>
+        </div>
+        <p class="si-script">and still counting</p>
+      </div>
+    </section>
+
+    <section class="si-page si-rsvp">
+      <div class="si-art"><img src="/assets/story/monogram.webp" alt="The Lymira Creations L monogram in a ring of roses, lavender and a bluebird" width="738" height="660" loading="lazy" /></div>
+      <div class="si-copy">
+        <p class="si-label">RSVP</p>
+        <p>Looking back, “I’m done” was never about giving up. It was pointing me toward where I belonged.</p>
+        <p>If those words have been on your lips too, pay attention. They might be leading you somewhere beautiful.</p>
+        <p class="si-script">Will you join me?</p>
+        <div class="btn-row">
+          <a class="btn" href={wa(site.whatsapp, 'Hello Yuri, I would love you to design my invitation.')} {...ext}>Design my invitation</a>
+          <a class="btn btn-ghost" href="/shop">Browse the website</a>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
