@@ -25,7 +25,8 @@ const doors = [
       {doors.map((d) => (
         <a class="door" href={d.href} style={`left:${d.x}%;top:${d.y}%;width:${d.w}%;height:${d.h}%`}><span>{d.label}</span></a>
       ))}
-      <div class="scene-girl doors-girl" aria-hidden="true"><img src="/assets/brand/doors-girl.webp" alt="" width="410" height="660" /></div>
+      <div class="scene-girl doors-girl" aria-hidden="true"><img src="/assets/brand/doors-girl.webp" alt="" width="410" height="660" /><span class="key-glint"></span></div>
     </div>
   </section>
+  <div class="door-flash" aria-hidden="true"></div>
 </Layout>

@@ -623,7 +623,10 @@ body::before {
 .scene-girl { position: absolute; display: block; pointer-events: none; will-change: transform; }
 .scene-girl img { display: block; width: 100%; height: auto; transform-origin: 50% 96%; }
 .door-girl { left: 13.33%; top: 43.75%; width: 44.44%; transform-origin: 50% 92%; z-index: 4; }
-.doors-girl { left: 12.22%; top: 58.75%; width: 45.56%; transform-origin: 50% 55%; z-index: 4; }
+.doors-girl { left: 12.22%; top: 58.75%; width: 45.56%; transform-origin: 50% 96%; z-index: 4; }
+/* The key in her raised hand catches the light (position is a share of her picture). */
+.key-glint { position: absolute; left: 20%; top: 28.8%; width: 14%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; opacity: 0.35; background: radial-gradient(circle, rgba(255, 246, 200, 1) 0%, rgba(255, 220, 130, 0.55) 35%, rgba(255, 220, 130, 0) 70%); mix-blend-mode: screen; }
+.door.is-chosen { box-shadow: 0 0 0 3px rgba(255, 236, 190, 0.95), 0 0 40px 14px rgba(255, 224, 160, 0.9); }
 /* The two door leaves are slices of the same picture, hinged at their outer edges. */
 .door-inside, .door-leaf { position: absolute; top: 25.31%; height: 61.25%; }
 .door-inside { left: 26.44%; width: 47.12%; border-radius: 50% 50% 0 0 / 16% 16% 0 0; opacity: 0; background: radial-gradient(ellipse at 50% 55%, #FFFDF2 0%, #FFE9B0 45%, #F6C98A 100%); z-index: 1; }

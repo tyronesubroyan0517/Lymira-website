@@ -219,18 +219,53 @@ function doorway(calm = false) {
   extras.push({ destroy: () => { gait.kill(); link.removeEventListener('click', enter); gsap.set(flash, { autoAlpha: 0 }) } })
 }
 
-// ---------- Shop: the girl walks up to the wall of doors ----------
+// ---------- Shop: the girl at the wall of doors ----------
+// When the scene comes into view she walks up to the wall, then waits, swaying,
+// with the key glinting. Tapping a door sends her walking to it; she steps
+// through and that door's page fades in.
 function doorsWall() {
   const scene = document.querySelector('.shop-doors.scene')
   if (!scene) return
-  const girl = scene.querySelector('.doors-girl'), body = girl.querySelector('img'), doors = scene.querySelectorAll('.door')
-  const gait = walk(body)
-  gsap.set(doors, { opacity: 0, y: 12 })
-  gsap.timeline({ delay: 0.5 })
-    .fromTo(girl, { scale: 1.55, yPercent: 14, xPercent: -6 }, { scale: 1, yPercent: 0, xPercent: 0, duration: 3.2, ease: 'power1.out' })
-    .add(() => { gait.kill(); gsap.to(body, { yPercent: 0, rotation: 0, skewX: 0, duration: 0.4 }) })
-    .to(doors, { opacity: 1, y: 0, duration: 0.7, stagger: 0.09, ease: 'expo.out' }, '-=1.1')
-  extras.push({ destroy: () => gait.kill() })
+  const girl = scene.querySelector('.doors-girl'), body = girl.querySelector('img'), glint = scene.querySelector('.key-glint')
+  const flash = document.querySelector('.door-flash')
+  let gait = null, idle = null, going = false
+  const stopWalking = () => { gait?.kill(); gait = null; gsap.to(body, { yPercent: 0, rotation: 0, skewX: 0, duration: 0.4 }) }
+  const sway = () => {
+    idle = gsap.to(body, { rotation: 0.8, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+  }
+  if (glint) gsap.to(glint, { opacity: 1, scale: 1.25, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+
+  // Walk in from the front of the picture.
+  gsap.set(girl, { scale: 1.45, yPercent: 16, xPercent: -8, transformOrigin: '50% 96%' })
+  const walkIn = () => {
+    gait = walk(body)
+    gsap.to(girl, { scale: 1, yPercent: 0, xPercent: 0, duration: 3, ease: 'power1.out', onComplete: () => { stopWalking(); sway() } })
+  }
+  ScrollTrigger.create({ trigger: girl, start: 'top 95%', once: true, onEnter: walkIn })
+
+  // Tap a door: she walks to it and goes through.
+  const choose = (e) => {
+    const door = e.target.closest('.door')
+    if (!door || going || e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    going = true
+    idle?.kill()
+    lenis?.stop()
+    const d = door.getBoundingClientRect(), g = girl.getBoundingClientRect()
+    const feetX = g.left + g.width / 2, feetY = g.top + g.height * 0.96
+    const scale = gsap.utils.clamp(0.35, 0.9, (d.height * 1.15) / g.height)
+    const x = d.left + d.width / 2 - feetX + (gsap.getProperty(girl, 'x') || 0)
+    const y = d.bottom - feetY + (gsap.getProperty(girl, 'y') || 0)
+    door.classList.add('is-chosen')
+    gsap.killTweensOf(girl)
+    gait?.kill(); gait = walk(body, 0.36)
+    gsap.timeline({ onComplete: () => { gait?.kill(); lenis?.start(); navigate(door.getAttribute('href')) } })
+      .to(girl, { x, y, scale, xPercent: 0, yPercent: 0, duration: 1.9, ease: 'power1.inOut' }, 0)
+      .to(girl, { opacity: 0, duration: 0.5, ease: 'power1.in' }, 1.6)
+      .to(flash, { autoAlpha: 1, duration: 0.6, ease: 'power1.in' }, 1.7)
+  }
+  scene.addEventListener('click', choose)
+  extras.push({ destroy: () => { gait?.kill(); idle?.kill(); scene.removeEventListener('click', choose); gsap.set(flash, { autoAlpha: 0 }) } })
 }
 
 // ---------- Home: statement that fills in word by word ----------
