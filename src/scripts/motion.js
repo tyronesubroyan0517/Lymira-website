@@ -267,7 +267,7 @@ function storyInvite() {
   const send = (e) => {
     const d = new FormData(form)
     e.preventDefault()
-    if (d.get('reply') !== 'design') return navigate('/shop')
+    if (d.get('reply') !== 'design') return navigate(form.getAttribute('action'))
     const name = String(d.get('name') || '').trim(), what = String(d.get('occasion') || '').trim(), when = String(d.get('date') || '').trim()
     let text = `Hello Yuri${name ? `, this is ${name}` : ''}! I would love you to design my invitation`
     if (what) text += ` for ${what}`
