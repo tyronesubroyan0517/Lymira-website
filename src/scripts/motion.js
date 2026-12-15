@@ -226,32 +226,56 @@ function storyInvite() {
   const root = document.querySelector('[data-invite]')
   if (!root) return
   root.classList.add('js-invite')
-  const gate = root.querySelector('.si-gate'), seal = root.querySelector('.si-seal'), pages = root.querySelector('.si-pages')
+  const gate = root.querySelector('.si-gate'), env = gate.querySelector('.si-env'), seal = gate.querySelector('.si-seal'), pages = root.querySelector('.si-pages')
   const open = () => {
     if (root.classList.contains('is-open')) return
     root.classList.add('is-open')
+    seal.style.animation = 'none'
     const tl = gsap.timeline()
-    tl.to(seal, { scale: 1.3, rotation: -14, opacity: 0, duration: 0.55, ease: 'back.in(2)' })
-    const art = gate.querySelector('.si-env-open')
-    if (art) tl.to(art, { opacity: 1, duration: 0.7 }, 0.4)
-    tl.to(gate.querySelector('.si-card, .si-env-art'), { y: -16, scale: 0.97, duration: 0.6, ease: 'power2.out' }, 0.4)
+    // The seal is lifted off, the envelope tips back and folds away, and the story unfolds.
+    tl.to(seal, { scale: 1.15, duration: 0.25, ease: 'power2.out' })
+      .to(seal, { y: -90, rotation: -22, scale: 0.9, opacity: 0, duration: 0.7, ease: 'power2.in' })
       .to(gate.querySelector('.si-tap'), { opacity: 0, duration: 0.3 }, 0)
-      .set(pages, { display: 'grid' }, 0.9)
-      .fromTo(pages.children, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1, stagger: 0.18, ease: 'expo.out' }, 0.95)
-      .add(() => { ScrollTrigger.refresh(); const top = pages.getBoundingClientRect().top + window.scrollY - 90; lenis ? lenis.scrollTo(top, { duration: 1.4 }) : window.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' }) }, 1.1)
+      .to(env.querySelector('.si-env-img'), { rotationX: 62, y: -10, opacity: 0, transformOrigin: '50% 0%', duration: 0.9, ease: 'power2.in' }, 0.45)
+      .to(env, { height: 0, marginTop: 0, duration: 0.7, ease: 'power2.inOut' }, 1.2)
+      .set(pages, { display: 'grid' }, 1.3)
+      .fromTo(pages.children, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1, stagger: 0.18, ease: 'expo.out' }, 1.35)
+      .add(() => { ScrollTrigger.refresh(); const top = pages.getBoundingClientRect().top + window.scrollY - 90; lenis ? lenis.scrollTo(top, { duration: 1.4 }) : window.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' }) }, 1.5)
   }
   seal.addEventListener('click', open)
+
+  // The countdown, and the pocket watch telling the real time.
   const start = new Date(root.dataset.founded + 'T00:00:00').getTime()
   const f = { d: root.querySelector('[data-days]'), h: root.querySelector('[data-hours]'), m: root.querySelector('[data-mins]'), s: root.querySelector('[data-secs]') }
+  const hand = (k) => root.querySelector(`[data-hand="${k}"]`)
+  const hands = { h: hand('h'), m: hand('m'), s: hand('s') }
   const tick = () => {
     let t = Math.max(0, Math.floor((Date.now() - start) / 1000))
     f.d.textContent = Math.floor(t / 86400); t %= 86400
     f.h.textContent = String(Math.floor(t / 3600)).padStart(2, '0'); t %= 3600
     f.m.textContent = String(Math.floor(t / 60)).padStart(2, '0'); f.s.textContent = String(t % 60).padStart(2, '0')
+    const now = new Date(), sec = now.getSeconds(), min = now.getMinutes() + sec / 60, hr = (now.getHours() % 12) + min / 60
+    hands.h?.setAttribute('transform', `rotate(${hr * 30})`)
+    hands.m?.setAttribute('transform', `rotate(${min * 6})`)
+    hands.s?.setAttribute('transform', `rotate(${sec * 6})`)
   }
   tick()
   const timer = setInterval(tick, 1000)
-  extras.push({ destroy: () => clearInterval(timer) })
+
+  // The RSVP card: "Design my invitation" opens a WhatsApp chat with the details filled in.
+  const form = root.querySelector('[data-rsvp]')
+  const send = (e) => {
+    const d = new FormData(form)
+    e.preventDefault()
+    if (d.get('reply') !== 'design') return navigate('/shop')
+    const name = String(d.get('name') || '').trim(), what = String(d.get('occasion') || '').trim(), when = String(d.get('date') || '').trim()
+    let text = `Hello Yuri${name ? `, this is ${name}` : ''}! I would love you to design my invitation`
+    if (what) text += ` for ${what}`
+    if (when) text += ` on ${when}`
+    window.open(`${root.dataset.whatsapp}?text=${encodeURIComponent(text + '.')}`, '_blank', 'noopener')
+  }
+  form?.addEventListener('submit', send)
+  extras.push({ destroy: () => { clearInterval(timer); form?.removeEventListener('submit', send) } })
 }
 
 // ---------- Shop: the girl at the wall of doors ----------

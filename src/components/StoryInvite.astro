@@ -1,15 +1,13 @@
 ---
 // Yuri's story, told as one of her invitation websites, full width on the page.
-// A sealed invitation card opens onto four sections: the invitation, the details
-// (when, where, who, why, how), a live count of days since the store opened
-// (site.founded), and an RSVP.
+// Her sealed envelope opens onto four sections: the invitation, the details card
+// (when, where, who, why, how), the countdown placard (a live count of days since
+// the store opened, site.founded, with a pocket watch that keeps real time), and
+// the RSVP card, which works like a real RSVP form.
 //
-// Yuri's own designs replace the built-in ones when these files are added to
-// public/assets/story/: envelope-closed, seal, envelope-open, details.
+// Artwork is Yuri's own, in public/assets/story/. The details card is cut into a
+// top, a repeating middle and a bottom so it grows to fit the words.
 import { site } from '../data/content.js'
-import { asset, wa } from '../lib/assets.js'
-const ext = { target: '_blank', rel: 'noopener' }
-const envClosed = asset('story/envelope-closed'), envOpen = asset('story/envelope-open'), sealArt = asset('story/seal'), detailsArt = asset('story/details')
 const details = [
   ['When', 'After nearly two decades of teaching.'],
   ['Where', 'Classrooms on three continents.'],
@@ -18,25 +16,16 @@ const details = [
   ['How', 'With the same care I gave my students. First a journal to help me slow down and find myself again, then Poppy’s storybooks to help children name their feelings, then invitations and invitation websites that draw people closer to the moments, and the faces, they love.'],
 ]
 ---
-<div class="story-invite" data-invite data-founded={site.founded}>
-  <div class="si-gate" aria-label="Invitation to the story of Lymira">
-    {envClosed ? (
-      <div class="si-env-art">
-        <img class="si-env-closed" src={envClosed} alt="A sealed invitation: You are cordially invited to the story of Lymira" />
-        {envOpen && <img class="si-env-open" src={envOpen} alt="" aria-hidden="true" />}
-      </div>
-    ) : (
-      <div class="si-card">
-        <p class="si-cordially">You are cordially invited</p>
-        <p class="si-to">to the story of</p>
-        <p class="si-name">Lymira</p>
-        <span class="si-rule" aria-hidden="true"></span>
-        <p class="si-by">told by Yuri, its founder</p>
-      </div>
-    )}
-    <button type="button" class="si-seal" aria-label="Tap the seal to open the story">
-      <img src={sealArt || '/assets/brand/monogram.webp'} alt="" width="480" height="480" />
-    </button>
+<div class="story-invite" data-invite data-founded={site.founded} data-whatsapp={site.whatsapp}>
+  <div class="si-gate">
+    <p class="si-cordially">You are cordially invited</p>
+    <p class="si-to">to the story of <span>Lymira</span>, told by Yuri, its founder</p>
+    <div class="si-env">
+      <img class="si-env-img" src="/assets/story/envelope.webp" alt="A blush pink envelope trimmed with lace and roses, sealed with the Lymira wax seal" width="1484" height="1060" />
+      <button type="button" class="si-seal" aria-label="Tap the seal to open the story">
+        <img src="/assets/story/seal.webp" alt="" width="248" height="248" />
+      </button>
+    </div>
     <p class="si-tap">Tap the seal to open</p>
   </div>
 
@@ -52,49 +41,57 @@ const details = [
       </div>
     </section>
 
-    <section class="si-page si-details">
-      {detailsArt ? (
-        <div class="si-details-art">
-          <img src={detailsArt} alt="The details of the story of Lymira" />
-          <dl class="sr-only">{details.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+    <section class="si-page si-details" aria-label="The details">
+      <div class="si-dcard">
+        <div class="si-dcard-art" aria-hidden="true">
+          <img src="/assets/story/details-top.webp" alt="" width="1122" height="704" loading="lazy" />
+          <span class="si-dcard-mid"></span>
+          <img src="/assets/story/details-bottom.webp" alt="" width="1122" height="698" loading="lazy" />
         </div>
-      ) : (
-        <>
-          <div class="si-art"><img src="/assets/story/map.webp" alt="A watercolour world map with a little plane tracing a route across three continents" width="738" height="423" loading="lazy" /></div>
-          <div class="si-copy">
-            <p class="si-label">The Details</p>
-            <dl class="si-dl">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          </div>
-        </>
-      )}
-    </section>
-
-    <section class="si-page si-countdown">
-      <div class="si-copy center">
-        <p class="si-label">The Countdown</p>
-        <p class="si-lead">Counting the days since I said yes to my dream</p>
-        <div class="si-count" aria-live="off">
-          <span><b data-days>0</b><i>days</i></span>
-          <span><b data-hours>00</b><i>hours</i></span>
-          <span><b data-mins>00</b><i>mins</i></span>
-          <span><b data-secs>00</b><i>secs</i></span>
-        </div>
-        <p class="si-script">and still counting</p>
+        <h3 class="sr-only">Lymira Creations: the details</h3>
+        <p class="si-dcard-intro">The details of my story</p>
+        <dl class="si-dl">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
     </section>
 
+    <section class="si-page si-countdown">
+      <p class="si-label">The Countdown</p>
+      <p class="si-lead">Counting the days since I said yes to my dream</p>
+      <div class="si-placard">
+        <img src="/assets/story/countdown.webp" alt="" width="1643" height="588" loading="lazy" />
+        <svg class="si-watch" viewBox="-100 -100 200 200" aria-hidden="true">
+          <g data-hand="h"><path d="M-4 10 L0 -52 L4 10 Z" /></g>
+          <g data-hand="m"><path d="M-3 12 L0 -78 L3 12 Z" /></g>
+          <g data-hand="s"><line x1="0" y1="16" x2="0" y2="-84" /></g>
+          <circle r="7" />
+        </svg>
+        <div class="si-count" role="timer" aria-label="Time since Lymira Creations opened">
+          <span><b data-days>0</b><i>days</i></span>
+          <span><b data-hours>00</b><i>hours</i></span>
+          <span><b data-mins>00</b><i>minutes</i></span>
+          <span><b data-secs>00</b><i>seconds</i></span>
+        </div>
+      </div>
+      <p class="si-script">and still counting</p>
+    </section>
+
     <section class="si-page si-rsvp">
-      <div class="si-art"><img src="/assets/story/monogram.webp" alt="The Lymira Creations L monogram in a ring of roses, lavender and a bluebird" width="738" height="660" loading="lazy" /></div>
       <div class="si-copy">
         <p class="si-label">RSVP</p>
         <p>Looking back, “I’m done” was never about giving up. It was pointing me toward where I belonged.</p>
         <p>If those words have been on your lips too, pay attention. They might be leading you somewhere beautiful.</p>
         <p class="si-script">Will you join me?</p>
-        <div class="btn-row">
-          <a class="btn" href={wa(site.whatsapp, 'Hello Yuri, I would love you to design my invitation.')} {...ext}>Design my invitation</a>
-          <a class="btn btn-ghost" href="/shop">Browse the website</a>
-        </div>
       </div>
+      <form class="si-rsvp-card" action="/shop" data-rsvp>
+        <img src="/assets/story/rsvp.webp" alt="" width="1122" height="1402" loading="lazy" />
+        <h3 class="sr-only">Kindly RSVP</h3>
+        <input class="si-line l1" name="name" autocomplete="name" placeholder="Your name" aria-label="Your name" />
+        <input class="si-line l2" name="occasion" placeholder="What are we celebrating?" aria-label="What are we celebrating?" />
+        <input class="si-line l3" name="date" placeholder="When is the big day?" aria-label="When is the big day?" />
+        <label class="si-tick t1"><input type="radio" name="reply" value="design" checked /><span class="si-box" aria-hidden="true"></span><span>Design my invitation</span></label>
+        <label class="si-tick t2"><input type="radio" name="reply" value="browse" /><span class="si-box" aria-hidden="true"></span><span>Browse the website</span></label>
+        <button class="si-send" type="submit">Send my RSVP</button>
+      </form>
     </section>
   </div>
 </div>
