@@ -617,22 +617,6 @@ body::before {
 .hero-facade { position: relative; overflow: hidden; min-height: 100svh; padding: calc(var(--header-h) + 1rem) 0 2.5rem; display: flex; align-items: center; }
 .facade-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
 .hero-facade .butterflies { z-index: 5; }
-.hero-card .ht-name, .hero-card .ht-sub, .hero-card .hero-made, .hero-card .lede { text-shadow: 0 0 10px rgba(255, 250, 242, 0.95), 0 0 2px rgba(255, 250, 242, 0.9); }
-.hero-card .lede { font-weight: 600; color: var(--ink); }
-.hero-card .btn-ghost { background: rgba(255, 251, 244, 0.85); }
-.hero-facade .hero-center { padding-bottom: 0; }
-.hero-card {
-  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.7rem;
-  width: min(100%, 34rem); margin-inline: auto; padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.1rem, 4vw, 2.5rem) clamp(1.75rem, 5vw, 2.5rem);
-  background: rgba(255, 250, 242, 0.42); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
-  border-radius: 999px 999px var(--radius) var(--radius); box-shadow: inset 0 0 0 1px rgba(212, 168, 116, 0.7), 0 40px 60px -40px rgba(58, 44, 53, 0.55);
-}
-.hero-card .hero-mono { width: clamp(5.5rem, 20vw, 8rem); margin-top: clamp(1rem, 4vw, 2rem); }
-.hero-card .ht-name { font-size: clamp(2.6rem, 11vw, 4.6rem); }
-.hero-card .ht-sub { font-size: clamp(0.85rem, 3.2vw, 1.25rem); }
-.hero-card .lede { font-size: 1.02em; max-width: 26rem; }
-.hero-card .btn-row { justify-content: center; }
-.hero-card .btn { min-height: 3.1rem; padding-inline: 1.5rem; font-size: 0.8125rem; }
 
 /* ---------- Home: the girl at the shop door ---------- */
 .door-section { display: grid; }
@@ -922,4 +906,54 @@ body::before {
   .tm-panel h1 { font-size: clamp(1.6rem, 0.9rem + 1.3vw, 2.5rem); max-width: 22ch; }
   .tm-line { max-width: 44ch; }
   .tm-panel .btn { margin-top: 0.3rem; min-height: 3rem; }
+}
+
+/* ---------- Home hero: the pale panel inside the French doors ---------- */
+/* The facade is drawn at a set scale (--k: screen pixels per pixel of the 1962×801 art),
+   chosen so the doors are wide enough for the panel; the door sits just below the header.
+   The panel is placed in the art's own coordinates, so it always stays inside the doors. */
+.hero-facade {
+  --k: calc(104vw / 520);
+  --u: calc(492 * var(--k) / 100); /* 1% of the panel's width */
+  --door-h: calc(543 * var(--k));
+  --door-top: min(calc(181 * var(--k)), max(calc(var(--header-h) + 0.9rem), calc((100svh - var(--door-h) + var(--header-h)) / 2 - 1rem)));
+  display: block; padding: 0; min-height: 0;
+  height: min(max(100svh, calc(var(--door-top) + var(--door-h) + 30 * var(--k))), calc(var(--door-top) + 620 * var(--k)));
+}
+@media (min-width: 48rem) { .hero-facade { --k: calc(min(78vw, 640px) / 520); } }
+@media (min-width: 60rem) { .hero-facade { --k: calc(clamp(640px, 46vw, 780px) / 520); } }
+.facade-stage { position: absolute; left: calc(50% - 980 * var(--k)); top: calc(var(--door-top) - 181 * var(--k)); width: calc(1962 * var(--k)); height: calc(801 * var(--k)); transform-origin: 50% 45%; }
+.facade-stage .facade-art { object-fit: fill; object-position: 50% 50%; }
+.hero-door {
+  position: absolute; z-index: 3; isolation: isolate;
+  left: calc(734 / 1962 * 100%); top: calc(195 / 801 * 100%); width: calc(492 / 1962 * 100%); height: calc(517 / 801 * 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  gap: calc(1.6 * var(--u)); padding: calc(2.4 * var(--u)) calc(5 * var(--u)) calc(3 * var(--u));
+}
+/* Light through the glass: a soft cream wash in the doors' arch, feathered at the edges. */
+.hero-door::before {
+  content: ''; position: absolute; inset: calc(2.4 * var(--u)); z-index: -1; pointer-events: none;
+  border-radius: 50% 50% 2.5% 2.5% / 20% 20% 1.5% 1.5%;
+  background: radial-gradient(ellipse 70% 60% at 50% 46%, rgba(255, 251, 244, 0.9), rgba(255, 249, 240, 0.72) 65%, rgba(255, 247, 236, 0.55));
+  filter: blur(calc(2.2 * var(--u)));
+}
+.hero-door .hero-mono { width: calc(14 * var(--u)); margin: 0; filter: drop-shadow(0 10px 14px rgba(58, 44, 53, 0.22)); }
+.hero-letters { margin: 0; width: calc(85 * var(--u)); line-height: 0; }
+.hero-letters img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 calc(1.4 * var(--u)) rgba(255, 250, 240, 0.95)) drop-shadow(0 0 calc(0.5 * var(--u)) rgba(255, 250, 240, 0.85)); }
+.hero-door .lede { margin: calc(0.6 * var(--u)) 0 0; max-width: calc(88 * var(--u)); font-size: calc(3.55 * var(--u)); line-height: 1.35; font-weight: 600; color: var(--ink); text-shadow: 0 0 10px rgba(255, 250, 242, 0.95), 0 0 2px rgba(255, 250, 242, 0.9); }
+.hero-door .btn-row { flex-direction: column; align-items: center; gap: calc(1.6 * var(--u)); margin-top: calc(0.8 * var(--u)); }
+.hero-door .btn { min-height: calc(10.4 * var(--u)); padding: 0 calc(5 * var(--u)); min-width: calc(62 * var(--u)); font-size: calc(3 * var(--u)); }
+.hero-door .btn-ghost { background: rgba(255, 251, 244, 0.85); }
+@media (min-width: 48rem) {
+  .hero-door { gap: calc(1.8 * var(--u)); padding: calc(3 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)); }
+  .hero-door .hero-mono { width: min(calc(16.5 * var(--u)), 110px); }
+  .hero-letters { width: clamp(560px, calc(92 * var(--u)), 640px); }
+  .hero-door .lede { font-size: clamp(15px, calc(2.9 * var(--u)), 19px); max-width: calc(76 * var(--u)); }
+  .hero-door .btn-row { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: calc(1 * var(--u)); }
+  .hero-door .btn { min-height: 3.1rem; min-width: 0; padding: 0 1.5rem; font-size: 0.8125rem; }
+}
+/* Phones: the four butterflies that stay keep to the corners above the arch. */
+@media (max-width: 47.99rem) {
+  .hero-facade .butterfly:nth-child(n + 5) { display: none; }
+  .hero-facade .butterfly { width: clamp(2rem, 8vw, 2.4rem); margin: 0; }
 }

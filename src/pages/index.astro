@@ -18,21 +18,21 @@ const ext = { target: '_blank', rel: 'noopener' }
   description="Lymira Creations is a digital products studio: self-care journals, feelings storybooks for kids, editable Canva invitations and cards, and wedding invitation websites. Instant digital download, available worldwide."
 >
   <section class="hero hero-facade">
-    <img class="facade-art" src="/assets/brand/facade.webp" alt="A watercolour boutique front with a pink striped awning, arched doors, climbing roses and lavender" width="1962" height="801" fetchpriority="high" />
-    <div class="butterflies" aria-hidden="true">
-      {butterflies.map((c) => <span class="butterfly" data-pose="front">{poses.map((pose) => <img data-pose-img={pose} src={pose === 'front' ? `/assets/butterflies/${c}-front.webp` : undefined} data-src={pose === 'front' ? undefined : `/assets/butterflies/${c}-${pose}.webp`} alt="" />)}</span>)}
-    </div>
-    <div class="wrap hero-center">
-      <div class="hero-card">
+    <div class="facade-stage" data-facade-stage>
+      <img class="facade-art" src="/assets/brand/facade.webp" alt="A watercolour boutique front with a pink striped awning, arched doors, climbing roses and lavender" width="1962" height="801" fetchpriority="high" />
+      <!-- The pale panel sits inside the French doors and follows their arch. -->
+      <div class="hero-door">
         <img class="hero-mono" src="/assets/brand/monogram.webp" alt="" width="480" height="480" />
-        <h1 class="hero-title"><span class="ht-name">Lymira</span><span class="ht-sub">Creations</span></h1>
-        <p class="hero-made">Made to <span class="script">Reconnect</span></p>
+        <h1 class="hero-letters"><img src="/assets/brand/hero-lettering.webp" alt="Lymira Creations, Made to Reconnect" width="1300" height="678" fetchpriority="high" /></h1>
         <p class="lede" data-intro>{site.subtagline}</p>
         <div class="btn-row" data-intro>
           <a class="btn" href="/shop">Shop the Collection</a>
           <a class="btn btn-ghost" href="/tailor-made">Tailor-made designs</a>
         </div>
       </div>
+    </div>
+    <div class="butterflies" aria-hidden="true">
+      {butterflies.map((c) => <span class="butterfly" data-pose="front">{poses.map((pose) => <img data-pose-img={pose} src={pose === 'front' ? `/assets/butterflies/${c}-front.webp` : undefined} data-src={pose === 'front' ? undefined : `/assets/butterflies/${c}-${pose}.webp`} alt="" />)}</span>)}
     </div>
   </section>
 
