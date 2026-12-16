@@ -219,28 +219,85 @@ function doorway(calm = false) {
   extras.push({ destroy: () => { gait.kill(); link.removeEventListener('click', enter); gsap.set(flash, { autoAlpha: 0 }) } })
 }
 
-// ---------- Home: Yuri's story as an invitation website ----------
-// The story waits behind a sealed invitation card. Tapping the seal lifts it,
-// the card opens and the four story sections unfold down the page.
+// ---------- Our Story: Yuri's envelope ----------
+// The envelope never turns over. Tapping the seal cracks it in two and the halves
+// fall away; the flap lifts open from the seal, hinged at the top edge; the story
+// card rises out of the pocket; then the envelope fades away below the card and the
+// page settles on the top of the card.
 function storyInvite() {
   const root = document.querySelector('[data-invite]')
   if (!root) return
   root.classList.add('js-invite')
-  const gate = root.querySelector('.si-gate'), env = gate.querySelector('.si-env'), seal = gate.querySelector('.si-seal'), pages = root.querySelector('.si-pages')
+  const env = root.querySelector('.si-env'), seal = root.querySelector('.si-seal'), flap = root.querySelector('.si-flap')
+  const card = root.querySelector('.si-dcard'), slot = root.querySelector('.si-cardslot'), after = root.querySelector('.si-after')
+  const halves = seal.querySelectorAll('.si-half')
+  const layers = env.querySelectorAll('.si-env-back, .si-env-front, .si-flap')
+  const fades = root.querySelectorAll('.si-gate, .si-tap')
+  const scrollTo = (top, duration) => lenis ? lenis.scrollTo(top, { duration }) : window.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' })
+  const headerH = () => (document.querySelector('.site-header')?.getBoundingClientRect().height || 70) + 16
+  let tl = null
+
   const open = () => {
     if (root.classList.contains('is-open')) return
     root.classList.add('is-open')
     seal.style.animation = 'none'
-    const tl = gsap.timeline()
-    // The seal is lifted off, the envelope tips back and folds away, and the story unfolds.
-    tl.to(seal, { scale: 1.15, duration: 0.25, ease: 'power2.out' })
-      .to(seal, { y: -90, rotation: -22, scale: 0.9, opacity: 0, duration: 0.7, ease: 'power2.in' })
-      .to(gate.querySelector('.si-tap'), { opacity: 0, duration: 0.3 }, 0)
-      .to(env.querySelector('.si-env-img'), { rotationX: 62, y: -10, opacity: 0, transformOrigin: '50% 0%', duration: 0.9, ease: 'power2.in' }, 0.45)
-      .to(env, { height: 0, marginTop: 0, duration: 0.7, ease: 'power2.inOut' }, 1.2)
-      .set(pages, { display: 'grid' }, 1.3)
-      .fromTo(pages.children, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1, stagger: 0.18, ease: 'expo.out' }, 1.35)
-      .add(() => { ScrollTrigger.refresh(); const top = pages.getBoundingClientRect().top + window.scrollY - 90; lenis ? lenis.scrollTo(top, { duration: 1.4 }) : window.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' }) }, 1.5)
+    seal.disabled = true
+    const slow = reduce() ? 0.5 : 1
+
+    // Where the card sits inside the envelope, in stage coordinates (scroll does not change these).
+    const H = env.offsetHeight, W = env.offsetWidth
+    const envTop = env.offsetTop, envBottom = envTop + H
+    const cardTop = slot.offsetTop, cardH = card.offsetHeight, cardW = card.offsetWidth
+    const s0 = Math.min(1, (W * 0.84) / cardW)
+    const st = { y: envTop + H * 0.16 - cardTop, s: s0, clip: envBottom }
+    const draw = () => {
+      // Only the part of the card above the envelope's bottom edge shows until the envelope has gone.
+      const visible = Math.max(0, Math.min(cardH, (st.clip - (cardTop + st.y)) / st.s))
+      card.style.transform = `translateY(${st.y}px) scale(${st.s})`
+      card.style.clipPath = `inset(0 0 ${cardH - visible}px 0)`
+    }
+    draw()
+
+    // Bring the envelope down the screen a little so the card has room to rise.
+    const room = env.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.42
+    scrollTo(Math.max(0, room), 1.2 * slow)
+
+    tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } })
+    // a) the seal cracks and the two halves fall away
+    tl.to(seal, { scale: 1.04, duration: 0.12, ease: 'power1.out' })
+      .to(halves[0], { xPercent: -26, yPercent: 70, rotation: -16, opacity: 0, duration: 0.5 * slow, ease: 'power2.in' }, 0.12)
+      .to(halves[1], { xPercent: 26, yPercent: 70, rotation: 16, opacity: 0, duration: 0.5 * slow, ease: 'power2.in' }, 0.12)
+      .to(fades, { opacity: 0, duration: 0.5 }, 0)
+    // b) the flap lifts from the seal, hinged at the top, and folds back upwards
+      .set(card, { visibility: 'visible' }, 0.6)
+      .fromTo(flap, { rotationX: 0, transformPerspective: 1600 }, {
+        rotationX: 180, duration: 0.8 * slow * 1.2, ease: 'power1.inOut',
+        onUpdate() { flap.classList.toggle('is-up', gsap.getProperty(flap, 'rotationX') > 90) },
+      }, 0.6)
+    // c) the card slides up out of the envelope
+      .to(st, { y: envTop - cardW * s0 * 0.42 - cardTop, duration: 1.1 * slow, ease: 'power2.inOut', onUpdate: draw }, 1.6)
+    // d) the envelope fades away below the card; the rest of the card is revealed
+      .add(() => { root.classList.add('is-done-soon') }, 2.75)
+      .to(layers, { opacity: 0, y: 26, duration: 0.9 * slow, ease: 'power1.inOut' }, 2.75)
+      .to(st, { clip: () => cardTop + st.y + cardH * st.s + 40, duration: 1 * slow, ease: 'power1.in', onUpdate: draw }, 2.85)
+      .add(() => settle(), 3.95)
+
+    // The envelope is gone: take it out of the page, keep the card exactly where it is,
+    // then let it ease into place while the page brings its top into view.
+    const settle = () => {
+      const before = card.getBoundingClientRect().top
+      root.classList.add('is-done')
+      card.style.clipPath = ''
+      card.style.transform = `scale(${st.s})`
+      st.y = before - card.getBoundingClientRect().top
+      const place = () => { card.style.transform = `translateY(${st.y}px) scale(${st.s})` }
+      place()
+      ScrollTrigger.refresh()
+      const target = slot.getBoundingClientRect().top + window.scrollY - headerH()
+      gsap.to(st, { y: 0, s: 1, duration: 1.2 * slow, ease: 'power2.inOut', onUpdate: place, onComplete: () => { card.style.transform = '' } })
+      scrollTo(Math.max(0, target), 1.4 * slow)
+      gsap.fromTo(after, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, delay: 0.5, ease: 'power2.out', clearProps: 'transform' })
+    }
   }
   seal.addEventListener('click', open)
 
@@ -262,20 +319,47 @@ function storyInvite() {
   tick()
   const timer = setInterval(tick, 1000)
 
-  // The RSVP card: "Design my invitation" opens a WhatsApp chat with the details filled in.
+  // The RSVP card opens WhatsApp with the message written out.
   const form = root.querySelector('[data-rsvp]')
+  const note = root.querySelector('[data-rsvp-note]'), fallback = root.querySelector('[data-rsvp-fallback]'), link = root.querySelector('[data-rsvp-link]')
   const send = (e) => {
-    const d = new FormData(form)
     e.preventDefault()
-    if (d.get('reply') !== 'design') return navigate(form.getAttribute('action'))
+    const d = new FormData(form)
     const name = String(d.get('name') || '').trim(), what = String(d.get('occasion') || '').trim(), when = String(d.get('date') || '').trim()
-    let text = `Hello Yuri${name ? `, this is ${name}` : ''}! I would love you to design my invitation`
-    if (what) text += ` for ${what}`
-    if (when) text += ` on ${when}`
-    window.open(`${root.dataset.whatsapp}?text=${encodeURIComponent(text + '.')}`, '_blank', 'noopener')
+    form.querySelectorAll('.si-line').forEach((i) => i.classList.toggle('is-missing', i.required && !i.value.trim()))
+    if (!name || !what) {
+      note.textContent = !name ? 'Please write your name first.' : 'Please tell me what we’re celebrating.'
+      note.classList.add('is-alert')
+      form.querySelector('.is-missing')?.focus()
+      return
+    }
+    note.textContent = 'Opening WhatsApp…'
+    note.classList.remove('is-alert')
+    const text = `Hello Yuri, I’m ${name}. I’m celebrating ${what}${when ? ` on ${when}` : ''} and I’d love you to design my invitation.`
+    const url = `${root.dataset.whatsapp}?text=${encodeURIComponent(text)}`
+    link.href = url
+    openOutside(url, () => { fallback.hidden = false; note.textContent = 'Your RSVP opens a WhatsApp chat with me.' })
   }
   form?.addEventListener('submit', send)
-  extras.push({ destroy: () => { clearInterval(timer); form?.removeEventListener('submit', send) } })
+  extras.push({ destroy: () => { clearInterval(timer); tl?.kill(); seal.removeEventListener('click', open); form?.removeEventListener('submit', send) } })
+}
+
+// Open an outside link (WhatsApp) from a tap, wherever the site is shown.
+// On a phone, going straight to the link hands over to the WhatsApp app. In a
+// computer browser it opens in a new tab. Inside a preview frame (such as Claude's)
+// it tries a new window, then the whole tab, and if the frame allows neither, it
+// shows a plain link the visitor can tap.
+function openOutside(url, failed) {
+  const framed = (() => { try { return window.top !== window.self } catch { return true } })()
+  const touch = matchMedia('(pointer: coarse)').matches
+  if (!framed && touch) { window.location.href = url; return }
+  let w = null
+  try { w = window.open(url, '_blank') } catch { w = null }
+  if (w) { try { w.opener = null } catch {} if (framed) setTimeout(() => { if (!document.hidden) failed() }, 2500); return }
+  if (!framed) { window.location.href = url; return }
+  try { window.top.location.href = url } catch {}
+  // Still here and still on screen? The frame blocked both, so offer the plain link.
+  setTimeout(() => { if (!document.hidden) failed() }, 1200)
 }
 
 // ---------- Shop: the girl at the wall of doors ----------

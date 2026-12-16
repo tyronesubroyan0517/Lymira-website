@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Slot from '../components/Slot.astro'
-import StoryInvite from '../components/StoryInvite.astro'
 import { site, reviews } from '../data/content.js'
 import { wa } from '../lib/assets.js'
 
@@ -39,10 +38,9 @@ const ext = { target: '_blank', rel: 'noopener' }
     <div class="wrap yuri-hello">
       <div class="yuri-photo" data-reveal><img src="/assets/brand/yuri.webp" alt="Yuri, founder of Lymira Creations" width="900" height="900" loading="lazy" /></div>
       <h2><span class="script yuri-hi">Hi,</span> I’m Yuri</h2>
-      <p class="lede" data-reveal>the founder of Lymira Creations.</p>
-      <p class="muted" data-reveal>I tell my story the way I tell every celebration: as an invitation.</p>
+      <p class="lede" data-reveal>I’m the founder of Lymira Creations. After 18 years of teaching, I now make the things I wish I’d had: a journal to slow down with, stories that help children name their feelings, and invitations for the moments worth gathering for.</p>
+      <a class="btn" href="/story" data-reveal>Read my story →</a>
     </div>
-    <StoryInvite />
   </section>
 
   <section class="door-section" id="shop-door">

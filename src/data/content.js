@@ -20,7 +20,7 @@ export const site = {
   // Kit and similar services give you one). Leave empty to use the Beacons page.
   giftForm: '',
   // The day the store opened. The story invitation counts the days since.
-  founded: '2026-09-25',
+  founded: '2026-08-11',
   whatsapp: 'https://wa.me/971501799508',
   email: 'hello@lymiracollective.com',
   legal: 'Lymira Creations is a trading name of Lymira FZ-LLC.',

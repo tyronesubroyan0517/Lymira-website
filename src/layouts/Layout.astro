@@ -10,6 +10,7 @@ const { title, description, bodyClass = "" } = Astro.props
 const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '/'), site.domain).href
 const NAV = [
   ['/', 'Home'],
+  ['/story', 'Our Story'],
   ['/shop', 'Shop'],
   ['/tailor-made', 'Tailor-Made'],
   ['/contact', 'Contact'],
