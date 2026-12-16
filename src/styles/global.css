@@ -838,3 +838,88 @@ body::before {
 .story-flies { z-index: 2; }
 .bf-perch-rsvp { left: auto; right: 4%; top: 1%; transform: rotate(18deg); }
 @media (max-width: 40rem) { .bf-wide { display: none; } }
+
+/* ---------- Back tags: a hanging gift tag at the top of a page ---------- */
+.back-tag-row { display: flex; justify-content: center; padding-top: clamp(1.25rem, 3vw, 2rem); }
+.back-tag { position: relative; display: block; width: clamp(260px, 200px + 10vw, 340px); text-decoration: none; transform-origin: 3% 50%; -webkit-tap-highlight-color: transparent; }
+.back-tag img { display: block; width: 100%; height: auto; }
+.back-tag span { position: absolute; top: 0; bottom: 0; left: 31%; right: 5%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--display); font-weight: 500; font-size: clamp(15px, 13px + 0.35vw, 18px); line-height: 1.1; color: #2E6B45; white-space: nowrap; }
+.back-tag-home span { left: 32%; }
+.back-tag:hover, .back-tag:focus-visible { animation: tag-sway 1.6s ease-in-out infinite; }
+.back-tag:focus-visible { outline: 2px solid var(--sage); outline-offset: 4px; border-radius: 12px; }
+@keyframes tag-sway { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .back-tag:hover, .back-tag:focus-visible { animation: none; } }
+.page-head .back-tag-row { padding-top: 0; margin-bottom: clamp(1rem, 2.5vw, 1.75rem); }
+.product .back-tag-row, .wrap > .back-tag-row { margin-bottom: 0.5rem; }
+.story-page > .back-tag-row { padding-top: 0; margin-bottom: clamp(1rem, 2.5vw, 1.5rem); }
+
+/* ---------- Tailor-made: the open studio doors ---------- */
+/* Laptops and tablets see the whole scene across the screen. Phones see it at about 70%
+   of the screen height, centred on the doorway: the sides are cropped, never the doors. */
+.tm-scene { position: relative; margin-top: clamp(0.75rem, 2vw, 1.25rem); }
+.tm-view { position: relative; overflow: hidden; }
+.tm-stage { position: relative; width: 100%; aspect-ratio: 1456 / 819; }
+.tm-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tm-flies { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.tm-flies .butterfly { width: clamp(1.6rem, 2.4vw, 2.5rem); opacity: 0.72; }
+.tm-panel {
+  position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center;
+  width: min(36rem, calc(100% - 2.5rem)); margin: -3.5rem auto 0; padding: clamp(1.4rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2.25rem);
+  background: rgba(255, 249, 238, 0.9); border-radius: 22px; box-shadow: 0 18px 40px -22px rgba(90, 60, 40, 0.35), inset 0 0 0 1px rgba(212, 168, 116, 0.45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.tm-panel .eyebrow { margin: 0; }
+.tm-panel h1 { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem); line-height: 1.12; max-width: 20ch; margin: 0; }
+.tm-line { margin: 0; font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem); max-width: 34ch; color: var(--ink-soft); }
+.tm-panel .btn { margin-top: 0.4rem; }
+@media (max-width: 47.99rem) {
+  .tm-view { height: min(70svh, 137vw); }
+  .tm-stage { position: absolute; top: 0; left: 50%; height: 100%; width: auto; transform: translateX(-50.6%); }
+}
+@media (min-width: 60rem) {
+  .tm-panel { position: absolute; left: 50.6%; bottom: 3.5%; margin: 0; width: min(36rem, 42%); transform: translateX(-50%); }
+}
+
+/* The page below the scene: centred, with faint roses and sage leaves in the corners. */
+.tm-body {
+  position: relative; isolation: isolate; padding: clamp(3rem, 7vw, 5rem) 0 clamp(3rem, 7vw, 5rem);
+  background:
+    url(/assets/brand/corner-tl.webp) left top / clamp(170px, 26vw, 400px) no-repeat,
+    url(/assets/brand/corner-tr.webp) right top / clamp(170px, 26vw, 400px) no-repeat,
+    url(/assets/brand/corner-bl.webp) left bottom / clamp(170px, 26vw, 400px) no-repeat,
+    url(/assets/brand/corner-br.webp) right bottom / clamp(170px, 26vw, 400px) no-repeat,
+    var(--cream);
+}
+.tm-block { width: min(1080px, calc(100% - 2 * max(20px, 4vw))); margin-inline: auto; display: flex; flex-direction: column; gap: clamp(1.75rem, 4vw, 2.5rem); }
+.tm-block + .tm-block { margin-top: clamp(3.5rem, 8vw, 6rem); }
+.tm-h2 { text-align: center; margin-inline: auto; }
+.tm-block .section-head { align-items: center; text-align: center; margin-inline: auto; }
+.tm-block .section-head .lede { margin-inline: auto; }
+.tm-center { text-align: center; justify-content: center; }
+.tm-review { width: 100%; max-width: 44rem; margin-inline: auto; }
+.tm-aside { text-align: center; max-width: 44rem; margin-inline: auto; }
+
+.tiers { display: grid; gap: 1.5rem; }
+@media (min-width: 60rem) { .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; } }
+.tier { position: relative; display: flex; flex-direction: column; gap: 0.7rem; padding: clamp(1.6rem, 3vw, 2rem); background: #FFF9EE; border-radius: 20px; box-shadow: 0 16px 36px -24px rgba(90, 60, 40, 0.4), inset 0 0 0 1px rgba(212, 168, 116, 0.4); }
+.tier-top { border-top: 5px solid var(--rose); }
+.tier-flag { align-self: flex-start; margin: 0; padding: 0.2rem 0.8rem; border-radius: 999px; background: var(--wash-rose); color: var(--rose-text); font-family: var(--label); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.tier-n { margin: 0; font-family: var(--label); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sage-deep); }
+.tier h3 { margin: 0; font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.6rem); }
+.tier-price { margin: 0; font-family: var(--display); font-size: 1.6rem; color: var(--ink); }
+.tier-price span { font-size: 1.05rem; color: var(--ink-soft); }
+.dots { display: flex; flex-direction: column; gap: 0.45rem; margin: 0.3rem 0 0; padding: 0; list-style: none; }
+.dots li { position: relative; padding-left: 1.3rem; }
+.dots li::before { content: ''; position: absolute; left: 0.15rem; top: 0.6em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--sage); }
+.tier-notes { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 0.98rem; color: var(--ink-soft); }
+.tier-notes p { margin: 0; }
+.tier-notes strong { color: var(--ink); font-weight: 600; }
+.tier-btn { margin-top: auto; align-self: stretch; }
+.tier .dots { margin-bottom: 0.6rem; }
+.tm-aside { border-left: 0; padding-left: 0; }
+@media (min-width: 60rem) {
+  .tm-panel { bottom: 2.5%; width: min(44rem, 50%); gap: 0.35rem; padding: clamp(0.9rem, 1.4vw, 1.3rem) clamp(1.25rem, 2.5vw, 2.25rem); }
+  .tm-panel h1 { font-size: clamp(1.6rem, 0.9rem + 1.3vw, 2.5rem); max-width: 22ch; }
+  .tm-line { max-width: 44ch; }
+  .tm-panel .btn { margin-top: 0.3rem; min-height: 3rem; }
+}

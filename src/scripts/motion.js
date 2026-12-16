@@ -576,6 +576,20 @@ function shopRoom(calm = false) {
   } })
 }
 
+// ---------- Tailor-made: two faint butterflies drift near the open doors ----------
+function studioFlies(calm = false) {
+  const stage = document.querySelector('[data-tm-stage]')
+  if (!stage) return
+  const box = stage.querySelector('.tm-flies')
+  const W = () => box.offsetWidth, H = () => box.offsetHeight
+  // Either side of the doorway, above the desk, and in the arch: inside the part a phone still shows.
+  const zones = [[0.36, 0.14, 0.42, 0.4], [0.6, 0.14, 0.66, 0.4], [0.44, 0.1, 0.58, 0.2]]
+  const area = () => { const [x0, y0, x1, y1] = gsap.utils.random(zones); return [x0 * W(), y0 * H(), x1 * W(), y1 * H()] }
+  const [a, b] = box.querySelectorAll('.bf-drift')
+  drifter(a, box, area, { calm, rest: [0.39, 0.22] })
+  drifter(b, box, area, { calm, rest: [0.63, 0.3] })
+}
+
 // ---------- Home: statement that fills in word by word ----------
 function statement() {
   document.querySelectorAll('[data-fill]').forEach((el) => {
@@ -657,6 +671,7 @@ function init() {
       doorFlies(true)
       storyFlies(true)
       shopRoom(true)
+      studioFlies(true)
     })
     return
   }
@@ -676,6 +691,7 @@ function init() {
     doorFlies()
     storyFlies()
     shopRoom()
+    studioFlies()
     reveals()
     tilt()
   })

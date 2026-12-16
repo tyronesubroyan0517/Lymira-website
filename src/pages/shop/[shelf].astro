@@ -1,4 +1,5 @@
 ---
+import BackTag from '../../components/BackTag.astro'
 import Layout from '../../layouts/Layout.astro'
 import ProductCard from '../../components/ProductCard.astro'
 import { products, shelves } from '../../data/content.js'
@@ -12,7 +13,7 @@ const items = shelf.slugs ? shelf.slugs.map((slug) => products.find((p) => p.slu
 <Layout title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
   <section class="page-head">
     <div class="wrap section-head center" style="text-align:center">
-      <nav class="crumbs" aria-label="Breadcrumb" style="padding-top:0"><a href="/shop">← Back to the shop</a></nav>
+      <BackTag to="store" />
       <h1 data-split>{shelf.name}</h1>
       <p class="lede" data-reveal>{shelf.blurb}</p>
     </div>

@@ -1,0 +1,14 @@
+---
+// The hanging "Back" tag at the top of a page: the door tag goes back to the shop,
+// the shopfront tag goes back home. The words sit on the plain cream part of the tag.
+const { to = 'store' } = Astro.props
+const tag = to === 'home'
+  ? { href: '/', img: '/assets/brand/tag-home.webp', w: 1971, h: 483, text: 'Back to home' }
+  : { href: '/shop', img: '/assets/brand/tag-store.webp', w: 1546, h: 380, text: 'Back to the store' }
+---
+<div class="back-tag-row">
+  <a class:list={['back-tag', `back-tag-${to}`]} href={tag.href}>
+    <img src={tag.img} width={tag.w} height={tag.h} alt="" decoding="async" />
+    <span>{tag.text}</span>
+  </a>
+</div>

@@ -1,24 +1,34 @@
 ---
 import Layout from '../layouts/Layout.astro'
+import BackTag from '../components/BackTag.astro'
+import Butterfly from '../components/Butterfly.astro'
 import { site, reviews, aed } from '../data/content.js'
-import { wa } from '../lib/assets.js'
 const ext = { target: '_blank', rel: 'noopener' }
-const order = wa(site.whatsapp, 'Hello Lymira Creations, I would like to order a tailor-made design.')
-const storyOrder = wa(site.whatsapp, 'Hello Lymira Creations, I would like a custom storybook.')
+const book = site.whatsapp
 const steps = [
   ['Tell us about the occasion', 'Message us on WhatsApp and we will send a short order form for your details, wording and style.'],
   ['Receive your first draft', 'Invitations and cards arrive within 3 working days. Invitation websites take about 5 working days.'],
   ['Refine it together', 'Two rounds of revisions are included, so the final design reads exactly as you want it.'],
 ]
-// Direct prices, booked on WhatsApp. Edit the dollar amounts here; AED follows automatically.
-const invitationFrom = 25
-const rates = [
-  ['Extra page', 5],
-  ['Extra photo, QR code, map or size, each', 2],
-  ['Extra revision round', 2],
+// The three tailor-made options. Prices are written out in both currencies, as quoted.
+const tiers = [
+  {
+    n: 1, name: 'One-page invitation or card', usd: '$25', aed: 'AED 92',
+    items: ['A custom one-page digital invitation or card', 'Your names, date, time and venue', 'JPG, PNG and PDF, ready to send on WhatsApp'],
+  },
+  {
+    n: 2, name: 'Essential website', usd: '$81', aed: 'AED 299',
+    items: ['One of my ready styles, in your choice of colour', 'Envelope opening and your event details', 'Google Maps location', 'RSVP form', 'A ready-to-share link, live until your event day'],
+    notes: [
+      '<strong>Extras, $5 · AED 20 each:</strong> countdown, dress code, timeline, entourage, love story or gift registry; also an extra photo, QR code or extra map.',
+      '<strong>Reception:</strong> same day $5 · AED 20; another day $20 · AED 73.',
+    ],
+  },
+  {
+    n: 3, name: 'Signature website', usd: '$180', aed: 'AED 660', top: 'Most complete',
+    items: ['Designed from scratch in your own colours and theme', 'Everything in Essential, plus:', 'Timeline and entourage', 'Dress code and love story'],
+  },
 ]
-const website = 180
-// The custom storybook packages as listed on Fiverr.
 const storybooks = [
   ['Story character', 'One custom character for your story', 40],
   ['Mini storybook', '8 illustrated pages', 250],
@@ -26,91 +36,81 @@ const storybooks = [
 ]
 const nutan = reviews.find((r) => r.name === 'Nutan')
 const ty = reviews.find((r) => r.about === 'Poppy and the Garden of Feelings')
-const usd = (n) => `$${n}`
 ---
 <Layout
   title="Tailor-Made Invitations, Websites & Custom Storybooks | Lymira Creations"
-  description="Custom invitations, cards, wedding invitation websites and SEL storybooks designed to order by Lymira Creations. Book directly on WhatsApp. Prices in USD and AED."
+  description="Custom invitations, cards, wedding invitation websites and SEL storybooks designed to order by Lymira Creations. Book on WhatsApp. Prices in USD and AED."
 >
-  <section class="page-head">
-    <div class="wrap section-head">
-      <nav class="crumbs" aria-label="Breadcrumb" style="padding-top:0"><a href="/shop">← Back to the shop</a></nav>
-      <p class="eyebrow">Tailor-made designs</p>
-      <h1 data-split>Designed to order, in any style you like</h1>
-      <p class="lede" data-reveal>Invitations, cards, invitation websites and custom storybooks made for one occasion: yours.</p>
-      <div class="btn-row" data-reveal><a class="btn" href={order} {...ext}>Book on WhatsApp <span class="arrow" aria-hidden="true">→</span></a></div>
-    </div>
-  </section>
+  <BackTag to="home" />
 
-  <section class="section-tight">
-    <div class="wrap">
-      <div class="save-note" data-reveal>
-        <h2>Book directly and save</h2>
-        <p>You can also order through Fiverr, but Fiverr adds its own fees, so prices there are a little higher. Booking directly with us on WhatsApp is the lowest price.</p>
-        <div class="btn-row">
-          <a class="btn" href={order} {...ext}>Book direct on WhatsApp</a>
-          <a class="btn btn-ghost" href={site.fiverr.profile} {...ext}>Order on Fiverr</a>
+  <section class="tm-scene" aria-label="Tailor-made designs">
+    <div class="tm-view">
+      <div class="tm-stage" data-tm-stage>
+        <img class="tm-img" src="/assets/brand/tailor-studio.webp" width="1456" height="819" alt="A studio through open French doors: a desk with a pink telephone, a typewriter, a laptop and roses" fetchpriority="high" />
+        <div class="tm-flies" aria-hidden="true">
+          <Butterfly color="blush-pink" class="bf-drift bf-small" />
+          <Butterfly color="lavender" class="bf-drift bf-small" />
         </div>
       </div>
     </div>
+    <div class="tm-panel">
+      <p class="eyebrow">Tailor-made designs</p>
+      <h1>Designed to order, in any style you like</h1>
+      <p class="tm-line">Invitations, cards, invitation websites and custom storybooks, made for one occasion: yours.</p>
+      <a class="btn" href={book} {...ext}>Book on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
   </section>
 
-  <section class="section band-paper">
-    <div class="wrap stack-lg">
-      <h2 data-split>Three steps to your design</h2>
+  <div class="tm-body">
+    <section class="tm-block">
+      <h2 class="tm-h2" data-split>Three steps to your design</h2>
       <div class="steps">
         {steps.map(([t, d], i) => (
           <div class="step" data-reveal><span class="step-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></div>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="wrap two-col">
-      <div class="stack">
-        <h2 data-split>Invitations and cards</h2>
-        <div class="rates">
-          <div class="rate rate-lead" data-reveal><span>Tailor-made invitation or card</span><strong>from {usd(invitationFrom)} <small>{aed(invitationFrom)}</small></strong></div>
-          {rates.map(([k, v]) => <div class="rate" data-reveal><span>{k}</span><strong>+{usd(v)} <small>{aed(v)}</small></strong></div>)}
-        </div>
+    <section class="tm-block">
+      <h2 class="tm-h2" data-split>Choose your option</h2>
+      <div class="tiers">
+        {tiers.map((t) => (
+          <article class:list={['tier', t.top && 'tier-top']} data-reveal>
+            {t.top && <p class="tier-flag">{t.top}</p>}
+            <p class="tier-n">Option {t.n}</p>
+            <h3>{t.name}</h3>
+            <p class="tier-price">{t.usd} <span>· {t.aed}</span></p>
+            <ul class="dots">{t.items.map((i) => <li>{i}</li>)}</ul>
+            {t.notes && <div class="tier-notes">{t.notes.map((n) => <p set:html={n} />)}</div>}
+            <a class="btn tier-btn" href={book} {...ext}>Book on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+          </article>
+        ))}
       </div>
-      <div class="stack">
-        <h2 data-split>Invitation websites</h2>
-        <div class="rates">
-          <div class="rate rate-lead" data-reveal><span>Tailor-made wedding website invitation</span><strong>{usd(website)} <small>{aed(website)}</small></strong></div>
-        </div>
-        <p data-reveal>The wedding range covers engagements, save the dates and weddings. The bridal party range covers bachelorettes and similar gatherings. Multi-event weddings are quoted per event.</p>
-        <ul class="ticks" data-reveal><li>Your site stays live until the day of the event</li><li>Custom domains are not provided</li><li>RSVP forms and gift details stay in your own accounts</li></ul>
-        {nutan && <p class="yuri-aside" data-reveal>“{nutan.quote}” {nutan.name}, {nutan.about.toLowerCase()}</p>}
-      </div>
-    </div>
-  </section>
+      {nutan && <p class="yuri-aside tm-aside" data-reveal>“{nutan.quote}” {nutan.name}, {nutan.about.toLowerCase()}</p>}
+    </section>
 
-  <section class="section band-sage" id="storybooks">
-    <div class="wrap stack-lg">
-      <div class="section-head">
+    <section class="tm-block" id="storybooks">
+      <div class="section-head center">
         <p class="eyebrow">Custom SEL storybooks</p>
-        <h2 data-split>A story written for your child or your classroom</h2>
+        <h2 class="tm-h2" data-split>A story written for your child or your classroom</h2>
         <p class="lede" data-reveal>Social-emotional learning storybooks and activity books, written and illustrated to order by a former teacher. For families, teachers and schools.</p>
       </div>
       <div class="steps">
         {storybooks.map(([t, d, v]) => (
-          <div class="step" data-reveal><h3>{t}</h3><p>{d}</p><p class="price">{usd(v)} <span class="aed">· {aed(v)}</span></p></div>
+          <div class="step" data-reveal><h3>{t}</h3><p>{d}</p><p class="price">${v} <span class="aed">· {aed(v)}</span></p></div>
         ))}
       </div>
-      <p class="muted" data-reveal>These are the prices listed on Fiverr, which include Fiverr’s fees. Book directly on WhatsApp and you pay less. Storybooks for schools are quoted on request.</p>
+      <p class="muted tm-center" data-reveal>Storybooks for schools are quoted on request.</p>
       {ty && (
-        <figure class="review" style="width:100%;max-width:44rem" data-reveal>
+        <figure class="review tm-review" data-reveal>
           <span class="review-mark" aria-hidden="true">“</span>
           <blockquote>{ty.quote}</blockquote>
           <figcaption><strong>{ty.name}</strong> · {ty.about}</figcaption>
         </figure>
       )}
-      <div class="btn-row" data-reveal>
-        <a class="btn" href={storyOrder} {...ext}>Ask about a custom storybook</a>
-        <a class="btn btn-ghost" href={site.fiverr.storybooks} {...ext}>See it on Fiverr</a>
+      <div class="btn-row tm-center" data-reveal>
+        <a class="btn" href={book} {...ext}>Book on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </Layout>

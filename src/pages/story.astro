@@ -1,4 +1,5 @@
 ---
+import BackTag from '../components/BackTag.astro'
 import Layout from '../layouts/Layout.astro'
 import StoryInvite from '../components/StoryInvite.astro'
 ---
@@ -8,6 +9,7 @@ import StoryInvite from '../components/StoryInvite.astro'
   bodyClass="page-story"
 >
   <section class="story-page">
+    <BackTag to="home" />
     <StoryInvite />
   </section>
 </Layout>
