@@ -1,39 +1,51 @@
 ---
 import Layout from '../../layouts/Layout.astro'
-// Each door on the wall artwork opens its own page. Two paintings of the same wall:
-// a tall one for phones and tablets held upright, and a wide 4K one for laptops and
-// anything held sideways (the switch is the screen's shape, in global.css).
-// x, y, w, h are percentages of the tall painting; wx, wy, ww, wh of the wide one.
+import Butterfly from '../../components/Butterfly.astro'
+// One painted room on every device. Each door is a link placed over the painting in
+// percentages of the picture, so it stays aligned at any size. The door's own painted
+// leaf is copied into the link (the same picture, cropped to the door) so it can swing.
 const doors = [
-  { label: 'Websites', href: '/shop/websites', x: 13.5, y: 21, w: 16.5, h: 13.5, wx: 35.9, wy: 13.2, ww: 5.5, wh: 14.6 },
-  { label: 'Storybooks', href: '/shop/storybooks', x: 41.5, y: 21, w: 16.5, h: 13.5, wx: 47, wy: 13.2, ww: 5.5, wh: 14.6 },
-  { label: 'Journal', href: '/shop/journals', x: 69.5, y: 21, w: 16.5, h: 13.5, wx: 58, wy: 13.2, ww: 5.5, wh: 14.6 },
-  { label: 'Invites', href: '/shop/invites', x: 13, y: 39, w: 16.5, h: 13.5, wx: 35.8, wy: 35.7, ww: 5.6, wh: 15 },
-  { label: 'Cards', href: '/shop/cards', x: 41.5, y: 39, w: 16.5, h: 13.5, wx: 47, wy: 35.7, ww: 5.6, wh: 15 },
-  { label: 'Contact', href: '/contact', x: 69.5, y: 39, w: 16.5, h: 13.5, wx: 58, wy: 35.7, ww: 5.6, wh: 15 },
-  { label: 'Tailor-Made', href: '/shop/tailor-made', x: 55.5, y: 56.5, w: 19, h: 13.5, wx: 52.5, wy: 57.6, ww: 6.6, wh: 14.9 },
+  { label: 'Websites', href: '/shop/websites', x: 34.1, y: 17.5, w: 7.6, h: 16 },
+  { label: 'Invitations', href: '/shop/invites', x: 46.2, y: 17.5, w: 7.5, h: 16 },
+  { label: 'Cards', href: '/shop/cards', x: 58, y: 17.5, w: 7.7, h: 16 },
+  { label: 'Journals', href: '/shop/journals', x: 34.1, y: 39.3, w: 7.6, h: 15 },
+  { label: 'Storybooks', href: '/shop/storybooks', x: 46.2, y: 39.3, w: 7.5, h: 15 },
+  { label: 'Bundles', href: '/shop/bundles', x: 58, y: 39.3, w: 7.7, h: 15 },
+  { label: 'Tailor-Made', href: '/tailor-made', x: 37.6, y: 59.5, w: 8.6, h: 15.4 },
+  { label: 'Contact', href: '/contact', x: 52.8, y: 59.5, w: 9.9, h: 15.4 },
 ]
-const pos = (d) => `--x:${d.x};--y:${d.y};--w:${d.w};--h:${d.h};--wx:${d.wx};--wy:${d.wy};--ww:${d.ww};--wh:${d.wh}`
+const r = (n) => Math.round(n * 1000) / 1000
+// left/top/size of the door, then the background size and position that show exactly this door
+const pos = (d) => `--x:${d.x};--y:${d.y};--w:${d.w};--h:${d.h};--bs:${r(10000 / d.w)}% ${r(10000 / d.h)}%;--bp:${r((d.x / (100 - d.w)) * 100)}% ${r((d.y / (100 - d.h)) * 100)}%`
 ---
 <Layout
   title="Shop the Collection | Lymira Creations"
   description="Printable feelings books for kids, a 30 day self-care journal, editable Canva invitations and cards, and wedding website templates. Instant digital download from Lymira Creations."
 >
-  <section class="shopfront">
+  <section class="shop-room-page">
     <div class="shop-title">
-      <h1 data-split>Shop the Collection</h1>
-      <p class="doors-title">Choose a door</p>
+      <p class="eyebrow">Shop the Collection</p>
+      <h1 class="shop-choose">Choose a door</h1>
     </div>
-    <div class="shop-art shop-doors scene">
-      <picture>
-        <source media="(min-aspect-ratio: 5/4)" srcset="/assets/brand/doors-wide-2k.webp 2560w, /assets/brand/doors-wide.webp 3840w" sizes="100vw" />
-        <img class="scene-plate" src="/assets/brand/doors-plate.webp" alt="A garden wall with small arched doors, each leading to a part of the shop" width="1800" height="3200" fetchpriority="high" />
-      </picture>
-      {doors.map((d) => (
-        <a class="door" href={d.href} style={pos(d)}><span>{d.label}</span></a>
-      ))}
-      <div class="scene-girl doors-girl" aria-hidden="true"><img src="/assets/brand/doors-girl.webp" alt="" width="820" height="1320" /><span class="key-glint"></span></div>
+    <div class="room-frame">
+      <div class="room-scroll" data-room-scroll data-lenis-prevent>
+        <div class="room" data-room>
+          <img class="room-img" src="/assets/brand/shop-room.webp" alt="A pastel boutique with a wall of eight small arched doors, shelves of storybooks and cards, and a counter with gift bags" width="1456" height="819" fetchpriority="high" decoding="async" />
+          {doors.map((d) => (
+            <a class="room-door" href={d.href} style={pos(d)} aria-label={`Open the ${d.label} door`}>
+              <span class="rd-light" aria-hidden="true"></span>
+              <span class="rd-leaf" aria-hidden="true"></span>
+              <span class="plaque" aria-hidden="true">{d.label}</span>
+            </a>
+          ))}
+          <div class="shop-flies" aria-hidden="true">
+            <Butterfly color="lavender" class="bf-rest bf-handle" />
+            <Butterfly color="powder-blue" class="bf-drift bf-small" />
+            <Butterfly color="butter-yellow" class="bf-drift bf-small bf-wide" />
+          </div>
+        </div>
+      </div>
+      <p class="swipe-hint" data-swipe-hint aria-hidden="true">← Swipe to look around →</p>
     </div>
   </section>
-  <div class="door-flash" aria-hidden="true"></div>
 </Layout>

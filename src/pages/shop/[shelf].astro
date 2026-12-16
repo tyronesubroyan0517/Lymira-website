@@ -7,12 +7,12 @@ export function getStaticPaths() {
   return shelves.map((shelf) => ({ params: { shelf: shelf.id }, props: { shelf } }))
 }
 const { shelf } = Astro.props
-const items = products.filter((p) => p.shelf === shelf.id)
+const items = shelf.slugs ? shelf.slugs.map((slug) => products.find((p) => p.slug === slug)) : products.filter((p) => p.shelf === shelf.id)
 ---
 <Layout title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
   <section class="page-head">
     <div class="wrap section-head center" style="text-align:center">
-      <nav class="crumbs" aria-label="Breadcrumb" style="padding-top:0"><a href="/shop">← Back to the doors</a></nav>
+      <nav class="crumbs" aria-label="Breadcrumb" style="padding-top:0"><a href="/shop">← Back to the shop</a></nav>
       <h1 data-split>{shelf.name}</h1>
       <p class="lede" data-reveal>{shelf.blurb}</p>
     </div>

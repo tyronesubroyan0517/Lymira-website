@@ -521,53 +521,59 @@ function openOutside(url, failed) {
   setTimeout(() => { if (!document.hidden) failed() }, 1200)
 }
 
-// ---------- Shop: the girl at the wall of doors ----------
-// When the scene comes into view she walks up to the wall, then waits, swaying,
-// with the key glinting. Tapping a door sends her walking to it; she steps
-// through and that door's page fades in.
-function doorsWall() {
-  const scene = document.querySelector('.shop-doors.scene')
-  if (!scene) return
-  const girl = scene.querySelector('.doors-girl'), body = girl.querySelector('img'), glint = scene.querySelector('.key-glint')
-  const flash = document.querySelector('.door-flash')
-  let gait = null, idle = null, going = false
-  const stopWalking = () => { gait?.kill(); gait = null; gsap.to(body, { yPercent: 0, rotation: 0, skewX: 0, duration: 0.4 }) }
-  const sway = () => {
-    idle = gsap.to(body, { rotation: 0.8, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 })
-  }
-  if (glint) gsap.to(glint, { opacity: 1, scale: 1.25, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+// ---------- Shop: one painted room with eight doors ----------
+function shopRoom(calm = false) {
+  const room = document.querySelector('[data-room]')
+  if (!room) return
+  const scroller = document.querySelector('[data-room-scroll]'), hint = document.querySelector('[data-swipe-hint]')
 
-  // Walk in from the front of the picture.
-  gsap.set(girl, { scale: 1.45, yPercent: 16, xPercent: -8, transformOrigin: '50% 96%' })
-  const walkIn = () => {
-    gait = walk(body)
-    gsap.to(girl, { scale: 1, yPercent: 0, xPercent: 0, duration: 3, ease: 'power1.out', onComplete: () => { stopWalking(); sway() } })
+  // Phones: open on the door wall, and let the hint fade after the first swipe.
+  let auto = false, swiped = false
+  const centre = () => {
+    if (swiped || scroller.scrollWidth <= scroller.clientWidth + 2) return
+    auto = true
+    scroller.scrollLeft = room.offsetWidth * 0.499 - scroller.clientWidth / 2
+    requestAnimationFrame(() => requestAnimationFrame(() => { auto = false }))
   }
-  ScrollTrigger.create({ trigger: girl, start: 'top 95%', once: true, onEnter: walkIn })
+  centre()
+  const onScroll = () => { if (auto) return; swiped = true; hint?.classList.add('is-gone') }
+  scroller.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', centre)
 
-  // Tap a door: she walks to it and goes through.
-  const choose = (e) => {
-    const door = e.target.closest('.door')
-    if (!door || going || e.metaKey || e.ctrlKey || e.shiftKey) return
+  // A door glows, lifts and swings open a little, then its page opens.
+  let going = false
+  const open = (e) => {
+    const door = e.target.closest('.room-door')
+    if (!door || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return
     e.preventDefault()
+    if (going) return
     going = true
-    idle?.kill()
-    lenis?.stop()
-    const d = door.getBoundingClientRect(), g = girl.getBoundingClientRect()
-    const feetX = g.left + g.width / 2, feetY = g.top + g.height * 0.96
-    const scale = gsap.utils.clamp(0.35, 0.9, (d.height * 1.15) / g.height)
-    const x = d.left + d.width / 2 - feetX + (gsap.getProperty(girl, 'x') || 0)
-    const y = d.bottom - feetY + (gsap.getProperty(girl, 'y') || 0)
-    door.classList.add('is-chosen')
-    gsap.killTweensOf(girl)
-    gait?.kill(); gait = walk(body, 0.36)
-    gsap.timeline({ onComplete: () => { gait?.kill(); lenis?.start(); navigate(door.getAttribute('href')) } })
-      .to(girl, { x, y, scale, xPercent: 0, yPercent: 0, duration: 1.9, ease: 'power1.inOut' }, 0)
-      .to(girl, { opacity: 0, duration: 0.5, ease: 'power1.in' }, 1.6)
-      .to(flash, { autoAlpha: 1, duration: 0.6, ease: 'power1.in' }, 1.7)
+    door.classList.add('is-opening')
+    gsap.delayedCall(calm ? 0 : 0.55, () => navigate(door.getAttribute('href')))
   }
-  scene.addEventListener('click', choose)
-  extras.push({ destroy: () => { gait?.kill(); idle?.kill(); scene.removeEventListener('click', choose); gsap.set(flash, { autoAlpha: 0 }) } })
+  room.addEventListener('click', open)
+
+  // Butterflies: one resting on the Bundles door handle, two drifting near the doors.
+  // They fly below the plaques, so a name is never covered.
+  const box = room.querySelector('.shop-flies')
+  const W = () => box.offsetWidth, H = () => box.offsetHeight
+  const resting = box.querySelector('.bf-handle')
+  const perch = () => gsap.set(resting, { x: 0.649 * W(), y: 0.476 * H(), xPercent: -50, yPercent: -86, rotation: -6 })
+  perch()
+  window.addEventListener('resize', perch)
+  if (!calm) ScrollTrigger.create({ trigger: room, start: 'top bottom', end: 'bottom top', onToggle: (t) => { t.isActive ? breathe(resting, 1.6) : still(resting) } })
+  const zones = () => small()
+    ? [[0.43, 0.2, 0.449, 0.55], [0.548, 0.2, 0.567, 0.55], [0.37, 0.79, 0.63, 0.86]]
+    : [[0.27, 0.22, 0.315, 0.6], [0.68, 0.22, 0.725, 0.6], [0.37, 0.79, 0.63, 0.86], [0.43, 0.2, 0.449, 0.55], [0.548, 0.2, 0.567, 0.55]]
+  const area = () => { const [x0, y0, x1, y1] = gsap.utils.random(zones()); return [x0 * W(), y0 * H(), x1 * W(), y1 * H()] }
+  const [a, b] = box.querySelectorAll('.bf-drift')
+  drifter(a, box, area, { calm, rest: [0.44, 0.82] })
+  drifter(b, box, area, { calm, rest: [0.7, 0.3], gate: () => !small() })
+
+  extras.push({ destroy: () => {
+    scroller.removeEventListener('scroll', onScroll); window.removeEventListener('resize', centre); window.removeEventListener('resize', perch)
+    room.removeEventListener('click', open); still(resting)
+  } })
 }
 
 // ---------- Home: statement that fills in word by word ----------
@@ -650,7 +656,7 @@ function init() {
       doorway(true)
       doorFlies(true)
       storyFlies(true)
-      doorsWall()
+      shopRoom(true)
     })
     return
   }
@@ -669,7 +675,7 @@ function init() {
     doorway()
     doorFlies()
     storyFlies()
-    doorsWall()
+    shopRoom()
     reveals()
     tilt()
   })

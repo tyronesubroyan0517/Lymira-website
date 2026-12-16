@@ -431,6 +431,7 @@ export const reviews = [
 export const shelves = [
   { id: 'websites', name: 'Websites', blurb: 'Invitation websites your guests open with one link.' },
   { id: 'storybooks', name: 'Stories + Activity Books', blurb: 'The Poppy series, for ages 3 to 8.' },
+  { id: 'bundles', name: 'Bundles', blurb: 'A storybook and its activity book together, for less.', slugs: ['poppys-feelings-bundle', 'hugos-kindness-bundle'] },
   { id: 'journals', name: 'Journal', blurb: 'Guided pages for the quiet minutes you keep for yourself.' },
   { id: 'invites', name: 'Invites', blurb: 'Editable Canva invitations to send on WhatsApp or by text.' },
   { id: 'cards', name: 'Cards', blurb: 'Editable Canva greeting cards.' },
