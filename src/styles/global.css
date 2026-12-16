@@ -957,3 +957,24 @@ body::before {
   .hero-facade .butterfly:nth-child(n + 5) { display: none; }
   .hero-facade .butterfly { width: clamp(2rem, 8vw, 2.4rem); margin: 0; }
 }
+
+/* Hero tweaks: larger, darker description with a soft cream glow; bigger monogram;
+   lettering a touch smaller so "Lymira" stays inside the glass. */
+.hero-door { gap: calc(1.2 * var(--u)); padding: calc(1.6 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)); }
+.hero-door .hero-mono { width: calc(17.5 * var(--u)); }
+.hero-letters { width: calc(79 * var(--u)); }
+.hero-door .lede {
+  font-size: max(18px, calc(4.6 * var(--u))); line-height: 1.22; max-width: calc(94 * var(--u)); color: #2B1F28; font-weight: 600;
+  padding: 0.15em 0.6em; border-radius: 999px;
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255, 250, 241, 0.78), rgba(255, 250, 241, 0.45) 60%, rgba(255, 250, 241, 0) 100%);
+  text-shadow: 0 0 12px rgba(255, 250, 241, 1), 0 0 4px rgba(255, 250, 241, 0.95), 0 0 1px rgba(255, 250, 241, 0.9);
+}
+.hero-door .btn-row { gap: calc(1.4 * var(--u)); margin-top: calc(0.4 * var(--u)); }
+.hero-door .btn { min-height: calc(9.8 * var(--u)); }
+@media (min-width: 48rem) {
+  .hero-door { gap: calc(1.8 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(3.5 * var(--u)); }
+  .hero-door .hero-mono { width: min(calc(20.6 * var(--u)), 138px); }
+  .hero-letters { width: clamp(520px, calc(85.5 * var(--u)), 595px); }
+  .hero-door .lede { font-size: clamp(20px, calc(3.4 * var(--u)), 23px); line-height: 1.3; max-width: calc(84 * var(--u)); }
+  .hero-door .btn { min-height: 3.1rem; }
+}
