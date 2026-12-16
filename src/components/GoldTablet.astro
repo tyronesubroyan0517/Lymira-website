@@ -1,0 +1,13 @@
+---
+// A portrait tablet in a thin champagne-gold frame on a small matching stand.
+// Shows a product image whole, never cropped. Reusable across the shop:
+//   <GoldTablet src="/assets/..." alt="..." width={700} height={992} />
+// Size it from outside with --gt-w (the tablet's width), e.g. style="--gt-w: 300px".
+const { src, alt, width, height, eager = false, class: cls = '', ...rest } = Astro.props
+---
+<figure class:list={['gold-tablet', cls]} {...rest}>
+  <span class="gt-frame">
+    <span class="gt-screen"><img src={src} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" /></span>
+  </span>
+  <span class="gt-stand" aria-hidden="true"><span class="gt-neck"></span><span class="gt-foot"></span></span>
+</figure>

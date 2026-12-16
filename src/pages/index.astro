@@ -1,8 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import Slot from '../components/Slot.astro'
 import HomeEnvelope from '../components/HomeEnvelope.astro'
 import Butterfly from '../components/Butterfly.astro'
+import GoldTablet from '../components/GoldTablet.astro'
 import { site, reviews } from '../data/content.js'
 import { wa } from '../lib/assets.js'
 
@@ -67,6 +67,19 @@ const ext = { target: '_blank', rel: 'noopener' }
   </section>
   <div class="door-flash" aria-hidden="true"></div>
 
+  <section class="section gift-section" id="gift">
+    <div class="wrap gift">
+      <GoldTablet src="/assets/products/the-last-time-i-came-last-cover.webp" alt="The Last Time I Came Last ebook cover" width={700} height={992} />
+      <div class="gift-copy">
+        <p class="eyebrow">A gift with every purchase</p>
+        <h2 data-reveal>The Last Time I Came Last</h2>
+        <p data-reveal>Every order from Lymira Creations comes with this short ebook: how to stop showing up for everyone except yourself, with a 0 to 10 quiz.</p>
+        <p data-reveal>It also opens the door to a free 15-minute Reconnect Call with Yuri, booked on WhatsApp.</p>
+        <div class="btn-row" data-reveal><a class="btn" href={site.ebook} {...ext}>Get the free ebook</a><a class="btn btn-ghost" href={wa(site.whatsapp, 'Hello Yuri, I would like to book a free 15-minute Reconnect Call.')} {...ext}>Book a Reconnect Call</a></div>
+      </div>
+    </div>
+  </section>
+
   <section class="section band-blue">
     <div class="stack-lg">
       <div class="wrap section-head">
@@ -88,16 +101,4 @@ const ext = { target: '_blank', rel: 'noopener' }
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap split" id="gift">
-      <div class="split-media"><div data-parallax><Slot file="products/the-last-time-i-came-last" alt="The Last Time I Came Last ebook cover" wash="lavender" arch note="Ebook cover to be placed" ratio="r-11" /></div></div>
-      <div class="stack">
-        <p class="eyebrow">A gift with every purchase</p>
-        <h2 data-split>The Last Time I Came Last</h2>
-        <p data-reveal>Every order from Lymira Creations comes with this short ebook: how to stop showing up for everyone except yourself, with a 0 to 10 quiz.</p>
-        <p data-reveal>It also opens the door to a free 15-minute Reconnect Call with Yuri, booked on WhatsApp.</p>
-        <div class="btn-row" data-reveal><a class="btn" href={site.ebook} {...ext}>Get the free ebook</a><a class="btn btn-ghost" href={wa(site.whatsapp, 'Hello Yuri, I would like to book a free 15-minute Reconnect Call.')} {...ext}>Book a Reconnect Call</a></div>
-      </div>
-    </div>
-  </section>
 </Layout>

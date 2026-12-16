@@ -132,60 +132,112 @@ function hero(calm = false) {
 
   // Each butterfly has five poses. It picks the one that matches where it is
   // heading, and faces us while it rests. The flying poses load after the page.
-  // Each keeps to its own patch beside the doors (on phones, the corners above the
-  // arch), so none ever crosses the panel with the monogram, lettering and buttons.
+  // Most keep to their own patch beside the doors (on phones, the corners above the
+  // arch). Now and then the first one drifts slowly across "Lymira" without stopping,
+  // and the second may rest for a moment on top of the monogram. None ever goes near
+  // the description or the buttons. Phones keep two; reduce motion keeps them still.
   const flies = gsap.utils.toArray('.butterfly', hero).filter((el) => getComputedStyle(el).display !== 'none')
   let alive = true
-  hero.querySelectorAll('.butterfly img[data-src]').forEach((img) => { img.src = img.dataset.src })
+  if (!calm) hero.querySelectorAll('.butterfly img[data-src]').forEach((img) => { img.src = img.dataset.src })
   const setPose = (el, pose) => {
     const img = el.querySelector(`[data-pose-img="${pose}"]`)
     if (img?.complete && img.naturalWidth) el.dataset.pose = pose
   }
-  // Zones in the hero's own pixels, [x0, y0, x1, y1], for a butterfly's top-left corner.
+  const box = () => hero.getBoundingClientRect()
+  const rel = (el) => { const h = box(), r = el.getBoundingClientRect(); return { l: r.left - h.left, r: r.right - h.left, t: r.top - h.top, b: r.bottom - h.top, w: r.width, h: r.height } }
+  // A butterfly's x/y moves its box's top-left corner (less its CSS margin).
+  const size = () => flies[0]?.offsetWidth || 40
+  const margin = () => parseFloat(getComputedStyle(flies[0]).marginLeft) || 0
+  const at = (cx, cy) => { const bw = size(), m = margin(); return [cx - bw / 2 - m, cy - bw / 2 - m] }
+  // Zones for the centre of a butterfly, [x0, y0, x1, y1].
   const zones = () => {
-    const h = hero.getBoundingClientRect(), d = door.getBoundingClientRect()
-    const W = h.width, H = h.height, L = d.left - h.left, R = d.right - h.left, T = d.top - h.top, B = d.bottom - h.top
-    const bw = flies[0]?.offsetWidth || 40, top = T - bw * 0.2
+    const h = box(), d = rel(door), bw = size()
+    const W = h.width, L = d.l, R = d.r, T = d.t, B = d.b
     if (L > bw * 2.2) {
-      // Laptops and tablets: left and right of the doors, upper and lower halves.
       const mid = T + (B - T) * 0.48
       return [
-        [W * 0.02, top, L - bw * 1.3, mid], [R + bw * 0.5, top, W - bw * 1.2, mid],
-        [W * 0.02, mid, L - bw * 1.3, B - bw], [R + bw * 0.5, mid, W - bw * 1.2, B - bw],
+        [bw * 0.7, T + bw * 0.3, L - bw * 0.8, mid], [R + bw * 0.8, T + bw * 0.3, W - bw * 0.7, mid],
+        [bw * 0.7, mid, L - bw * 0.8, B - bw * 0.6], [R + bw * 0.8, mid, W - bw * 0.7, B - bw * 0.6],
       ]
     }
-    // Phones: the doors fill the width, so the corners above the arch.
-    const dw = d.width
+    const dw = d.w
     return [
-      [Math.max(2, L + dw * 0.01), T - bw * 0.35, L + dw * 0.15, T + dw * 0.02],
-      [R - dw * 0.15 - bw, T - bw * 0.35, Math.min(W - bw - 2, R - dw * 0.01 - bw), T + dw * 0.02],
+      [Math.max(bw * 0.55, L + dw * 0.03 + bw / 2), T + bw * 0.1, L + dw * 0.15 + bw / 2, T + dw * 0.05 + bw / 2],
+      [R - dw * 0.15 - bw / 2, T + bw * 0.1, Math.min(W - bw * 0.55, R - dw * 0.03 - bw / 2), T + dw * 0.05 + bw / 2],
     ]
   }
-  const pick = (i) => { const z = zones(); const [x0, y0, x1, y1] = z[i % z.length]; return [gsap.utils.random(x0, Math.max(x0, x1)), gsap.utils.random(y0, Math.max(y0, y1))] }
-  const wander = (el, i, first) => {
-    if (!alive) return
-    const [x, y] = pick(i)
+  const side = (i) => (i % 2 ? 1 : 0) // even: left patches, odd: right
+  const home = new Map() // butterfly -> its zone index
+  const inZone = (z) => { const [x0, y0, x1, y1] = z; return [gsap.utils.random(x0, Math.max(x0, x1)), gsap.utils.random(y0, Math.max(y0, y1))] }
+  const zoneOf = (i) => { const z = zones(); return z[(home.get(i) ?? i) % z.length] }
+
+  // Fly in a straight line to (cx, cy), picking the pose that matches the heading.
+  const fly = (el, cx, cy, duration, opts = {}) => {
+    const [x, y] = at(cx, cy)
     const dx = x - gsap.getProperty(el, 'x'), dy = y - gsap.getProperty(el, 'y')
-    const rest = first ? gsap.utils.random(0, 1.5) : gsap.utils.random(0.8, 2.6)
-    const slope = (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI // above 0 means climbing
+    const slope = (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI
     const climbing = slope > 28
-    const pose = dx > 0 ? (climbing ? 'climb' : 'right') : climbing ? 'diagonal' : 'left'
+    setPose(el, dx > 0 ? (climbing ? 'climb' : 'right') : climbing ? 'diagonal' : 'left')
     const tilt = gsap.utils.clamp(-20, 20, -(slope - (climbing ? 40 : 0))) * (dx > 0 ? 1 : -1)
-    gsap.delayedCall(rest, () => alive && setPose(el, pose))
-    gsap.to(el, { rotation: tilt, duration: 0.6, ease: 'sine.out', delay: rest })
-    gsap.to(el, {
-      x, y, duration: gsap.utils.random(3.5, 6) * (calm ? 1.8 : 1), ease: 'sine.inOut', delay: rest,
-      onComplete: () => { el.dataset.pose = 'front'; gsap.to(el, { rotation: 0, duration: 0.5 }); wander(el, i) },
-    })
+    return gsap.timeline({ onComplete: opts.onComplete })
+      .to(el, { rotation: tilt, duration: 0.5, ease: 'sine.out' }, 0)
+      .to(el, { x, y, duration, ease: opts.ease || 'sine.inOut' }, 0)
   }
+  const restThen = (el, seconds, next) => {
+    el.dataset.pose = 'front'
+    gsap.to(el, { rotation: 0, duration: 0.5 })
+    gsap.delayedCall(seconds, () => alive && next())
+  }
+  const wander = (el, i) => {
+    if (!alive) return
+    const [cx, cy] = inZone(zoneOf(i))
+    fly(el, cx, cy, gsap.utils.random(3.5, 6), { onComplete: () => restThen(el, gsap.utils.random(0.8, 2.6), () => next(el, i)) })
+  }
+  // The first butterfly: a slow pass across the top of "Lymira", to the other side.
+  const cross = (el, i) => {
+    const L = rel(hero.querySelector('.hero-letters img')), bw = size()
+    const from = side(home.get(i) ?? i), to = 1 - from
+    const y = L.t + L.h * gsap.utils.random(0.17, 0.33)
+    const xs = [L.l - bw * 0.7, L.r + bw * 0.7]
+    const tl = gsap.timeline({ onComplete: () => { home.set(i, (home.get(i) ?? i) ^ 1); wander(el, i) } })
+    tl.add(fly(el, xs[from], y, 2.6))
+      .add(() => fly(el, xs[to], y + gsap.utils.random(-8, 8), gsap.utils.random(5.5, 7), { ease: 'none' }))
+      .to({}, { duration: 6.2 })
+  }
+  // The second butterfly: a short rest on top of the monogram, approached from above.
+  const perch = (el, i) => {
+    const M = rel(hero.querySelector('.hero-mono')), bw = size()
+    const up = Math.max(M.t - bw * 1.1, bw * 0.6)
+    const sx = side(home.get(i) ?? i) ? M.r + bw * 1.2 : M.l - bw * 1.2
+    fly(el, sx, up, 2.4, { onComplete: () =>
+      fly(el, M.l + M.w / 2, M.t - bw * 0.32, 1.8, { ease: 'sine.out', onComplete: () => {
+        el.dataset.pose = 'front'; gsap.to(el, { rotation: -4, duration: 0.5 })
+        const breath = gsap.to(el, { scaleY: '-=0.06', duration: 0.6, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+        gsap.delayedCall(gsap.utils.random(2.5, 4), () => { breath.kill(); gsap.set(el, { scaleY: gsap.getProperty(el, 'scaleX') }); if (alive) fly(el, sx, up, 1.8, { onComplete: () => wander(el, i) }) })
+      } }) })
+  }
+  const last = new Map()
+  const next = (el, i) => {
+    if (!alive) return
+    const now = performance.now() / 1000, since = now - (last.get(i) ?? now - 6)
+    const visible = hero.getBoundingClientRect().bottom > 0 && document.visibilityState === 'visible'
+    if (visible && i === 0 && since > gsap.utils.random(9, 15)) { last.set(i, now); return cross(el, i) }
+    if (visible && i === 1 && since > gsap.utils.random(11, 18)) { last.set(i, now); return perch(el, i) }
+    wander(el, i)
+  }
+
   flies.forEach((el, i) => {
-    const [x, y] = pick(i)
-    gsap.set(el, { x, y, scale: gsap.utils.random(0.8, 1.1) })
+    home.set(i, i)
+    const [cx, cy] = inZone(zoneOf(i)), [x, y] = at(cx, cy)
+    gsap.set(el, { x, y, scale: i < 2 ? 1 : gsap.utils.random(0.8, 1.1) })
+    if (calm) return
     gsap.from(el, { opacity: 0, duration: 1.5, delay: 0.8 + i * 0.2 })
-    wander(el, i, true)
+    last.set(i, performance.now() / 1000 - (i === 0 ? 4 : 5))
+    gsap.delayedCall(gsap.utils.random(0, 1.5), () => wander(el, i))
   })
-  // A new screen size moves the zones: send each butterfly back inside its own.
-  const onResize = () => flies.forEach((el, i) => { gsap.killTweensOf(el); const [x, y] = pick(i); gsap.set(el, { x, y }); el.dataset.pose = 'front'; wander(el, i, true) })
+  // Still butterflies (reduce motion) move to their patches when the screen size changes;
+  // moving ones pick up the new patches on their next flight.
+  const onResize = () => { if (calm) flies.forEach((el, i) => { const [x, y] = at(...inZone(zoneOf(i))); gsap.set(el, { x, y }) }) }
   window.addEventListener('resize', onResize)
   extras.push({ destroy: () => { alive = false; gsap.killTweensOf(flies); window.removeEventListener('resize', onResize) } })
 }
