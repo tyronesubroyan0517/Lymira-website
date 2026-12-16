@@ -423,17 +423,23 @@ function homeEnvelope() {
     // Centre the envelope a little low on the screen so the card has room to rise.
     const top = env.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.42
     lenis ? lenis.scrollTo(Math.max(0, top), { duration: 0.9 }) : window.scrollTo({ top: Math.max(0, top), behavior: reduce() ? 'auto' : 'smooth' })
+    // 1. The seal cracks and its halves fall away. 2. The flap folds up and back on its
+    // top edge (the envelope's own perspective gives the depth). 3. The card rises out.
+    const flapAt = 0.12 + 0.55 * slow, flapFor = 0.8 * slow
     tl = gsap.timeline({ delay: head, onComplete: () => navigate(go.getAttribute('href')) })
     tl.to(seal, { scale: 1.04, duration: 0.12, ease: 'power1.out' })
-      .to(halves[0], { xPercent: -26, yPercent: 70, rotation: -16, opacity: 0, duration: 0.5 * slow, ease: 'power2.in' }, 0.12)
-      .to(halves[1], { xPercent: 26, yPercent: 70, rotation: 16, opacity: 0, duration: 0.5 * slow, ease: 'power2.in' }, 0.12)
-      .to(box.querySelector('.si-tap'), { opacity: 0, duration: 0.4 }, 0)
-      .set(peek, { visibility: 'visible' }, 0.6)
-      .fromTo(flap, { rotationX: 0, transformPerspective: 1600 }, {
-        rotationX: 180, duration: 0.95 * slow, ease: 'power1.inOut',
+      .to(halves[0], { xPercent: -30, yPercent: 160, rotation: -22, opacity: 0, duration: 0.55 * slow, ease: 'power2.in' }, 0.12)
+      .to(halves[1], { xPercent: 30, yPercent: 160, rotation: 22, opacity: 0, duration: 0.55 * slow, ease: 'power2.in' }, 0.12)
+      .to(box.querySelectorAll('.si-tap, .si-cordially, .si-to'), { opacity: 0, duration: 0.4 }, 0.2)
+      .set(seal, { visibility: 'hidden' }, flapAt)
+      // the open flap reaches up over the heading, so the photo and heading step back
+      .to(box.closest('.yuri-hello')?.querySelectorAll(':scope > :not(.home-env)') ?? [], { opacity: 0, duration: 0.5 }, flapAt)
+      .set(peek, { visibility: 'visible' }, flapAt)
+      .fromTo(flap, { rotationX: 0 }, {
+        rotationX: 170, duration: flapFor, ease: 'power1.inOut',
         onUpdate() { flap.classList.toggle('is-up', gsap.getProperty(flap, 'rotationX') > 90) },
-      }, 0.6)
-      .to(peek, { y: () => -env.offsetHeight * 0.36, duration: 1 * slow, ease: 'power2.inOut' }, 1.6)
+      }, flapAt)
+      .to(peek, { y: () => -env.offsetHeight * 0.36, duration: 1 * slow, ease: 'power2.inOut' }, flapAt + flapFor + 0.05)
       .to({}, { duration: 0.35 })
   }
   seal.addEventListener('click', open)
