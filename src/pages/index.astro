@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Slot from '../components/Slot.astro'
+import HomeEnvelope from '../components/HomeEnvelope.astro'
+import Butterfly from '../components/Butterfly.astro'
 import { site, reviews } from '../data/content.js'
 import { wa } from '../lib/assets.js'
 
@@ -38,8 +40,7 @@ const ext = { target: '_blank', rel: 'noopener' }
     <div class="wrap yuri-hello">
       <div class="yuri-photo" data-reveal><img src="/assets/brand/yuri.webp" alt="Yuri, founder of Lymira Creations" width="900" height="900" loading="lazy" /></div>
       <h2><span class="script yuri-hi">Hi,</span> I’m Yuri</h2>
-      <p class="lede" data-reveal>I’m the founder of Lymira Creations. After 18 years of teaching, I now make the things I wish I’d had: a journal to slow down with, stories that help children name their feelings, and invitations for the moments worth gathering for.</p>
-      <a class="btn" href="/story" data-reveal>Read my story →</a>
+      <HomeEnvelope />
     </div>
   </section>
 
@@ -55,6 +56,11 @@ const ext = { target: '_blank', rel: 'noopener' }
         <span class="door-leaf leaf-l" aria-hidden="true"></span>
         <span class="door-leaf leaf-r" aria-hidden="true"></span>
         <span class="scene-girl door-girl" aria-hidden="true"><img src="/assets/brand/door-girl.webp" alt="" width="800" height="1640" loading="lazy" /></span>
+        <span class="door-flies" aria-hidden="true">
+          <Butterfly color="lavender" class="bf-rest" />
+          <Butterfly color="powder-blue" class="bf-drift" />
+          <Butterfly color="butter-yellow" class="bf-drift bf-wide" />
+        </span>
       </span>
       <span class="door-cta">Tap to step inside <span aria-hidden="true">→</span></span>
     </a>

@@ -219,87 +219,231 @@ function doorway(calm = false) {
   extras.push({ destroy: () => { gait.kill(); link.removeEventListener('click', enter); gsap.set(flash, { autoAlpha: 0 }) } })
 }
 
-// ---------- Our Story: Yuri's envelope ----------
-// The envelope never turns over. Tapping the seal cracks it in two and the halves
-// fall away; the flap lifts open from the seal, hinged at the top edge; the story
-// card rises out of the pocket; then the envelope fades away below the card and the
-// page settles on the top of the card.
-function storyInvite() {
-  const root = document.querySelector('[data-invite]')
-  if (!root) return
-  root.classList.add('js-invite')
-  const env = root.querySelector('.si-env'), seal = root.querySelector('.si-seal'), flap = root.querySelector('.si-flap')
-  const card = root.querySelector('.si-dcard'), slot = root.querySelector('.si-cardslot'), after = root.querySelector('.si-after')
-  const halves = seal.querySelectorAll('.si-half')
-  const layers = env.querySelectorAll('.si-env-back, .si-env-front, .si-flap')
-  const fades = root.querySelectorAll('.si-gate, .si-tap')
-  const scrollTo = (top, duration) => lenis ? lenis.scrollTo(top, { duration }) : window.scrollTo({ top, behavior: reduce() ? 'auto' : 'smooth' })
-  const headerH = () => (document.querySelector('.site-header')?.getBoundingClientRect().height || 70) + 16
+// ---------- Butterflies outside the hero ----------
+// Shared helpers. A butterfly has five poses (front = resting, right, left,
+// climb = climbing right, diagonal = climbing left); its flying poses load on
+// first use. Wings "breathe" while it rests by squeezing the picture sideways.
+const wake = (el) => el.querySelectorAll('img[data-src]').forEach((i) => { if (!i.getAttribute('src')) i.src = i.dataset.src })
+const showPose = (el, p) => {
+  const img = el.querySelector(`[data-pose-img="${p}"]`)
+  if (p === 'front' || (img?.complete && img.naturalWidth)) el.dataset.pose = p
+}
+const headingPose = (dx, dy) => {
+  const climbing = -dy > Math.abs(dx) * 0.55
+  return dx >= 0 ? (climbing ? 'climb' : 'right') : climbing ? 'diagonal' : 'left'
+}
+const breathe = (el, slow = 1) => gsap.fromTo(el.querySelector('.bf-wings'), { scaleX: 1 }, { scaleX: 0.68, duration: 1.1 * slow, ease: 'sine.inOut', yoyo: true, repeat: -1 })
+const still = (el) => { gsap.killTweensOf(el.querySelector('.bf-wings')); gsap.set(el.querySelector('.bf-wings'), { scaleX: 1 }) }
+// A soft curved flight. `to` may be a function, for a target that moves while it flies.
+function flight(el, to, { duration = 4, onComplete } = {}) {
+  still(el)
+  const fx = gsap.getProperty(el, 'x'), fy = gsap.getProperty(el, 'y')
+  const end = typeof to === 'function' ? to() : to
+  const dx = end.x - fx, dy = end.y - fy
+  const cx = fx + dx / 2 - dy * 0.22, cy = fy + dy / 2 - Math.abs(dx) * 0.18
+  showPose(el, headingPose(dx, dy))
+  const st = { t: 0 }
+  return gsap.to(st, {
+    t: 1, duration, ease: 'sine.inOut',
+    onUpdate() {
+      const t = st.t, u = 1 - t, e = typeof to === 'function' ? to() : end
+      gsap.set(el, { x: u * u * fx + 2 * u * t * cx + t * t * e.x, y: u * u * fy + 2 * u * t * cy + t * t * e.y, rotation: Math.sin(t * Math.PI * 3) * 4 })
+    },
+    onComplete() { gsap.set(el, { rotation: 0 }); onComplete?.() },
+  })
+}
+const small = () => window.matchMedia('(max-width: 40rem)').matches
+
+// Home: one dusty-rose butterfly leaves the hero as the visitor scrolls, flutters
+// down the side of the page and lands on the wax seal, breathing slowly beside
+// "Tap the seal to open". Tapping the seal sends it off before the seal cracks.
+const guideState = { el: null, landed: false }
+function guide(calm = false) {
+  const box = document.querySelector('[data-envelope]')
+  const el = box?.querySelector('.bf-guide'), perch = box?.querySelector('.si-perch'), env = box?.querySelector('.si-env')
+  guideState.el = el; guideState.landed = false
+  if (!el) return
+  const land = () => {
+    perch.appendChild(el)
+    el.classList.add('is-landed')
+    gsap.set(el, { x: 0, y: 0, xPercent: -50, yPercent: -78, rotation: 0 })
+    showPose(el, 'front')
+    guideState.landed = true
+    if (!calm) breathe(el, 1.3)
+  }
+  if (calm) { land(); return }
+  wake(el)
+  let mode = 'waiting', hover = null, alive = true
+  const vw = () => window.innerWidth, vh = () => window.innerHeight
+  const side = () => (small() ? 14 : Math.max(40, (vw() - Math.min(vw() * 0.9, 640)) / 4))
+  const hoverAt = () => ({ x: vw() - side() + gsap.utils.random(-side() * 0.4, side() * 0.4), y: vh() * gsap.utils.random(0.28, 0.66) })
+  const drift = () => {
+    if (!alive || mode !== 'side') return
+    hover = flight(el, hoverAt(), { duration: gsap.utils.random(3.5, 5.5), onComplete: () => { showPose(el, 'front'); breathe(el, 0.6); gsap.delayedCall(gsap.utils.random(0.8, 1.8), drift) } })
+  }
+  const breakAway = () => {
+    if (mode !== 'waiting') return
+    mode = 'side'
+    const twin = [...document.querySelectorAll('.hero-facade .butterfly')].find((b) => b.querySelector('img[src*="dusty-rose"]'))
+    const r = twin?.getBoundingClientRect()
+    const start = r && r.bottom > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: vw() * 0.5, y: -40 }
+    if (twin) gsap.to(twin, { autoAlpha: 0, duration: 0.25 })
+    gsap.set(el, { x: start.x, y: start.y, xPercent: -50, yPercent: -50, visibility: 'visible' })
+    drift()
+  }
+  const toSeal = () => {
+    if (mode === 'landing' || mode === 'landed') return
+    if (mode === 'waiting') breakAway()
+    mode = 'landing'
+    hover?.kill(); gsap.killTweensOf(el)
+    const seal = () => { const r = perch.getBoundingClientRect(); return { x: r.left, y: r.top } }
+    flight(el, seal, { duration: 2.4, onComplete: () => { mode = 'landed'; land() } })
+  }
+  ScrollTrigger.create({ trigger: '.hero-facade', start: 'top top', end: 'bottom top', onUpdate: (self) => { if (self.progress > 0.3 && self.direction === 1) breakAway() } })
+  ScrollTrigger.create({ trigger: env, start: 'top 78%', onEnter: toSeal })
+  extras.push({ destroy: () => { alive = false; hover?.kill(); gsap.killTweensOf(el) } })
+}
+// Called when the seal is tapped: the guide lifts off and leaves. Returns the head start it needs.
+function guideLeaves() {
+  const el = guideState.el
+  if (!el || reduce()) return 0
+  still(el)
+  gsap.killTweensOf(el)
+  if (!el.classList.contains('is-landed')) { gsap.to(el, { autoAlpha: 0, duration: 0.4 }); return 0.2 }
+  showPose(el, 'climb')
+  gsap.to(el, { x: window.innerWidth * 0.5, y: -window.innerHeight * 0.6, rotation: -10, duration: 1.3, ease: 'power1.in' })
+  gsap.to(el, { autoAlpha: 0, duration: 0.5, delay: 0.8 })
+  return 0.6
+}
+
+// Wander inside a box, only while the box is on screen. `area` returns the target box
+// in the container's own pixels: [x0, y0, x1, y1].
+function drifter(el, container, area, { calm = false, rest = [0.5, 0.2], gate = () => true } = {}) {
+  const W = () => container.offsetWidth, H = () => container.offsetHeight
+  const place = () => gsap.set(el, { x: rest[0] * W(), y: rest[1] * H(), xPercent: -50, yPercent: -50 })
+  place()
+  if (calm) return
+  wake(el)
+  let on = false, busy = false, call = null
+  const next = () => {
+    busy = false
+    if (!on || !gate()) { el.style.visibility = gate() ? '' : 'hidden'; return }
+    el.style.visibility = ''
+    busy = true
+    const [x0, y0, x1, y1] = area()
+    flight(el, { x: gsap.utils.random(x0, x1), y: gsap.utils.random(y0, y1) }, {
+      duration: gsap.utils.random(4.5, 7.5) * (small() ? 1.2 : 1),
+      onComplete: () => { showPose(el, 'front'); breathe(el, 0.7); call = gsap.delayedCall(gsap.utils.random(1.2, 3), next) },
+    })
+  }
+  ScrollTrigger.create({ trigger: container, start: 'top bottom', end: 'bottom top', onToggle: (self) => { on = self.isActive; if (on && !busy) next() } })
+  extras.push({ destroy: () => { on = false; call?.kill(); gsap.killTweensOf(el); still(el) } })
+}
+
+// Home, shop door: lavender rests on the door handle; powder-blue (and on wider
+// screens butter-yellow) drift around the entrance.
+let envOnScreen = false
+function doorFlies(calm = false) {
+  const box = document.querySelector('.door-flies')
+  if (!box) return
+  const W = () => box.offsetWidth, H = () => box.offsetHeight
+  const resting = box.querySelector('.bf-rest')
+  gsap.set(resting, { x: 0.524 * W(), y: 0.602 * H(), xPercent: -50, yPercent: -82, rotation: -8 })
+  if (!calm) ScrollTrigger.create({ trigger: box, start: 'top bottom', end: 'bottom top', onToggle: (s) => { s.isActive ? breathe(resting, 1.5) : still(resting) } })
+  const env = document.querySelector('[data-envelope] .si-env')
+  if (env) ScrollTrigger.create({ trigger: env, start: 'top bottom', end: 'bottom top', onToggle: (s) => { envOnScreen = s.isActive } })
+  const [blue, yellow] = box.querySelectorAll('.bf-drift')
+  const upper = () => [0.18 * W(), 0.12 * H(), 0.82 * W(), 0.48 * H()]
+  drifter(blue, box, upper, { calm, rest: [0.3, 0.2] })
+  drifter(yellow, box, upper, { calm, rest: [0.72, 0.16], gate: () => !small() && !envOnScreen })
+  // When the visitor steps inside, the resting butterfly flies off first.
+  const link = box.closest('.door-scene')
+  const off = (e) => {
+    if (calm || e.metaKey || e.ctrlKey || e.shiftKey) return
+    still(resting); wake(resting); showPose(resting, 'climb')
+    gsap.to(resting, { x: W() * 0.95, y: -H() * 0.1, duration: 1.6, ease: 'power1.in' })
+  }
+  link?.addEventListener('click', off)
+  extras.push({ destroy: () => { link?.removeEventListener('click', off); still(resting) } })
+}
+
+// Story page: two small butterflies keep near the story card, at its edges; a third
+// (blush pink) flies in and lands on the top corner of the RSVP card.
+function storyFlies(calm = false) {
+  const box = document.querySelector('.story-flies')
+  if (!box) return
+  const card = document.querySelector('.si-dcard')
+  const [a, b] = box.querySelectorAll('.bf-drift')
+  const W = () => box.offsetWidth
+  // Side bands beside the card's text: the card's own frame on phones, the margins on wider screens.
+  const band = (right) => () => {
+    const cw = card.offsetWidth, m = (W() - cw) / 2
+    const inner = small() ? W() * 0.035 : Math.min(m * 0.5, 120)
+    const x = right ? W() - m + (small() ? -inner : inner * 0.3) : m - (small() ? -inner : inner * 0.3)
+    const top = box.getBoundingClientRect().top + window.scrollY
+    const yMid = window.scrollY + window.innerHeight * 0.5 - top
+    const y0 = gsap.utils.clamp(40, card.offsetHeight, yMid - window.innerHeight * 0.3)
+    const y1 = gsap.utils.clamp(80, card.offsetHeight + 200, yMid + window.innerHeight * 0.3)
+    const spread = small() ? 4 : Math.max(16, inner)
+    return [x - spread, y0, x + spread, y1]
+  }
+  drifter(a, box, band(false), { calm, rest: [0.06, 0.06] })
+  drifter(b, box, band(true), { calm, rest: [0.94, 0.12] })
+  const perched = document.querySelector('.bf-perch-rsvp')
+  if (!perched) return
+  gsap.set(perched, { rotation: 18 })
+  if (calm) return
+  wake(perched)
+  gsap.set(perched, { autoAlpha: 0 })
+  ScrollTrigger.create({
+    trigger: perched.parentElement, start: 'top 75%', once: true,
+    onEnter: () => {
+      gsap.set(perched, { x: 160, y: -140, autoAlpha: 1, rotation: 0 })
+      flight(perched, { x: 0, y: 0 }, { duration: 2.6, onComplete: () => { showPose(perched, 'front'); gsap.to(perched, { rotation: 18, duration: 0.6 }); breathe(perched, 1.4) } })
+    },
+  })
+}
+
+// ---------- Home: Yuri's envelope ----------
+// The envelope never turns over. Tapping the seal: the butterfly lifts off, the seal
+// cracks and its halves fall away, the flap lifts from the seal (hinged at the top),
+// the top of the story card rises out, and the story page opens.
+function homeEnvelope() {
+  const box = document.querySelector('[data-envelope]')
+  if (!box) return
+  const env = box.querySelector('.si-env'), seal = box.querySelector('.si-seal'), flap = box.querySelector('.si-flap')
+  const peek = box.querySelector('.si-peek'), halves = seal.querySelectorAll('.si-half'), go = box.querySelector('[data-envelope-go]')
   let tl = null
-
   const open = () => {
-    if (root.classList.contains('is-open')) return
-    root.classList.add('is-open')
+    if (box.classList.contains('is-open')) return
+    box.classList.add('is-open')
     seal.style.animation = 'none'
-    seal.disabled = true
-    const slow = reduce() ? 0.5 : 1
-
-    // Where the card sits inside the envelope, in stage coordinates (scroll does not change these).
-    const H = env.offsetHeight, W = env.offsetWidth
-    const envTop = env.offsetTop, envBottom = envTop + H
-    const cardTop = slot.offsetTop, cardH = card.offsetHeight, cardW = card.offsetWidth
-    const s0 = Math.min(1, (W * 0.84) / cardW)
-    const st = { y: envTop + H * 0.16 - cardTop, s: s0, clip: envBottom }
-    const draw = () => {
-      // Only the part of the card above the envelope's bottom edge shows until the envelope has gone.
-      const visible = Math.max(0, Math.min(cardH, (st.clip - (cardTop + st.y)) / st.s))
-      card.style.transform = `translateY(${st.y}px) scale(${st.s})`
-      card.style.clipPath = `inset(0 0 ${cardH - visible}px 0)`
-    }
-    draw()
-
-    // Bring the envelope down the screen a little so the card has room to rise.
-    const room = env.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.42
-    scrollTo(Math.max(0, room), 1.2 * slow)
-
-    tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } })
-    // a) the seal cracks and the two halves fall away
+    const slow = reduce() ? 0.6 : 1
+    const head = guideLeaves()
+    // Centre the envelope a little low on the screen so the card has room to rise.
+    const top = env.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.42
+    lenis ? lenis.scrollTo(Math.max(0, top), { duration: 0.9 }) : window.scrollTo({ top: Math.max(0, top), behavior: reduce() ? 'auto' : 'smooth' })
+    tl = gsap.timeline({ delay: head, onComplete: () => navigate(go.getAttribute('href')) })
     tl.to(seal, { scale: 1.04, duration: 0.12, ease: 'power1.out' })
       .to(halves[0], { xPercent: -26, yPercent: 70, rotation: -16, opacity: 0, duration: 0.5 * slow, ease: 'power2.in' }, 0.12)
       .to(halves[1], { xPercent: 26, yPercent: 70, rotation: 16, opacity: 0, duration: 0.5 * slow, ease: 'power2.in' }, 0.12)
-      .to(fades, { opacity: 0, duration: 0.5 }, 0)
-    // b) the flap lifts from the seal, hinged at the top, and folds back upwards
-      .set(card, { visibility: 'visible' }, 0.6)
+      .to(box.querySelector('.si-tap'), { opacity: 0, duration: 0.4 }, 0)
+      .set(peek, { visibility: 'visible' }, 0.6)
       .fromTo(flap, { rotationX: 0, transformPerspective: 1600 }, {
-        rotationX: 180, duration: 0.8 * slow * 1.2, ease: 'power1.inOut',
+        rotationX: 180, duration: 0.95 * slow, ease: 'power1.inOut',
         onUpdate() { flap.classList.toggle('is-up', gsap.getProperty(flap, 'rotationX') > 90) },
       }, 0.6)
-    // c) the card slides up out of the envelope
-      .to(st, { y: envTop - cardW * s0 * 0.42 - cardTop, duration: 1.1 * slow, ease: 'power2.inOut', onUpdate: draw }, 1.6)
-    // d) the envelope fades away below the card; the rest of the card is revealed
-      .add(() => { root.classList.add('is-done-soon') }, 2.75)
-      .to(layers, { opacity: 0, y: 26, duration: 0.9 * slow, ease: 'power1.inOut' }, 2.75)
-      .to(st, { clip: () => cardTop + st.y + cardH * st.s + 40, duration: 1 * slow, ease: 'power1.in', onUpdate: draw }, 2.85)
-      .add(() => settle(), 3.95)
-
-    // The envelope is gone: take it out of the page, keep the card exactly where it is,
-    // then let it ease into place while the page brings its top into view.
-    const settle = () => {
-      const before = card.getBoundingClientRect().top
-      root.classList.add('is-done')
-      card.style.clipPath = ''
-      card.style.transform = `scale(${st.s})`
-      st.y = before - card.getBoundingClientRect().top
-      const place = () => { card.style.transform = `translateY(${st.y}px) scale(${st.s})` }
-      place()
-      ScrollTrigger.refresh()
-      const target = slot.getBoundingClientRect().top + window.scrollY - headerH()
-      gsap.to(st, { y: 0, s: 1, duration: 1.2 * slow, ease: 'power2.inOut', onUpdate: place, onComplete: () => { card.style.transform = '' } })
-      scrollTo(Math.max(0, target), 1.4 * slow)
-      gsap.fromTo(after, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, delay: 0.5, ease: 'power2.out', clearProps: 'transform' })
-    }
+      .to(peek, { y: () => -env.offsetHeight * 0.36, duration: 1 * slow, ease: 'power2.inOut' }, 1.6)
+      .to({}, { duration: 0.35 })
   }
   seal.addEventListener('click', open)
+  extras.push({ destroy: () => { tl?.kill(); seal.removeEventListener('click', open) } })
+}
+
+// ---------- Our Story: the countdown and the RSVP ----------
+function storyPage() {
+  const root = document.querySelector('[data-invite]')
+  if (!root) return
 
   // The countdown, and the pocket watch telling the real time.
   const start = new Date(root.dataset.founded + 'T00:00:00').getTime()
@@ -319,29 +463,38 @@ function storyInvite() {
   tick()
   const timer = setInterval(tick, 1000)
 
-  // The RSVP card opens WhatsApp with the message written out.
+  // The RSVP card: one choice. "Contact me" writes the message out on WhatsApp;
+  // "Shop the collection" goes to the shop (the form's own link).
   const form = root.querySelector('[data-rsvp]')
   const note = root.querySelector('[data-rsvp-note]'), fallback = root.querySelector('[data-rsvp-fallback]'), link = root.querySelector('[data-rsvp-link]')
+  const choices = form.querySelector('.si-choices')
+  const say = (text, alert = false) => { note.textContent = text; note.classList.toggle('is-alert', alert) }
+  const clear = () => { form.querySelectorAll('.is-missing').forEach((x) => x.classList.remove('is-missing')); say('') }
   const send = (e) => {
     e.preventDefault()
+    clear()
+    fallback.hidden = true
     const d = new FormData(form)
+    const choice = d.get('reply')
+    if (!choice) { choices.classList.add('is-missing'); say('Please choose one option.', true); return }
+    if (choice === 'shop') { navigate(form.getAttribute('action')); return }
     const name = String(d.get('name') || '').trim(), what = String(d.get('occasion') || '').trim(), when = String(d.get('date') || '').trim()
-    form.querySelectorAll('.si-line').forEach((i) => i.classList.toggle('is-missing', i.required && !i.value.trim()))
     if (!name || !what) {
-      note.textContent = !name ? 'Please write your name first.' : 'Please tell me what we’re celebrating.'
-      note.classList.add('is-alert')
-      form.querySelector('.is-missing')?.focus()
+      const missing = form.querySelector(!name ? '.l1' : '.l2')
+      missing.classList.add('is-missing'); missing.focus()
+      say(!name ? 'Please write your name first.' : 'Please tell me what we’re celebrating.', true)
       return
     }
-    note.textContent = 'Opening WhatsApp…'
-    note.classList.remove('is-alert')
+    say('Opening WhatsApp…')
     const text = `Hello Yuri, I’m ${name}. I’m celebrating ${what}${when ? ` on ${when}` : ''} and I’d love you to design my invitation.`
     const url = `${root.dataset.whatsapp}?text=${encodeURIComponent(text)}`
     link.href = url
-    openOutside(url, () => { fallback.hidden = false; note.textContent = 'Your RSVP opens a WhatsApp chat with me.' })
+    openOutside(url, () => { fallback.hidden = false; say('') })
   }
-  form?.addEventListener('submit', send)
-  extras.push({ destroy: () => { clearInterval(timer); tl?.kill(); seal.removeEventListener('click', open); form?.removeEventListener('submit', send) } })
+  const changed = () => { choices.classList.remove('is-missing'); if (note.classList.contains('is-alert')) say('') }
+  form.addEventListener('submit', send)
+  form.addEventListener('change', changed)
+  extras.push({ destroy: () => { clearInterval(timer); form.removeEventListener('submit', send); form.removeEventListener('change', changed) } })
 }
 
 // Open an outside link (WhatsApp) from a tap, wherever the site is shown.
@@ -485,8 +638,12 @@ function init() {
     mm = gsap.matchMedia()
     ctx = gsap.context(() => {
       hero(true)
-      storyInvite()
+      storyPage()
+      homeEnvelope()
+      guide(true)
       doorway(true)
+      doorFlies(true)
+      storyFlies(true)
       doorsWall()
     })
     return
@@ -500,8 +657,12 @@ function init() {
     statement()
     worlds()
     phones()
-    storyInvite()
+    storyPage()
+    homeEnvelope()
+    guide()
     doorway()
+    doorFlies()
+    storyFlies()
     doorsWall()
     reveals()
     tilt()

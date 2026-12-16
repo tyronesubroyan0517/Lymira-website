@@ -1,15 +1,14 @@
 ---
-// Yuri's story, told as one of her invitations. Her sealed envelope sits alone on
-// the page; tapping the seal cracks it, the flap lifts, and the story card rises
-// out of the envelope. Under the card: the countdown placard (days since Lymira
-// opened, site.founded, with a pocket watch keeping real time) and the RSVP card,
-// which sends the details to Yuri on WhatsApp.
+// Yuri's story, told as one of her invitations (the sealed envelope that leads here
+// lives on the Home page). The story card, then the countdown placard (days since
+// Lymira opened, site.founded, with a pocket watch keeping real time), then the RSVP
+// card: "Contact me to design my invitation" sends the details to Yuri on WhatsApp,
+// "Shop the collection" goes to the shop.
 //
-// Artwork is Yuri's own, in public/assets/story/. The envelope is cut into layers
-// (inside, front pocket, flap and the flap's inside) so the flap can really open.
-// The story card is cut into a top, a repeating middle and a bottom so it grows
-// to fit the words.
+// Artwork is Yuri's own, in public/assets/story/. The story card is cut into a top,
+// a repeating middle and a bottom so it grows to fit the words.
 import { site } from '../data/content.js'
+import Butterfly from './Butterfly.astro'
 const story = [
   'For nearly two decades I taught across three continents, until I found my place in the Middle East, where my dream came true. And somehow, I was the one still learning.',
   'Some of my greatest teachers were the children who struggled most to navigate the world. They showed me that a gentle story reaches where words alone fall short, and that when someone is truly heard, everything changes.',
@@ -22,78 +21,65 @@ const story = [
 ]
 ---
 <div class="story-invite" data-invite data-founded={site.founded} data-whatsapp={site.whatsapp}>
-  <div class="si-stage">
-    <div class="si-gate">
-      <p class="si-cordially">You’re invited</p>
-      <p class="si-to">to read the story of <span>Lymira</span></p>
-    </div>
-    <div class="si-env">
-      <img class="si-env-back" src="/assets/story/env-back.webp" alt="" width="1469" height="1038" />
-      <img class="si-env-front" src="/assets/story/env-front.webp" alt="A blush pink envelope trimmed with lace and roses, sealed with the Lymira wax seal" width="1469" height="1038" />
-      <div class="si-flap" aria-hidden="true">
-        <img class="si-flap-out" src="/assets/story/env-flap.webp" alt="" width="1469" height="1038" />
-        <img class="si-flap-in" src="/assets/story/env-flap-in.webp" alt="" width="1469" height="1038" />
-      </div>
-      <button type="button" class="si-seal" aria-label="Tap the seal to open the story">
-        <span class="si-half l"><img src="/assets/story/seal.webp" alt="" width="248" height="248" /></span>
-        <span class="si-half r"><img src="/assets/story/seal.webp" alt="" width="248" height="248" /></span>
-      </button>
-    </div>
-    <p class="si-tap">Tap the seal to open</p>
-
-    <div class="si-cardslot">
-      <article class="si-dcard">
-        <div class="si-dcard-art" aria-hidden="true">
-          <img src="/assets/story/details-top.webp" alt="" width="1122" height="704" />
-          <span class="si-dcard-mid"></span>
-          <img src="/assets/story/details-bottom.webp" alt="" width="1122" height="698" />
-        </div>
-        <p class="sr-only">Lymira Creations</p>
-        <h1 class="si-story-title">For years I said “I’m done.” Then life finally listened.</h1>
-        <div class="si-story">{story.map((p) => <p>{p}</p>)}</div>
-      </article>
-    </div>
+  <div class="story-flies" aria-hidden="true">
+    <Butterfly color="peach" class="bf-drift bf-small" />
+    <Butterfly color="mint-green" class="bf-drift bf-small bf-wide" />
   </div>
+  <article class="si-dcard">
+    <div class="si-dcard-art" aria-hidden="true">
+      <img src="/assets/story/details-top.webp" alt="" width="1122" height="704" />
+      <span class="si-dcard-mid"></span>
+      <img src="/assets/story/details-bottom.webp" alt="" width="1122" height="698" />
+    </div>
+    <p class="sr-only">Lymira Creations</p>
+    <h1 class="si-story-title">For years I said “I’m done.” Then life finally listened.</h1>
+    <div class="si-story">{story.map((p) => <p>{p}</p>)}</div>
+  </article>
 
-  <div class="si-after">
-    <section class="si-countdown" aria-label="How long Lymira has been open">
-      <div class="si-placard">
-        <img src="/assets/story/countdown.webp" alt="" width="1643" height="588" loading="lazy" />
-        <svg class="si-watch" viewBox="-100 -100 200 200" aria-hidden="true">
-          <g data-hand="h"><path d="M-4 10 L0 -52 L4 10 Z" /></g>
-          <g data-hand="m"><path d="M-3 12 L0 -78 L3 12 Z" /></g>
-          <g data-hand="s"><line x1="0" y1="16" x2="0" y2="-84" /></g>
-          <circle r="7" />
-        </svg>
-        <div class="si-count" role="timer" aria-label="Time since Lymira Creations opened">
-          <span><b data-days>0</b><i>days</i></span>
-          <span><b data-hours>00</b><i>hours</i></span>
-          <span><b data-mins>00</b><i>minutes</i></span>
-          <span><b data-secs>00</b><i>seconds</i></span>
-        </div>
+  <section class="si-countdown" aria-label="How long Lymira has been open">
+    <div class="si-placard">
+      <img src="/assets/story/countdown.webp" alt="" width="1643" height="588" loading="lazy" />
+      <svg class="si-watch" viewBox="-100 -100 200 200" aria-hidden="true">
+        <g data-hand="h"><path d="M-4 10 L0 -52 L4 10 Z" /></g>
+        <g data-hand="m"><path d="M-3 12 L0 -78 L3 12 Z" /></g>
+        <g data-hand="s"><line x1="0" y1="16" x2="0" y2="-84" /></g>
+        <circle r="7" />
+      </svg>
+      <div class="si-count" role="timer" aria-label="Time since Lymira Creations opened">
+        <span><b data-days>0</b><i>days</i></span>
+        <span><b data-hours>00</b><i>hours</i></span>
+        <span><b data-mins>00</b><i>minutes</i></span>
+        <span><b data-secs>00</b><i>seconds</i></span>
       </div>
-      <p class="si-script">of Lymira, and still counting</p>
-    </section>
+    </div>
+    <p class="si-script si-still">of Lymira, and still counting</p>
+  </section>
 
-    <section class="si-rsvp" aria-labelledby="si-rsvp-q">
-      <div class="si-copy">
-        <p>Looking back, “I’m done” was never about giving up. It was pointing me toward where I belonged.</p>
-        <p>If those words have been on your lips too, pay attention. They might be leading you somewhere beautiful.</p>
-        <p class="si-script">Now? I’m just getting started.</p>
-        <h2 id="si-rsvp-q" class="si-ask">What are you celebrating next?</h2>
-        <p class="si-lead">Let me design an invitation as special as the moment.</p>
-      </div>
-      <form class="si-rsvp-card" data-rsvp novalidate>
+  <section class="si-rsvp" aria-labelledby="si-rsvp-q">
+    <div class="si-copy">
+      <p>Looking back, “I’m done” was never about giving up. It was pointing me toward where I belonged.</p>
+      <p>If those words have been on your lips too, pay attention. They might be leading you somewhere beautiful.</p>
+      <p class="si-script">Now? I’m just getting started.</p>
+      <h2 id="si-rsvp-q" class="si-ask">What are you celebrating next?</h2>
+      <p class="si-lead">Let me design an invitation as special as the moment.</p>
+    </div>
+    <div class="si-rsvp-wrap">
+      <form class="si-rsvp-card" action="/shop" data-rsvp novalidate>
         <img src="/assets/story/rsvp-card.webp" alt="" width="1122" height="1402" loading="lazy" />
         <h3 class="sr-only">Kindly RSVP</h3>
-        <input class="si-line l1" name="name" autocomplete="name" placeholder="Your name" aria-label="Your name" required />
-        <input class="si-line l2" name="occasion" placeholder="What are we celebrating?" aria-label="What are we celebrating?" required />
+        <input class="si-line l1" name="name" autocomplete="name" placeholder="Your name" aria-label="Your name" />
+        <input class="si-line l2" name="occasion" placeholder="What are we celebrating?" aria-label="What are we celebrating?" />
         <input class="si-line l3" name="date" placeholder="When is the big day? (optional)" aria-label="When is the big day? (optional)" />
-        <p class="si-note" data-rsvp-note>Your RSVP opens a WhatsApp chat with me.</p>
+        <fieldset class="si-choices">
+          <legend class="sr-only">Choose one</legend>
+          <label class="si-tick"><input type="radio" name="reply" value="design" /><span class="si-box" aria-hidden="true"></span><span>Contact me to design my invitation</span></label>
+          <label class="si-tick"><input type="radio" name="reply" value="shop" /><span class="si-box" aria-hidden="true"></span><span>Shop the collection</span></label>
+        </fieldset>
         <button class="si-send" type="submit">Send my RSVP</button>
       </form>
-      <p class="si-fallback" data-rsvp-fallback hidden>If WhatsApp didn’t open, <a href={site.whatsapp} target="_blank" rel="noopener" data-rsvp-link>tap here to send your RSVP</a>.</p>
-      <a class="si-shoplink" href="/shop">Or step inside the shop and see what’s waiting for you →</a>
-    </section>
-  </div>
+      <Butterfly color="blush-pink" class="bf-perch-rsvp" />
+    </div>
+    <p class="si-note" data-rsvp-note role="status" aria-live="polite"></p>
+    <p class="si-fallback" data-rsvp-fallback hidden>If WhatsApp didn’t open, <a href={site.whatsapp} target="_blank" rel="noopener" data-rsvp-link>tap here to send your RSVP</a>.</p>
+  </section>
 </div>

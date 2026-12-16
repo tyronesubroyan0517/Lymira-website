@@ -1,0 +1,10 @@
+---
+// One watercolour butterfly with its five poses: facing us (resting), flying right,
+// flying left, climbing right and climbing left. Only the resting pose loads with the
+// page; the flying poses load once the motion script wakes it up (data-src).
+const { color, class: cls = '', ...rest } = Astro.props
+const poses = ['front', 'right', 'left', 'climb', 'diagonal']
+---
+<span class:list={['butterfly', cls]} data-pose="front" data-color={color} aria-hidden="true" {...rest}>
+  <span class="bf-wings">{poses.map((pose) => <img data-pose-img={pose} src={pose === 'front' ? `/assets/butterflies/${color}-front.webp` : undefined} data-src={pose === 'front' ? undefined : `/assets/butterflies/${color}-${pose}.webp`} alt="" loading="lazy" />)}</span>
+</span>

@@ -1,0 +1,28 @@
+---
+// Home: Yuri's sealed envelope under "Hi, I'm Yuri". Tapping the seal cracks it,
+// the flap lifts, the top of the story card rises out, and the story page opens.
+// The envelope is a stack of transparent cut-outs (inside, story card, front pocket,
+// flap), so nothing but the envelope itself shows on the page.
+import Butterfly from './Butterfly.astro'
+---
+<div class="home-env" data-envelope>
+  <p class="si-cordially">You’re invited</p>
+  <p class="si-to">to read my story</p>
+  <div class="si-env">
+    <img class="si-env-back" src="/assets/story/env-back.webp" alt="" width="1469" height="1038" loading="lazy" />
+    <span class="si-peekwrap" aria-hidden="true"><span class="si-peek"><img src="/assets/story/details-top.webp" alt="" width="1122" height="704" loading="lazy" /><span class="si-peek-mid"></span></span></span>
+    <img class="si-env-front" src="/assets/story/env-front.webp" alt="A blush pink envelope trimmed with lace and roses, sealed with the Lymira wax seal" width="1469" height="1038" loading="lazy" />
+    <div class="si-flap" aria-hidden="true">
+      <img class="si-flap-out" src="/assets/story/env-flap.webp" alt="" width="1469" height="1038" loading="lazy" />
+      <img class="si-flap-in" src="/assets/story/env-flap-in.webp" alt="" width="1469" height="1038" loading="lazy" />
+    </div>
+    <button type="button" class="si-seal" aria-label="Tap the seal to open my story">
+      <span class="si-half l"><img src="/assets/story/seal.webp" alt="" width="248" height="248" loading="lazy" /></span>
+      <span class="si-half r"><img src="/assets/story/seal.webp" alt="" width="248" height="248" loading="lazy" /></span>
+    </button>
+    <span class="si-perch" aria-hidden="true"></span>
+  </div>
+  <p class="si-tap">Tap the seal to open</p>
+  <a class="sr-only" href="/story" data-envelope-go>Read my story</a>
+  <Butterfly color="dusty-rose" class="bf-guide" />
+</div>
