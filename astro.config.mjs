@@ -8,4 +8,13 @@ export default defineConfig({
   build: { format: 'file' },
   trailingSlash: 'never',
   adapter: vercel({ maxDuration: 60 }),
+  // The addresses the site answers on. Without this, server routes don't know their own
+  // address, so form posts (admin login, checkout) are refused as "cross-site".
+  security: {
+    allowedDomains: [
+      { protocol: 'https', hostname: 'www.lymiracollective.com' },
+      { protocol: 'https', hostname: 'lymiracollective.com' },
+      { protocol: 'https', hostname: '**.vercel.app' },
+    ],
+  },
 })
