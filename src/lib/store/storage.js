@@ -47,19 +47,32 @@ export async function writeJSON(pathname, data) {
 }
 
 // Opens a stored file for streaming. Returns null when it does not exist.
-export async function openFile(pathname) {
+// `range` is an HTTP Range header (videos need it: Safari will not play a video that cannot
+// be fetched in pieces). When it is honoured, `range` in the result holds the Content-Range.
+export async function openFile(pathname, { range } = {}) {
   if (!usingBlob()) {
     try {
       const buf = await fs.readFile(localPath(pathname))
+      const m = range && /^bytes=(\d*)-(\d*)$/.exec(range)
+      if (m && (m[1] || m[2])) {
+        let start = m[1] ? Number(m[1]) : Math.max(0, buf.length - Number(m[2]))
+        let end = m[1] && m[2] ? Math.min(Number(m[2]), buf.length - 1) : buf.length - 1
+        if (start <= end && start < buf.length) {
+          const part = buf.subarray(start, end + 1)
+          return { stream: new Blob([part]).stream(), size: part.length, contentType: guessType(pathname), range: `bytes ${start}-${end}/${buf.length}` }
+        }
+      }
       return { stream: new Blob([buf]).stream(), size: buf.length, contentType: guessType(pathname) }
     } catch (e) {
       if (e.code === 'ENOENT') return null
       throw e
     }
   }
-  const res = await get(pathname, { access: 'private' })
+  const res = await get(pathname, { access: 'private', ...(range ? { headers: { range } } : {}) })
   if (!res || res.statusCode !== 200) return null
-  return { stream: res.stream, size: res.blob.size, contentType: res.blob.contentType || guessType(pathname) }
+  const contentRange = res.headers.get('content-range')
+  const size = Number(res.headers.get('content-length')) || res.blob.size
+  return { stream: res.stream, size, contentType: res.blob.contentType || guessType(pathname), range: contentRange || undefined }
 }
 
 // Local mode only: saves an upload sent from the admin page.
@@ -77,6 +90,6 @@ export async function removeFile(pathname) {
 const TYPES = {
   webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
   pdf: 'application/pdf', zip: 'application/zip', epub: 'application/epub+zip',
-  mp3: 'audio/mpeg', mp4: 'video/mp4', json: 'application/json',
+  mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm', json: 'application/json',
 }
 export const guessType = (p) => TYPES[p.split('.').pop().toLowerCase()] || 'application/octet-stream'

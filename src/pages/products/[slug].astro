@@ -15,7 +15,9 @@ const { p } = Astro.props
 const c = categories.find((x) => x.id === p.category) || categories[0]
 const ext = { target: '_blank', rel: 'noopener' }
 const shelf = shelves.find((x) => x.id === p.shelf)
-const cover = video(`products/${p.slug}`)
+// A video added on the admin page, else one kept in the code (public/assets/products).
+// A product whose video was removed on the admin page has video: null and shows its picture.
+const cover = p.video ? `/media/${p.video}` : p.video === undefined ? video(`products/${p.slug}`) : null
 const related = products.filter((x) => x.shelf === p.shelf && x.slug !== p.slug).slice(0, 3)
 
 let buy

@@ -4,7 +4,7 @@ import { isAdmin } from '../../lib/store/auth.js'
 import { allProducts, setupStatus } from '../../lib/store/admin.js'
 import { usingBlob } from '../../lib/store/storage.js'
 import { shelves, categories } from '../../data/content.js'
-import { asset } from '../../lib/assets.js'
+import { asset, video as codeVideo } from '../../lib/assets.js'
 export const prerender = false
 
 if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin')
@@ -14,6 +14,7 @@ const p = slug ? (await allProducts()).find((x) => x.slug === slug) : null
 if (slug && !p) return Astro.redirect('/admin')
 const v = p || { shelf: 'invites', category: 'celebrations', files: [], receive: [], body: [] }
 const pic = p ? (p.image ? `/media/${p.image}` : asset(`products/${p.slug}`)) : null
+const vid = p ? (p.video ? `/media/${p.video}` : p.video === undefined ? codeVideo(`products/${p.slug}`) : null) : null
 const status = setupStatus()
 const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
 ---
@@ -25,7 +26,7 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
   <h1>{p ? p.title : 'Add a product'}</h1>
   {!status.stripe && <p class="card small">Stripe is not connected yet, so this product will keep using its Beacons link until it is.</p>}
 
-  <form id="product" class="pform" data-slug={p?.slug || ''} data-blob={usingBlob() ? '1' : ''} data-files={JSON.stringify(v.files || [])} data-image={p?.image || ''}>
+  <form id="product" class="pform" data-slug={p?.slug || ''} data-blob={usingBlob() ? '1' : ''} data-files={JSON.stringify(v.files || [])} data-image={p?.image || ''} data-has-video={vid ? '1' : ''}>
     <section class="card grid">
       <h2>The basics</h2>
       <label>Product name <input type="text" name="title" value={v.title} required maxlength="120" /></label>
@@ -60,6 +61,17 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
       </label>
     </section>
 
+    <section class="card grid">
+      <h2>Cover video <span class="muted small">(optional)</span></h2>
+      <p class="muted small">Plays on the product page instead of the picture, silently and on a loop. The picture still shows on the shop card and while the video loads. Use an MP4, up to 60 MB; a short clip of 10 to 20 seconds, about 720 pixels wide, loads fastest on phones.</p>
+      <div class="pic">
+        <video id="video-preview" src={vid || undefined} muted loop playsinline autoplay hidden={!vid}></video>
+        <div class="grid">
+          <label>Choose a video <input type="file" name="video" accept="video/mp4,video/webm" /></label>
+          <button type="button" class="link-btn" id="remove-video" hidden={!vid}>Remove the video</button>
+        </div>
+      </div>
+    </section>
     <section class="card grid">
       <h2>What the buyer downloads</h2>
       <p class="muted small">These files are private. Buyers get them only after paying. PDF, ZIP, EPUB, MP3, MP4 or images, up to 500 MB each.</p>
@@ -100,6 +112,8 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
   @media (min-width: 40rem) { .two { grid-template-columns: 1fr 1fr; } }
   .pic { display: grid; gap: 16px; align-items: center; }
   @media (min-width: 40rem) { .pic { grid-template-columns: 160px 1fr; } }
+  .pic video { width: 160px; height: 284px; object-fit: cover; border-radius: 14px; background: #EFE6D8; }
+  .link-btn { justify-self: start; border: 0; background: none; padding: 0; color: #8A4545; font: 600 17px 'Cormorant Garamond', serif; text-decoration: underline; cursor: pointer; }
   .pic img { width: 160px; height: 160px; object-fit: cover; border-radius: 14px; background: #EFE6D8; }
   .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .files li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
@@ -121,6 +135,9 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
   let files = JSON.parse(form.dataset.files || '[]') // already stored
   let pending = [] // chosen, not uploaded yet
   let image = form.dataset.image || null
+  let video // undefined keeps the current one, '' removes it, a path is a new upload
+  const vPreview = document.getElementById('video-preview')
+  const vRemove = document.getElementById('remove-video')
 
   const size = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`)
   const safeName = (n) => {
@@ -161,6 +178,28 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
     img.hidden = false
   })
 
+  form.video.addEventListener('change', () => {
+    const f = form.video.files[0]
+    if (!f) return
+    if (f.size > 60 * 1024 * 1024) {
+      form.video.value = ''
+      msg.textContent = 'That video is over 60 MB. Please export a shorter or smaller MP4.'
+      msg.className = 'small err'
+      return
+    }
+    vPreview.src = URL.createObjectURL(f)
+    vPreview.hidden = false
+    vRemove.hidden = false
+  })
+  vRemove.addEventListener('click', () => {
+    form.video.value = ''
+    video = ''
+    vPreview.removeAttribute('src')
+    vPreview.load()
+    vPreview.hidden = true
+    vRemove.hidden = true
+  })
+
   async function send(folder, file, label) {
     const pathname = `${folder}/${safeName(file.name)}`
     if (!useBlob) {
@@ -185,6 +224,8 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
     try {
       const pic = form.image.files[0]
       if (pic) image = await send('images', pic, 'the picture')
+      const clip = form.video.files[0]
+      if (clip) video = await send('videos', clip, 'the video')
       while (pending.length) {
         const f = pending[0]
         const pathname = await send('files', f, f.name)
@@ -193,11 +234,13 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
         draw()
       }
       form.image.value = ''
+      form.video.value = ''
       msg.textContent = 'Saving…'
       const fd = new FormData(form)
       const data = Object.fromEntries(['title', 'shelf', 'category', 'price', 'type', 'alt', 'line', 'problem', 'body', 'receive'].map((k) => [k, fd.get(k)]))
       for (const k of ['canva', 'website', 'poppy', 'featured', 'comingSoon', 'hidden']) data[k] = form.elements[k].checked
       Object.assign(data, { slug: form.dataset.slug, image, files })
+      if (video !== undefined) data.video = video
       const r = await fetch('/api/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       const out = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(out.error || 'Could not save')

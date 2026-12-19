@@ -5,6 +5,7 @@ import { isAdmin } from '../../../lib/store/auth.js'
 export const prerender = false
 
 const IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png']
+const VIDEO_TYPES = ['video/mp4', 'video/webm']
 const FILE_TYPES = ['application/pdf', 'application/zip', 'application/x-zip-compressed', 'application/epub+zip', 'audio/mpeg', 'video/mp4', 'image/webp', 'image/jpeg', 'image/png']
 
 export async function POST({ request, cookies }) {
@@ -15,11 +16,11 @@ export async function POST({ request, cookies }) {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        const image = pathname.startsWith('images/')
-        if (!image && !pathname.startsWith('files/')) throw new Error('Bad folder')
+        const folder = pathname.split('/')[0]
+        if (!['images', 'videos', 'files'].includes(folder)) throw new Error('Bad folder')
         return {
-          allowedContentTypes: image ? IMAGE_TYPES : FILE_TYPES,
-          maximumSizeInBytes: image ? 15 * 1024 * 1024 : 500 * 1024 * 1024,
+          allowedContentTypes: folder === 'images' ? IMAGE_TYPES : folder === 'videos' ? VIDEO_TYPES : FILE_TYPES,
+          maximumSizeInBytes: (folder === 'images' ? 15 : folder === 'videos' ? 60 : 500) * 1024 * 1024,
           addRandomSuffix: true,
         }
       },
