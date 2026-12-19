@@ -78,10 +78,13 @@ if (p.poppy)
         {(p.body || []).map((b) => <p>{b}</p>)}
         <div class="btn-row">
           {buy.checkout ? (
-            <form method="post" action="/api/checkout" data-astro-reload>
-              <input type="hidden" name="slug" value={p.slug} />
-              <button class="btn" type="submit">{buy.label} <span class="arrow" aria-hidden="true">→</span></button>
-            </form>
+            <>
+              <button class="btn add-cart" type="button" data-add-to-cart={p.slug} data-title={p.title}><span data-label>Add to cart</span></button>
+              <form method="post" action="/api/checkout" data-astro-reload>
+                <input type="hidden" name="slug" value={p.slug} />
+                <button class="btn btn-ghost buy-now" type="submit">{buy.label} <span class="arrow" aria-hidden="true">→</span></button>
+              </form>
+            </>
           ) : (
             <a class={buy.ghost ? 'btn btn-ghost' : 'btn'} href={buy.href} {...ext}>{buy.label} <span class="arrow" aria-hidden="true">→</span></a>
           )}

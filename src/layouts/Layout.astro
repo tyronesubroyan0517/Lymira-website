@@ -5,6 +5,8 @@ import Monogram from '../components/Monogram.astro'
 import Sprig from '../components/Sprig.astro'
 import GiftPopup from '../components/GiftPopup.astro'
 import { site } from '../data/content.js'
+import { products } from '../data/store.js'
+const hasCart = products.some((p) => p.sellsHere)
 
 const { title, description, bodyClass = "", noindex = false } = Astro.props
 const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '/'), site.domain).href
@@ -62,6 +64,12 @@ const pageTransition = {
       <nav class="nav-desktop" aria-label="Main">
         <ul>{NAV.map(([href, label]) => <li><a href={href} data-nav>{label}</a></li>)}</ul>
       </nav>
+      {hasCart && (
+        <a class="cart-link" href="/cart" data-cart-link aria-label="Cart">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>
+          <span class="cart-count" data-cart-count hidden>0</span>
+        </a>
+      )}
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel">
         <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
         <span class="menu-label">Menu</span>
@@ -103,7 +111,9 @@ const pageTransition = {
 
   <script>
     import { boot } from '../scripts/motion.js'
+    import { initCart } from '../scripts/cart.js'
     boot()
+    initCart()
   </script>
 </body>
 </html>

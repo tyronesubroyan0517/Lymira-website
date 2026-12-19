@@ -9,24 +9,45 @@ export const prerender = false
 const id = Astro.url.searchParams.get('session_id')
 const order = await paidOrder(id)
 Astro.response.headers.set('Cache-Control', 'private, no-store')
-const p = order?.product
+const items = order?.products || []
 const emailed = Boolean(process.env.RESEND_API_KEY) && order?.session?.customer_details?.email
 const ext = { target: '_blank', rel: 'noopener' }
+const one = items.length === 1 ? items[0] : null
 ---
-<Layout title="Thank you | Lymira Creations" description="Your Lymira Creations download." noindex>
+<Layout title="Thank you | Lymira Creations" description="Your Lymira Creations downloads." noindex>
   <section class="section thanks">
     <div class="wrap thanks-inner">
-      {order?.paid && p && !order.expired ? (
+      {order?.paid && items.length && !order.expired ? (
         <>
           <p class="eyebrow">Thank you for your order</p>
-          <h1>{p.title}</h1>
-          <p class="thanks-line">Your files are ready. Tap to download. This page keeps working for {DOWNLOAD_DAYS} days{emailed ? <>, and we have emailed the link to <strong>{emailed}</strong></> : <>. Bookmark it to download again later</>}.</p>
-          <ul class="thanks-files">
-            {p.files.map((f, i) => (
-              <li><a class="btn" href={`/api/download?session_id=${encodeURIComponent(id)}&file=${i}`} data-astro-reload download>Download {f.name} <span class="arrow" aria-hidden="true">↓</span></a></li>
-            ))}
-          </ul>
-          {p.image && <GoldTablet src={`/media/${p.image}`} alt={p.alt || p.title} width={700} height={990} eager />}
+          <h1>{one ? one.title : 'Your downloads are ready'}</h1>
+          <p class="thanks-line">Tap to download. This page keeps working for {DOWNLOAD_DAYS} days{emailed ? <>, and we have emailed the link to <strong>{emailed}</strong></> : <>. Bookmark it to download again later</>}.</p>
+          {one ? (
+            <>
+              <ul class="thanks-files">
+                {one.files.map((f, i) => (
+                  <li><a class="btn" href={`/api/download?session_id=${encodeURIComponent(id)}&item=${encodeURIComponent(one.slug)}&file=${i}`} data-astro-reload download>Download {f.name} <span class="arrow" aria-hidden="true">↓</span></a></li>
+                ))}
+              </ul>
+              {one.image && <GoldTablet src={`/media/${one.image}`} alt={one.alt || one.title} width={700} height={990} eager />}
+            </>
+          ) : (
+            <ul class="thanks-orders">
+              {items.map((p) => (
+                <li class="thanks-item">
+                  {p.image && <img src={`/media/${p.image}`} alt="" width="96" height="96" loading="lazy" />}
+                  <div>
+                    <h2>{p.title}</h2>
+                    <ul class="thanks-files">
+                      {p.files.map((f, i) => (
+                        <li><a class="btn" href={`/api/download?session_id=${encodeURIComponent(id)}&item=${encodeURIComponent(p.slug)}&file=${i}`} data-astro-reload download>Download {f.name} <span class="arrow" aria-hidden="true">↓</span></a></li>
+                      ))}
+                    </ul>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
           <div class="thanks-gift">
             <p class="eyebrow">Your free gift</p>
             <p>Every order includes the ebook <em>The Last Time I Came Last</em>.</p>
@@ -53,5 +74,10 @@ const ext = { target: '_blank', rel: 'noopener' }
       )}
     </div>
   </section>
-  <script is:inline>try { localStorage.setItem('lymira-gift-seen', '1') } catch {}</script>
+  <script is:inline data-paid={order?.paid ? '1' : ''}>
+    try {
+      localStorage.setItem('lymira-gift-seen', '1')
+      if (document.currentScript.dataset.paid) { localStorage.removeItem('lymira-cart'); window.dispatchEvent(new Event('lymira-cart')) }
+    } catch {}
+  </script>
 </Layout>

@@ -53,7 +53,7 @@ existing one: name, shelf, price, picture, words, and the files the buyer downlo
 Saving updates Stripe, stores everything in a private Vercel Blob store, and rebuilds the
 site, so the change is live in about two minutes.
 
-How a sale works: Buy now → Stripe Checkout → `/thank-you` with download buttons (valid 30 days)
+How a sale works: Add to cart (or Buy now for one item) → the cart page (`/cart`) → Stripe Checkout → `/thank-you` with download buttons (valid 30 days)
 → an email with the same link (when Resend is set up). Download files are private and are only
 handed out after Stripe confirms the payment. Every order shows the free ebook gift.
 
@@ -62,6 +62,7 @@ handed out after Stripe confirms the payment. Every order shows the free ebook g
 | `src/pages/admin/` | The admin pages |
 | `src/pages/api/` | Checkout, downloads, Stripe webhook, admin sign-in, uploads, saving |
 | `src/pages/thank-you.astro` | The page buyers land on after paying |
+| `src/pages/cart.astro`, `src/scripts/cart.js` | The cart (kept in the visitor's browser) and the header cart button |
 | `src/lib/store/` | Catalog, storage, Stripe, sign-in |
 | `src/data/store.js` | Products as the site shows them: `content.js` plus the admin catalog |
 

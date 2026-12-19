@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro'
+import BackTag from '../components/BackTag.astro'
+import { products, productImage } from '../data/store.js'
+import { toCents } from '../lib/store/catalog.js'
+import { asset } from '../lib/assets.js'
+
+// What the cart page needs to show each product that can be bought on this site.
+const data = Object.fromEntries(
+  products
+    .filter((p) => p.sellsHere)
+    .map((p) => [p.slug, { title: p.title, type: p.type, cents: toCents(p.price), image: productImage(p) || asset(`products/${p.slug}`), href: `/products/${p.slug}` }])
+)
+---
+<Layout title="Your cart | Lymira Creations" description="Your Lymira Creations cart." noindex>
+  <section class="page-head">
+    <div class="wrap section-head center" style="text-align:center">
+      <BackTag to="store" />
+      <h1>Your cart</h1>
+    </div>
+  </section>
+  <section class="section-tight">
+    <div class="wrap cart" id="cart-page">
+      <p class="cart-note" data-cart-unavailable hidden>Some items could not be bought just now. Please try again, or message us on WhatsApp.</p>
+      <script type="application/json" id="cart-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+      <ul class="cart-items" data-cart-items hidden></ul>
+      <div class="cart-empty" data-cart-empty>
+        <p>Your cart is empty.</p>
+        <a class="btn" href="/shop">Shop the Collection</a>
+      </div>
+      <div class="cart-summary" data-cart-summary hidden>
+        <p class="cart-total"><span data-cart-n></span><strong data-cart-total></strong><span class="aed" data-cart-aed></span></p>
+        <p class="cart-small">Instant digital downloads. You will get every file right after paying, plus the free ebook gift.</p>
+        <form method="post" action="/api/checkout" data-astro-reload>
+          <input type="hidden" name="from" value="cart" />
+          <button class="btn" type="submit">Checkout securely <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+        <a class="cart-more" href="/shop">Keep shopping</a>
+      </div>
+    </div>
+  </section>
+</Layout>
