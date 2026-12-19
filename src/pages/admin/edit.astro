@@ -1,0 +1,211 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro'
+import { isAdmin } from '../../lib/store/auth.js'
+import { allProducts, setupStatus } from '../../lib/store/admin.js'
+import { usingBlob } from '../../lib/store/storage.js'
+import { shelves, categories } from '../../data/content.js'
+import { asset } from '../../lib/assets.js'
+export const prerender = false
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin')
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+const slug = Astro.url.searchParams.get('slug')
+const p = slug ? (await allProducts()).find((x) => x.slug === slug) : null
+if (slug && !p) return Astro.redirect('/admin')
+const v = p || { shelf: 'invites', category: 'celebrations', files: [], receive: [], body: [] }
+const pic = p ? (p.image ? `/media/${p.image}` : asset(`products/${p.slug}`)) : null
+const status = setupStatus()
+const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
+---
+<AdminLayout title={p ? `Edit ${p.title}` : 'Add a product'}>
+  <div class="bar">
+    <a href="/admin">← All products</a>
+    {p && !p.hidden && <a href={`/products/${p.slug}`} target="_blank" rel="noopener">View on the site ↗</a>}
+  </div>
+  <h1>{p ? p.title : 'Add a product'}</h1>
+  {!status.stripe && <p class="card small">Stripe is not connected yet, so this product will keep using its Beacons link until it is.</p>}
+
+  <form id="product" class="pform" data-slug={p?.slug || ''} data-blob={usingBlob() ? '1' : ''} data-files={JSON.stringify(v.files || [])} data-image={p?.image || ''}>
+    <section class="card grid">
+      <h2>The basics</h2>
+      <label>Product name <input type="text" name="title" value={v.title} required maxlength="120" /></label>
+      <div class="two">
+        <label>Shelf in the shop
+          <select name="shelf">{shelves.map((s) => <option value={s.id} selected={s.id === v.shelf}>{s.name}</option>)}</select>
+        </label>
+        <label>Collection
+          <select name="category">{categories.map((c) => <option value={c.id} selected={c.id === v.category}>{c.name}</option>)}</select>
+        </label>
+      </div>
+      <div class="two">
+        <label>Price in US dollars <span class="hint">For example 7.49. Dirhams are added on the site.</span>
+          <input type="text" name="price" inputmode="decimal" value={v.price ? String(v.price).replace(/[^0-9.]/g, '') : ''} placeholder="7.49" />
+        </label>
+        <label>Kind of product <span class="hint">Shown small above the name, e.g. "Editable Canva invitation".</span>
+          <input type="text" name="type" value={v.type} maxlength="80" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card grid">
+      <h2>Picture</h2>
+      <div class="pic">
+        <img id="pic-preview" src={pic || ''} alt="" hidden={!pic} />
+        <label>Main picture <span class="hint">A WebP, JPG or PNG mockup, about 1200 pixels wide, up to 15 MB.</span>
+          <input type="file" name="image" accept="image/webp,image/jpeg,image/png" />
+        </label>
+      </div>
+      <label>Describe the picture <span class="hint">For people who use screen readers, e.g. "Halloween invitation shown on a phone".</span>
+        <input type="text" name="alt" value={v.alt} maxlength="200" />
+      </label>
+    </section>
+
+    <section class="card grid">
+      <h2>What the buyer downloads</h2>
+      <p class="muted small">These files are private. Buyers get them only after paying. PDF, ZIP, EPUB, MP3, MP4 or images, up to 500 MB each.</p>
+      <ul id="file-list" class="files"></ul>
+      <label>Add files <input type="file" name="files" multiple accept=".pdf,.zip,.epub,.mp3,.mp4,.webp,.jpg,.jpeg,.png" /></label>
+    </section>
+
+    <section class="card grid">
+      <h2>Words on the product page</h2>
+      <label>One-line description <span class="hint">Shown on the shop card.</span><input type="text" name="line" value={v.line} maxlength="200" /></label>
+      <label>Who it is for <span class="hint">The short paragraph under the price.</span><textarea name="problem" maxlength="400">{v.problem}</textarea></label>
+      <label>More about it <span class="hint">One paragraph per line.</span><textarea name="body">{join(v.body)}</textarea></label>
+      <label>What you will receive <span class="hint">One item per line.</span><textarea name="receive">{join(v.receive)}</textarea></label>
+    </section>
+
+    <section class="card grid">
+      <h2>Extras</h2>
+      <label class="check"><input type="checkbox" name="canva" checked={v.canva} /> Canva template (adds "What you can edit")</label>
+      <label class="check"><input type="checkbox" name="website" checked={v.website} /> Invitation website (adds "Good to know")</label>
+      <label class="check"><input type="checkbox" name="poppy" checked={v.poppy} /> Children's book (adds "For parents and teachers")</label>
+      <label class="check"><input type="checkbox" name="featured" checked={v.featured} /> Featured</label>
+      <label class="check"><input type="checkbox" name="comingSoon" checked={v.comingSoon} /> Coming soon (cannot be bought yet)</label>
+      <label class="check"><input type="checkbox" name="hidden" checked={v.hidden} /> Hide from the site</label>
+    </section>
+
+    <div class="save-bar">
+      <p id="msg" class="small" role="status" aria-live="polite"></p>
+      <button class="btn" type="submit" id="save">Save product</button>
+    </div>
+  </form>
+</AdminLayout>
+
+<style>
+  .pform { display: flex; flex-direction: column; gap: 18px; }
+  .grid { display: grid; gap: 16px; }
+  .grid h2 { font-size: 22px; }
+  .two { display: grid; gap: 16px; }
+  @media (min-width: 40rem) { .two { grid-template-columns: 1fr 1fr; } }
+  .pic { display: grid; gap: 16px; align-items: center; }
+  @media (min-width: 40rem) { .pic { grid-template-columns: 160px 1fr; } }
+  .pic img { width: 160px; height: 160px; object-fit: cover; border-radius: 14px; background: #EFE6D8; }
+  .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .files li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .files li span { overflow-wrap: anywhere; }
+  .files button { flex: none; border: 0; background: none; color: #8A4545; font: 600 16px 'Cormorant Garamond', serif; cursor: pointer; white-space: nowrap; }
+  .save-bar { position: sticky; bottom: 0; display: flex; gap: 14px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 14px 0; background: linear-gradient(transparent, var(--cream) 30%); }
+  #msg { margin: 0; flex: 1 1 200px; }
+  #msg.err { color: #8A4545; }
+</style>
+
+<script>
+  import { upload } from '@vercel/blob/client'
+
+  const form = document.getElementById('product')
+  const msg = document.getElementById('msg')
+  const saveBtn = document.getElementById('save')
+  const list = document.getElementById('file-list')
+  const useBlob = form.dataset.blob === '1'
+  let files = JSON.parse(form.dataset.files || '[]') // already stored
+  let pending = [] // chosen, not uploaded yet
+  let image = form.dataset.image || null
+
+  const size = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`)
+  const safeName = (n) => {
+    const dot = n.lastIndexOf('.')
+    const base = (dot > 0 ? n.slice(0, dot) : n).normalize('NFKD').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'file'
+    return base + (dot > 0 ? n.slice(dot).toLowerCase().replace(/[^.a-z0-9]/g, '') : '')
+  }
+
+  function draw() {
+    list.innerHTML = ''
+    const row = (name, note, remove) => {
+      const li = document.createElement('li')
+      const s = document.createElement('span')
+      s.textContent = `${name} · ${note}`
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = 'Remove'
+      b.onclick = remove
+      li.append(s, b)
+      list.append(li)
+    }
+    files.forEach((f, i) => row(f.name, f.size ? size(f.size) : 'stored', () => { files.splice(i, 1); draw() }))
+    pending.forEach((f, i) => row(f.name, `${size(f.size)}, uploads when you save`, () => { pending.splice(i, 1); draw() }))
+    if (!files.length && !pending.length) list.innerHTML = '<li class="muted">No files yet</li>'
+  }
+  draw()
+
+  form.files.addEventListener('change', () => {
+    pending.push(...form.files.files)
+    form.files.value = ''
+    draw()
+  })
+  form.image.addEventListener('change', () => {
+    const f = form.image.files[0]
+    if (!f) return
+    const img = document.getElementById('pic-preview')
+    img.src = URL.createObjectURL(f)
+    img.hidden = false
+  })
+
+  async function send(folder, file, label) {
+    const pathname = `${folder}/${safeName(file.name)}`
+    if (!useBlob) {
+      msg.textContent = `Uploading ${label}…`
+      const r = await fetch(`/api/admin/upload-local?pathname=${encodeURIComponent(pathname)}`, { method: 'POST', body: file })
+      if (!r.ok) throw new Error(`Could not upload ${file.name}`)
+      return (await r.json()).pathname
+    }
+    const blob = await upload(pathname, file, {
+      access: 'private',
+      handleUploadUrl: '/api/admin/upload',
+      multipart: file.size > 20e6,
+      onUploadProgress: (e) => (msg.textContent = `Uploading ${label}… ${Math.round(e.percentage)}%`),
+    })
+    return blob.pathname
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    msg.className = 'small'
+    saveBtn.disabled = true
+    try {
+      const pic = form.image.files[0]
+      if (pic) image = await send('images', pic, 'the picture')
+      while (pending.length) {
+        const f = pending[0]
+        const pathname = await send('files', f, f.name)
+        files.push({ pathname, name: f.name, size: f.size })
+        pending.shift()
+        draw()
+      }
+      form.image.value = ''
+      msg.textContent = 'Saving…'
+      const fd = new FormData(form)
+      const data = Object.fromEntries(['title', 'shelf', 'category', 'price', 'type', 'alt', 'line', 'problem', 'body', 'receive'].map((k) => [k, fd.get(k)]))
+      for (const k of ['canva', 'website', 'poppy', 'featured', 'comingSoon', 'hidden']) data[k] = form.elements[k].checked
+      Object.assign(data, { slug: form.dataset.slug, image, files })
+      const r = await fetch('/api/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      const out = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(out.error || 'Could not save')
+      location.href = `/admin?saved=${out.rebuilding ? 'live' : 'stored'}`
+    } catch (err) {
+      msg.textContent = err.message || 'Something went wrong. Please try again.'
+      msg.className = 'small err'
+      saveBtn.disabled = false
+    }
+  })
+</script>

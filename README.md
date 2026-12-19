@@ -41,9 +41,51 @@ service's sign-up form address, the button opens the ebook's Beacons page.
 ## Prices and checkout
 
 - Prices are in US dollars with dirhams beside them, converted at the fixed peg in `src/data/content.js`
-- Buy buttons go to the product's Beacons page (`beacons:` in `src/data/content.js`).
-  Products without one go to the Beacons store home page. A `stripe:` Payment Link overrides Beacons.
+- A product sells on this site (Stripe Checkout, then an instant download) once it has a price and
+  at least one download file, added on the admin page. Until then its buy button goes to its
+  Beacons page (`beacons:` in `src/data/content.js`), or the Beacons store home page.
 - Tailor-made and custom storybook prices are at the top of `src/pages/tailor-made.astro`
+
+## The store (admin page, Stripe, downloads)
+
+Go to `/admin` and sign in with the admin password. There you can add a product, or edit any
+existing one: name, shelf, price, picture, words, and the files the buyer downloads.
+Saving updates Stripe, stores everything in a private Vercel Blob store, and rebuilds the
+site, so the change is live in about two minutes.
+
+How a sale works: Buy now → Stripe Checkout → `/thank-you` with download buttons (valid 30 days)
+→ an email with the same link (when Resend is set up). Download files are private and are only
+handed out after Stripe confirms the payment. Every order shows the free ebook gift.
+
+| Code | Does |
+|---|---|
+| `src/pages/admin/` | The admin pages |
+| `src/pages/api/` | Checkout, downloads, Stripe webhook, admin sign-in, uploads, saving |
+| `src/pages/thank-you.astro` | The page buyers land on after paying |
+| `src/lib/store/` | Catalog, storage, Stripe, sign-in |
+| `src/data/store.js` | Products as the site shows them: `content.js` plus the admin catalog |
+
+### Setting it up in Vercel (Settings → Environment Variables)
+
+Keys are pasted into Vercel only. Never put them in this repository.
+
+| Variable | Where it comes from |
+|---|---|
+| `BLOB_READ_WRITE_TOKEN` | Added for you when you create a **Private** Blob store (Storage tab) and connect it to the project |
+| `STRIPE_SECRET_KEY` | Stripe → Developers → API keys → Secret key. Start with the test key (`sk_test_…`) |
+| `ADMIN_PASSWORD` | A long password you choose for `/admin` |
+| `VERCEL_DEPLOY_HOOK_URL` | Vercel → Settings → Git → Deploy Hooks → create one for `main` |
+| `STRIPE_WEBHOOK_SECRET` | Stripe → Developers → Webhooks → add endpoint `https://<your site>/api/stripe-webhook` with `checkout.session.completed` and `checkout.session.async_payment_succeeded` → Signing secret |
+| `RESEND_API_KEY` (optional) | Resend → API keys. Emails buyers their download link. Needs the sending domain verified in Resend |
+| `STORE_EMAIL_FROM` (optional) | Sender, default `Lymira Creations <hello@lymiracollective.com>` |
+| `SITE_URL` (optional) | `https://lymiracollective.com` once the domain is connected |
+
+After adding them, redeploy once. `/admin` shows which ones are connected.
+
+### Trying it locally
+
+`ADMIN_PASSWORD=anything npm run dev`, then open http://localhost:4321/admin. Without a Blob
+token, uploads and the catalog are kept in a local `.data/` folder (ignored by git).
 
 ## Adding artwork
 
@@ -53,7 +95,8 @@ in `public/assets/README.md`. A hero video can go in as `public/assets/brand/her
 
 ## Deploying
 
-In Vercel, create a new project from this repository. `vercel.json` sets everything else.
+In Vercel, create a new project from this repository. `vercel.json` and the Vercel adapter in
+`astro.config.mjs` set everything else (pages are static; the store routes run as a function).
 The domain is added later, once the site is finished.
 
 ## Design skills

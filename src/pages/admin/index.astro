@@ -1,0 +1,97 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro'
+import { isAdmin } from '../../lib/store/auth.js'
+import { allProducts, setupStatus } from '../../lib/store/admin.js'
+import { sellsHere } from '../../lib/store/catalog.js'
+import { shelves } from '../../data/content.js'
+import { asset } from '../../lib/assets.js'
+export const prerender = false
+
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+const signedIn = isAdmin(Astro.cookies)
+const noPassword = !process.env.ADMIN_PASSWORD
+const wrong = Astro.url.searchParams.has('wrong')
+const saved = Astro.url.searchParams.get('saved')
+const list = signedIn ? await allProducts() : []
+const status = signedIn ? setupStatus() : null
+const pic = (p) => (p.image ? `/media/${p.image}` : asset(`products/${p.slug}`))
+const how = (p) =>
+  p.hidden ? ['off', 'Hidden'] : p.comingSoon ? ['mid', 'Coming soon'] : p.tailor ? ['mid', 'WhatsApp order'] : sellsHere(p) ? ['on', 'Sells on this site'] : p.beacons ? ['mid', 'Beacons link'] : ['off', 'Needs a file and price']
+---
+<AdminLayout title="Store">
+  {!signedIn ? (
+    <section class="card login">
+      <h1>Lymira store</h1>
+      {noPassword ? (
+        <p>The admin page is switched off until <strong>ADMIN_PASSWORD</strong> is set in Vercel (Settings → Environment Variables).</p>
+      ) : (
+        <form method="post" action="/api/admin/login">
+          <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus /></label>
+          {wrong && <p style="color:#8A4545">That password did not match. Please try again.</p>}
+          <button class="btn" type="submit">Sign in</button>
+        </form>
+      )}
+    </section>
+  ) : (
+    <>
+      <div class="bar">
+        <h1>Your products</h1>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn" href="/admin/edit">+ Add a product</a>
+          <form method="post" action="/api/admin/login"><input type="hidden" name="action" value="logout" /><button class="btn btn-ghost" type="submit">Sign out</button></form>
+        </div>
+      </div>
+      {saved && <p class="card" style="border-color:var(--sage)">Saved. {saved === 'live' ? 'The site is rebuilding and the change will be live in about two minutes.' : 'The change is stored. It shows on the site after the next rebuild.'}</p>}
+      <section class="card setup">
+        <h2 class="h3">Setup</h2>
+        <ul class="checks">
+          <li><span class={`pill ${status.stripe ? 'on' : 'off'}`}>{status.stripe ? (status.testMode ? 'Test mode' : 'Live') : 'Not set'}</span> Stripe payments</li>
+          <li><span class={`pill ${status.storage ? 'on' : 'off'}`}>{status.storage ? 'Connected' : 'Not set'}</span> File storage (Vercel Blob)</li>
+          <li><span class={`pill ${status.rebuild ? 'on' : 'off'}`}>{status.rebuild ? 'Connected' : 'Not set'}</span> Automatic rebuild after saving</li>
+          <li><span class={`pill ${status.webhook ? 'on' : 'mid'}`}>{status.webhook ? 'Connected' : 'Not set'}</span> Payment notifications from Stripe</li>
+          <li><span class={`pill ${status.email ? 'on' : 'mid'}`}>{status.email ? 'Connected' : 'Not set'}</span> Download email to buyers (Resend)</li>
+        </ul>
+      </section>
+      {shelves.map((s) => {
+        const items = list.filter((p) => p.shelf === s.id)
+        return items.length > 0 && (
+          <section class="shelf-block">
+            <h2>{s.name}</h2>
+            <ul class="plist">
+              {items.map((p) => {
+                const [tone, label] = how(p)
+                const src = pic(p)
+                return (
+                  <li class="card prow">
+                    {src ? <img src={src} alt="" width="72" height="72" loading="lazy" /> : <span class="noimg" />}
+                    <div class="pinfo">
+                      <strong>{p.title}</strong>
+                      <span class="muted small">{p.price || 'No price'} · {p.files?.length ? `${p.files.length} file${p.files.length > 1 ? 's' : ''}` : 'no files'}</span>
+                      <span class={`pill ${tone}`}>{label}</span>
+                    </div>
+                    <a class="btn btn-ghost" href={`/admin/edit?slug=${encodeURIComponent(p.slug)}`}>Edit</a>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )
+      })}
+    </>
+  )}
+</AdminLayout>
+<style>
+  .login { max-width: 420px; margin: 10vh auto 0; display: flex; flex-direction: column; gap: 16px; }
+  .login form { display: flex; flex-direction: column; gap: 14px; }
+  .h3 { font-size: 22px; margin-bottom: 10px; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .checks .pill { min-width: 104px; text-align: center; margin-right: 8px; }
+  .shelf-block { display: flex; flex-direction: column; gap: 12px; }
+  .shelf-block h2 { font-size: 24px; }
+  .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .prow { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: center; padding: 12px; }
+  .prow img, .noimg { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; background: #EFE6D8; display: block; }
+  .pinfo { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+  .pinfo strong { font-size: 19px; overflow-wrap: anywhere; }
+  @media (max-width: 30rem) { .prow { grid-template-columns: 56px 1fr; } .prow img, .noimg { width: 56px; height: 56px; } .prow .btn { grid-column: 1 / -1; } }
+</style>

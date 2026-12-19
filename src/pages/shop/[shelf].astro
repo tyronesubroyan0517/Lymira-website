@@ -2,13 +2,14 @@
 import BackTag from '../../components/BackTag.astro'
 import Layout from '../../layouts/Layout.astro'
 import ProductCard from '../../components/ProductCard.astro'
-import { products, shelves } from '../../data/content.js'
+import { shelves } from '../../data/content.js'
+import { products } from '../../data/store.js'
 
 export function getStaticPaths() {
   return shelves.map((shelf) => ({ params: { shelf: shelf.id }, props: { shelf } }))
 }
 const { shelf } = Astro.props
-const items = shelf.slugs ? shelf.slugs.map((slug) => products.find((p) => p.slug === slug)) : products.filter((p) => p.shelf === shelf.id)
+const items = shelf.slugs ? [...shelf.slugs.map((slug) => products.find((p) => p.slug === slug)), ...products.filter((p) => p.shelf === shelf.id && !shelf.slugs.includes(p.slug))].filter(Boolean) : products.filter((p) => p.shelf === shelf.id)
 ---
 <Layout title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
   <section class="page-head">

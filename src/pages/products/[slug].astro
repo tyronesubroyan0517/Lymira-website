@@ -3,7 +3,8 @@ import BackTag from '../../components/BackTag.astro'
 import Layout from '../../layouts/Layout.astro'
 import Slot from '../../components/Slot.astro'
 import ProductCard from '../../components/ProductCard.astro'
-import { site, categories, products, shelves, aed } from '../../data/content.js'
+import { site, categories, shelves, aed } from '../../data/content.js'
+import { products, productImage } from '../../data/store.js'
 import { wa, asset } from '../../lib/assets.js'
 
 export function getStaticPaths() {
@@ -11,7 +12,7 @@ export function getStaticPaths() {
 }
 
 const { p } = Astro.props
-const c = categories.find((x) => x.id === p.category)
+const c = categories.find((x) => x.id === p.category) || categories[0]
 const ext = { target: '_blank', rel: 'noopener' }
 const shelf = shelves.find((x) => x.id === p.shelf)
 const related = products.filter((x) => x.shelf === p.shelf && x.slug !== p.slug).slice(0, 3)
@@ -19,9 +20,10 @@ const related = products.filter((x) => x.shelf === p.shelf && x.slug !== p.slug)
 let buy
 if (p.comingSoon) buy = { href: wa(site.whatsapp, `Hello Lymira Creations, please let me know when ${p.title} is available.`), label: 'Tell me when it is ready', ghost: true }
 else if (p.tailor) buy = { href: wa(site.whatsapp, `Hello Lymira Creations, I would like to order the ${p.title}.`), label: 'Order on WhatsApp' }
+else if (p.sellsHere) buy = { checkout: true, label: 'Buy now' }
 else buy = { href: p.stripe || p.beacons || site.store, label: p.price ? 'Buy now' : 'See price and buy' }
 
-const sections = [{ title: 'What you will receive', items: p.receive, open: true }]
+const sections = p.receive?.length ? [{ title: 'What you will receive', items: p.receive, open: true }] : []
 if (p.canva)
   sections.push({
     title: 'What you can edit',
@@ -52,7 +54,7 @@ if (p.poppy)
       <div class="product-media">
         <div class="main-shot">
           {p.comingSoon && <span class="badge">Coming soon</span>}
-          <Slot file={`products/${p.slug}`} alt={p.alt} wash={c.wash} eager natural />
+          <Slot file={`products/${p.slug}`} src={productImage(p)} alt={p.alt} wash={c.wash} eager natural />
         </div>
         {p.website && asset(`products/${p.slug}-receive`) && (
           <div class="media-extra">
@@ -73,9 +75,16 @@ if (p.poppy)
         {p.subtitle && <p class="product-sub">{p.subtitle}</p>}
         {p.price ? <p class="product-price">{p.price} <span class="aed">· {aed(p.price)}</span></p> : p.priceNote ? <p class="price small">{p.priceNote}</p> : p.comingSoon ? <p class="price small">Coming soon</p> : null}
         <p class="problem">{p.problem}</p>
-        {p.body.map((b) => <p>{b}</p>)}
+        {(p.body || []).map((b) => <p>{b}</p>)}
         <div class="btn-row">
-          <a class={buy.ghost ? 'btn btn-ghost' : 'btn'} href={buy.href} {...ext}>{buy.label} <span class="arrow" aria-hidden="true">→</span></a>
+          {buy.checkout ? (
+            <form method="post" action="/api/checkout" data-astro-reload>
+              <input type="hidden" name="slug" value={p.slug} />
+              <button class="btn" type="submit">{buy.label} <span class="arrow" aria-hidden="true">→</span></button>
+            </form>
+          ) : (
+            <a class={buy.ghost ? 'btn btn-ghost' : 'btn'} href={buy.href} {...ext}>{buy.label} <span class="arrow" aria-hidden="true">→</span></a>
+          )}
         </div>
         <p class="assure">{p.tailor ? <><span>Tailor-made for you</span><span>Available worldwide</span><span>Secure checkout</span></> : <><span>Instant digital download</span><span>Available worldwide</span><span>Secure checkout</span></>}</p>
         <div class="details">

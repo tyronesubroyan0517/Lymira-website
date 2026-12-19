@@ -1,0 +1,57 @@
+---
+// After Stripe Checkout the buyer lands here with their download buttons.
+import Layout from '../layouts/Layout.astro'
+import GoldTablet from '../components/GoldTablet.astro'
+import { site } from '../data/content.js'
+import { paidOrder, DOWNLOAD_DAYS } from '../lib/store/orders.js'
+export const prerender = false
+
+const id = Astro.url.searchParams.get('session_id')
+const order = await paidOrder(id)
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+const p = order?.product
+const emailed = Boolean(process.env.RESEND_API_KEY) && order?.session?.customer_details?.email
+const ext = { target: '_blank', rel: 'noopener' }
+---
+<Layout title="Thank you | Lymira Creations" description="Your Lymira Creations download." noindex>
+  <section class="section thanks">
+    <div class="wrap thanks-inner">
+      {order?.paid && p && !order.expired ? (
+        <>
+          <p class="eyebrow">Thank you for your order</p>
+          <h1>{p.title}</h1>
+          <p class="thanks-line">Your files are ready. Tap to download. This page keeps working for {DOWNLOAD_DAYS} days{emailed ? <>, and we have emailed the link to <strong>{emailed}</strong></> : <>. Bookmark it to download again later</>}.</p>
+          <ul class="thanks-files">
+            {p.files.map((f, i) => (
+              <li><a class="btn" href={`/api/download?session_id=${encodeURIComponent(id)}&file=${i}`} data-astro-reload download>Download {f.name} <span class="arrow" aria-hidden="true">↓</span></a></li>
+            ))}
+          </ul>
+          {p.image && <GoldTablet src={`/media/${p.image}`} alt={p.alt || p.title} width={700} height={990} eager />}
+          <div class="thanks-gift">
+            <p class="eyebrow">Your free gift</p>
+            <p>Every order includes the ebook <em>The Last Time I Came Last</em>.</p>
+            <a class="btn btn-ghost" href={site.ebook} {...ext}>Get the free ebook</a>
+          </div>
+        </>
+      ) : order?.paid && order.expired ? (
+        <>
+          <h1>This link has expired</h1>
+          <p class="thanks-line">Download links last {DOWNLOAD_DAYS} days. Send us a message and we will send your files again.</p>
+          <a class="btn" href={site.whatsapp} {...ext}>Message us on WhatsApp</a>
+        </>
+      ) : order && !order.paid ? (
+        <>
+          <h1>Your payment is still processing</h1>
+          <p class="thanks-line">This page will show your downloads once it goes through. Refresh in a minute, or check your email.</p>
+        </>
+      ) : (
+        <>
+          <h1>We could not find this order</h1>
+          <p class="thanks-line">Please check the link in your email, or send us a message and we will help.</p>
+          <a class="btn" href={site.whatsapp} {...ext}>Message us on WhatsApp</a>
+        </>
+      )}
+    </div>
+  </section>
+  <script is:inline>try { localStorage.setItem('lymira-gift-seen', '1') } catch {}</script>
+</Layout>
