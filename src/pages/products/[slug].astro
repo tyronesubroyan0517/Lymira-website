@@ -5,7 +5,7 @@ import Slot from '../../components/Slot.astro'
 import ProductCard from '../../components/ProductCard.astro'
 import { site, categories, shelves, aed } from '../../data/content.js'
 import { products, productImage } from '../../data/store.js'
-import { wa, asset } from '../../lib/assets.js'
+import { wa, asset, video } from '../../lib/assets.js'
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }))
@@ -15,6 +15,7 @@ const { p } = Astro.props
 const c = categories.find((x) => x.id === p.category) || categories[0]
 const ext = { target: '_blank', rel: 'noopener' }
 const shelf = shelves.find((x) => x.id === p.shelf)
+const cover = video(`products/${p.slug}`)
 const related = products.filter((x) => x.shelf === p.shelf && x.slug !== p.slug).slice(0, 3)
 
 let buy
@@ -54,12 +55,18 @@ if (p.poppy)
       <div class="product-media">
         <div class="main-shot">
           {p.comingSoon && <span class="badge">Coming soon</span>}
-          <Slot file={`products/${p.slug}`} src={productImage(p)} alt={p.alt} wash={c.wash} eager natural />
+          {cover ? (
+            <div class={`slot wash-${c.wash} has-img cover-video`}>
+              <video src={cover} poster={productImage(p) || asset(`products/${p.slug}`)} autoplay muted loop playsinline preload="auto" aria-label={p.alt}></video>
+            </div>
+          ) : (
+            <Slot file={`products/${p.slug}`} src={productImage(p)} alt={p.alt} wash={c.wash} eager natural />
+          )}
         </div>
         {p.website && asset(`products/${p.slug}-receive`) && (
           <div class="media-extra">
             <Slot file={`products/${p.slug}-receive`} alt={`What you will receive with ${p.title}`} wash={c.wash} ratio="r-11" note="What you will receive" />
-            <Slot file={`products/${p.slug}-video`} alt={`Preview of ${p.title}`} wash={c.wash} ratio="r-11" note="Preview video" />
+            {!cover && <Slot file={`products/${p.slug}-video`} alt={`Preview of ${p.title}`} wash={c.wash} ratio="r-11" note="Preview video" />}
           </div>
         )}
         {p.poppy && asset(`products/${p.slug}-sample-1`) && (
@@ -110,3 +117,11 @@ if (p.poppy)
     </section>
   )}
 </Layout>
+<script>
+  // People who ask their device for less motion get the still first frame instead.
+  const stillCovers = () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    document.querySelectorAll('.cover-video video').forEach((v) => { v.removeAttribute('autoplay'); v.pause() })
+  }
+  document.addEventListener('astro:page-load', stillCovers)
+</script>
