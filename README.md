@@ -76,10 +76,10 @@ Keys are pasted into Vercel only. Never put them in this repository.
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys → Secret key. Start with the test key (`sk_test_…`) |
 | `ADMIN_PASSWORD` | A long password you choose for `/admin` |
 | `VERCEL_DEPLOY_HOOK_URL` | Vercel → Settings → Git → Deploy Hooks → create one for `main` |
-| `STRIPE_WEBHOOK_SECRET` | Stripe → Developers → Webhooks → add endpoint `https://<your site>/api/stripe-webhook` with `checkout.session.completed` and `checkout.session.async_payment_succeeded` → Signing secret |
+| `STRIPE_WEBHOOK_SECRET` | Stripe → Developers → Webhooks → add endpoint `https://www.lymiracollective.com/api/stripe-webhook` (the www address: Stripe does not follow redirects) with `checkout.session.completed` and `checkout.session.async_payment_succeeded` → Signing secret |
 | `RESEND_API_KEY` (optional) | Resend → API keys. Emails buyers their download link. Needs the sending domain verified in Resend |
 | `STORE_EMAIL_FROM` (optional) | Sender, default `Lymira Creations <hello@lymiracollective.com>` |
-| `SITE_URL` (optional) | `https://lymiracollective.com` once the domain is connected |
+| `SITE_URL` (optional) | `https://www.lymiracollective.com` (the main address; the plain domain forwards to it) |
 
 After adding them, redeploy once. `/admin` shows which ones are connected.
 

@@ -13,7 +13,7 @@ export const site = {
   // Open item 4 in the brief: confirm this wording.
   subtagline:
     'From quiet self-care moments to milestone celebrations, creations crafted for every connection that matters.',
-  domain: 'https://lymiracollective.com',
+  domain: 'https://www.lymiracollective.com',
   store: 'https://beacons.ai/lymiracreations',
   ebook: 'https://shop.beacons.ai/lymiracreations/be879189-4a68-423e-aaa1-6eb85b101e00',
   // The address of the email sign-up form that sends the free ebook (MailerLite,
