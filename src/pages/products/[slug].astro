@@ -1,10 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro'
-import Slot from '../../components/Slot.astro'
+import ProductGallery from '../../components/ProductGallery.astro'
 import ProductCard from '../../components/ProductCard.astro'
 import { site, categories, shelves, aed } from '../../data/content.js'
-import { products, productImage } from '../../data/store.js'
-import { wa, asset, video } from '../../lib/assets.js'
+import { products } from '../../data/store.js'
+import { wa } from '../../lib/assets.js'
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }))
@@ -14,16 +14,14 @@ const { p } = Astro.props
 const c = categories.find((x) => x.id === p.category) || categories[0]
 const ext = { target: '_blank', rel: 'noopener' }
 const shelf = shelves.find((x) => x.id === p.shelf)
-// A video added on the admin page, else one kept in the code (public/assets/products).
-// A product whose video was removed on the admin page has video: null and shows its picture.
-const cover = p.video ? `/media/${p.video}` : p.video === undefined ? video(`products/${p.slug}`) : null
 const related = products.filter((x) => x.shelf === p.shelf && x.slug !== p.slug).slice(0, 3)
 
 let buy
 if (p.comingSoon) buy = { href: wa(site.whatsapp, `Hello Lymira Creations, please let me know when ${p.title} is available.`), label: 'Tell me when it is ready', ghost: true }
 else if (p.tailor) buy = { href: wa(site.whatsapp, `Hello Lymira Creations, I would like to order the ${p.title}.`), label: 'Order on WhatsApp' }
 else if (p.sellsHere) buy = { checkout: true, label: 'Buy now' }
-else buy = { href: p.stripe || p.beacons || site.store, label: p.price ? 'Buy now' : 'See price and buy' }
+// Not on sale in the store yet (it still needs its download file and price on the admin page).
+else buy = { href: wa(site.whatsapp, `Hello Lymira Creations, I would like to buy ${p.title}.`), label: 'Order on WhatsApp' }
 
 const sections = p.receive?.length ? [{ title: 'What you will receive', items: p.receive, open: true }] : []
 if (p.canva)
@@ -53,28 +51,10 @@ if (p.poppy)
   <div class="wrap">
     <article class="product">
       <div class="product-media">
-        <div class="main-shot">
+        <div class="main-shot" style="position:relative">
           {p.comingSoon && <span class="badge">Coming soon</span>}
-          {cover ? (
-            <div class={`slot wash-${c.wash} has-img cover-video`}>
-              <video src={cover} poster={productImage(p) || asset(`products/${p.slug}`)} autoplay muted loop playsinline preload="auto" aria-label={p.alt}></video>
-            </div>
-          ) : (
-            <Slot file={`products/${p.slug}`} src={productImage(p)} alt={p.alt} wash={c.wash} eager natural />
-          )}
+          <ProductGallery p={p} eager />
         </div>
-        {p.website && asset(`products/${p.slug}-receive`) && (
-          <div class="media-extra">
-            <Slot file={`products/${p.slug}-receive`} alt={`What you will receive with ${p.title}`} wash={c.wash} ratio="r-11" note="What you will receive" />
-            {!cover && <Slot file={`products/${p.slug}-video`} alt={`Preview of ${p.title}`} wash={c.wash} ratio="r-11" note="Preview video" />}
-          </div>
-        )}
-        {p.poppy && asset(`products/${p.slug}-sample-1`) && (
-          <div class="media-extra">
-            <Slot file={`products/${p.slug}-sample-1`} alt={`Sample page from ${p.title}`} wash={c.wash} ratio="r-11" note="Sample page" />
-            <Slot file={`products/${p.slug}-sample-2`} alt={`Second sample page from ${p.title}`} wash={c.wash} ratio="r-11" note="Sample page" />
-          </div>
-        )}
       </div>
       <div class="product-info">
         <p class="eyebrow">{p.type}</p>
@@ -112,16 +92,8 @@ if (p.poppy)
     <section class="section band-paper">
       <div class="wrap stack-lg">
         <h2 data-split>You may also like</h2>
-        <div class="grid">{related.map((x) => <ProductCard p={x} />)}</div>
+        <div class="shop-grid">{related.map((x) => <ProductCard p={x} />)}</div>
       </div>
     </section>
   )}
 </Layout>
-<script>
-  // People who ask their device for less motion get the still first frame instead.
-  const stillCovers = () => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    document.querySelectorAll('.cover-video video').forEach((v) => { v.removeAttribute('autoplay'); v.pause() })
-  }
-  document.addEventListener('astro:page-load', stillCovers)
-</script>

@@ -5,6 +5,7 @@ import { allProducts, setupStatus } from '../../lib/store/admin.js'
 import { usingBlob } from '../../lib/store/storage.js'
 import { shelves, categories } from '../../data/content.js'
 import { asset, video as codeVideo } from '../../lib/assets.js'
+import { gallery } from '../../lib/gallery.js'
 export const prerender = false
 
 if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin')
@@ -15,6 +16,8 @@ if (slug && !p) return Astro.redirect('/admin')
 const v = p || { shelf: 'invites', category: 'celebrations', files: [], receive: [], body: [] }
 const pic = p ? (p.image ? `/media/${p.image}` : asset(`products/${p.slug}`)) : null
 const vid = p ? (p.video ? `/media/${p.video}` : p.video === undefined ? codeVideo(`products/${p.slug}`) : null) : null
+// The extra gallery pictures as they show now (after the main picture).
+const extras = p ? gallery(p).pictures.slice(pic ? 1 : 0).map((src) => ({ path: src.startsWith('/media/') ? src.slice(7) : src, src })) : []
 const status = setupStatus()
 const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
 ---
@@ -24,9 +27,9 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
     {p && !p.hidden && <a href={`/products/${p.slug}`} target="_blank" rel="noopener">View on the site ↗</a>}
   </div>
   <h1>{p ? p.title : 'Add a product'}</h1>
-  {!status.stripe && <p class="card small">Stripe is not connected yet, so this product will keep using its Beacons link until it is.</p>}
+  {!status.stripe && <p class="card small">Stripe is not connected yet, so this product cannot be bought on the site until it is.</p>}
 
-  <form id="product" class="pform" data-slug={p?.slug || ''} data-blob={usingBlob() ? '1' : ''} data-files={JSON.stringify(v.files || [])} data-image={p?.image || ''} data-has-video={vid ? '1' : ''}>
+  <form id="product" class="pform" data-slug={p?.slug || ''} data-blob={usingBlob() ? '1' : ''} data-files={JSON.stringify(v.files || [])} data-image={p?.image || ''} data-has-video={vid ? '1' : ''} data-extras={JSON.stringify(extras)}>
     <section class="card grid">
       <h2>The basics</h2>
       <label>Product name <input type="text" name="title" value={v.title} required maxlength="120" /></label>
@@ -52,7 +55,7 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
       <h2>Picture</h2>
       <div class="pic">
         <img id="pic-preview" src={pic || ''} alt="" hidden={!pic} />
-        <label>Main picture <span class="hint">A WebP, JPG or PNG mockup, about 1200 pixels wide, up to 15 MB.</span>
+        <label>Main picture <span class="hint">The first picture in the gold tablet. Exactly 700 × 992 pixels (WebP, JPG or PNG), up to 15 MB.</span>
           <input type="file" name="image" accept="image/webp,image/jpeg,image/png" />
         </label>
       </div>
@@ -62,8 +65,15 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
     </section>
 
     <section class="card grid">
+      <h2>More pictures <span class="muted small">(optional)</span></h2>
+      <p class="muted small">Shown after the main picture: visitors swipe through them in the gold tablet. Make them exactly 700 × 992 pixels (WebP, JPG or PNG); other shapes are cropped to fill. Use the arrows to change the order.</p>
+      <ul id="pic-list" class="pics"></ul>
+      <label>Add pictures <input type="file" name="more" multiple accept="image/webp,image/jpeg,image/png" /></label>
+    </section>
+
+    <section class="card grid">
       <h2>Cover video <span class="muted small">(optional)</span></h2>
-      <p class="muted small">Plays on the product page instead of the picture, silently and on a loop. The picture still shows on the shop card and while the video loads. Use an MP4, up to 60 MB; a short clip of 10 to 20 seconds, about 720 pixels wide, loads fastest on phones.</p>
+      <p class="muted small">The first slide in the gold tablet, on the shop and the product page: silent, on a loop, playing while it is on screen. The main picture shows while it loads. Use an MP4, up to 60 MB; a short clip of 10 to 20 seconds, about 720 pixels wide, loads fastest on phones.</p>
       <div class="pic">
         <video id="video-preview" src={vid || undefined} muted loop playsinline autoplay hidden={!vid}></video>
         <div class="grid">
@@ -115,6 +125,13 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
   .pic video { width: 160px; height: 284px; object-fit: cover; border-radius: 14px; background: #EFE6D8; }
   .link-btn { justify-self: start; border: 0; background: none; padding: 0; color: #8A4545; font: 600 17px 'Cormorant Garamond', serif; text-decoration: underline; cursor: pointer; }
   .pic img { width: 160px; height: 160px; object-fit: cover; border-radius: 14px; background: #EFE6D8; }
+  .pics { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+  :global(.pics li) { display: grid; gap: 6px; justify-items: center; width: 110px; }
+  :global(.pics img) { width: 100px; height: 142px; object-fit: cover; border-radius: 10px; background: #EFE6D8; }
+  :global(.pics .row) { display: flex; gap: 4px; }
+  :global(.pics button) { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 2px 8px; font: 600 15px 'Cormorant Garamond', serif; cursor: pointer; color: #5A4A3A; }
+  :global(.pics button.rm) { color: #8A4545; }
+  :global(.pics .new) { font-size: 13px; color: #8A6A3A; }
   .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .files li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
   .files li span { overflow-wrap: anywhere; }
@@ -170,6 +187,34 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
     form.files.value = ''
     draw()
   })
+  // More pictures: stored ones { path, src } and new ones { file, src }, in order.
+  let extras = JSON.parse(form.dataset.extras || '[]')
+  let extrasChanged = false
+  const picList = document.getElementById('pic-list')
+  function drawPics() {
+    picList.innerHTML = ''
+    if (!extras.length) { picList.innerHTML = '<li class="muted small" style="width:auto">No extra pictures yet</li>'; return }
+    extras.forEach((x, i) => {
+      const li = document.createElement('li')
+      const img = document.createElement('img'); img.src = x.src; img.alt = ''
+      const row = document.createElement('div'); row.className = 'row'
+      const btn = (t, cls, fn, label) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = cls; b.setAttribute('aria-label', label); b.onclick = () => { fn(); extrasChanged = true; drawPics() }; row.append(b) }
+      if (i > 0) btn('←', '', () => extras.splice(i - 1, 0, extras.splice(i, 1)[0]), 'Move earlier')
+      if (i < extras.length - 1) btn('→', '', () => extras.splice(i + 1, 0, extras.splice(i, 1)[0]), 'Move later')
+      btn('✕', 'rm', () => extras.splice(i, 1), 'Remove this picture')
+      li.append(img, row)
+      if (x.file) { const n = document.createElement('span'); n.className = 'new'; n.textContent = 'uploads when you save'; li.append(n) }
+      picList.append(li)
+    })
+  }
+  drawPics()
+  form.more.addEventListener('change', () => {
+    for (const f of form.more.files) extras.push({ file: f, src: URL.createObjectURL(f) })
+    form.more.value = ''
+    extrasChanged = true
+    drawPics()
+  })
+
   form.image.addEventListener('change', () => {
     const f = form.image.files[0]
     if (!f) return
@@ -233,6 +278,8 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
         pending.shift()
         draw()
       }
+      let n = 0
+      for (const x of extras) if (x.file) { n++; x.path = await send('images', x.file, `picture ${n}`); delete x.file }
       form.image.value = ''
       form.video.value = ''
       msg.textContent = 'Saving…'
@@ -241,6 +288,7 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
       for (const k of ['canva', 'website', 'poppy', 'featured', 'comingSoon', 'hidden']) data[k] = form.elements[k].checked
       Object.assign(data, { slug: form.dataset.slug, image, files })
       if (video !== undefined) data.video = video
+      if (extrasChanged) data.images = extras.map((x) => x.path)
       const r = await fetch('/api/admin/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       const out = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(out.error || 'Could not save')

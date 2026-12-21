@@ -16,7 +16,7 @@ const list = signedIn ? await allProducts() : []
 const status = signedIn ? setupStatus() : null
 const pic = (p) => (p.image ? `/media/${p.image}` : asset(`products/${p.slug}`))
 const how = (p) =>
-  p.hidden ? ['off', 'Hidden'] : p.comingSoon ? ['mid', 'Coming soon'] : p.tailor ? ['mid', 'WhatsApp order'] : sellsHere(p) ? ['on', 'Sells on this site'] : p.beacons ? ['mid', 'Beacons link'] : ['off', 'Needs a file and price']
+  p.hidden ? ['off', 'Hidden'] : p.comingSoon ? ['mid', 'Coming soon'] : p.tailor ? ['mid', 'WhatsApp order'] : sellsHere(p) ? ['on', 'Sells on this site'] : ['off', 'Needs a file and price']
 ---
 <AdminLayout title="Store">
   {!signedIn ? (

@@ -1,0 +1,47 @@
+---
+// A product in the champagne-gold tablet: a swipeable gallery of its video and pictures.
+// The screen is always 700 × 992 and every slide fills it edge to edge.
+// Swipe on phones and tablets; small gold arrows on hover on laptops; dots underneath.
+import Dandelion from './Dandelion.astro'
+import { gallery } from '../lib/gallery.js'
+const { p, href = null, eager = false, class: cls = '' } = Astro.props
+const { video, pictures } = gallery(p)
+const count = (video ? 1 : 0) + pictures.length
+const Tag = href ? 'a' : 'div'
+const link = href ? { href, tabindex: '-1', 'aria-hidden': 'true' } : {}
+---
+<figure class:list={['gold-tablet', 'pg', cls]} data-gallery={count > 1 ? 'many' : 'one'}>
+  <span class="gt-frame">
+    <span class="gt-screen pg-screen">
+      {count === 0 ? (
+        <span class="pg-empty" role="img" aria-label={p.alt || p.title}><Dandelion seeds={18} /></span>
+      ) : (
+        <span class="pg-track" data-track role="group" aria-roledescription="carousel" aria-label={`Pictures of ${p.title}`} tabindex={count > 1 ? '0' : undefined}>
+          {video && (
+            <span class="pg-slide pg-video" aria-label={`Video of ${p.title}`}>
+              <video data-src={video} poster={pictures[0]} muted loop playsinline preload="none" aria-label={p.alt || p.title}></video>
+              <button class="pg-play" type="button" aria-label="Pause the video" data-play><span class="pg-icon" aria-hidden="true"></span></button>
+            </span>
+          )}
+          {pictures.map((src, i) => (
+            <Tag class="pg-slide" {...link}>
+              <img src={src} alt={i === 0 ? p.alt || p.title : `${p.title}, picture ${i + 1}`} width="700" height="992" loading={eager && i === 0 && !video ? 'eager' : 'lazy'} decoding="async" />
+            </Tag>
+          ))}
+        </span>
+      )}
+      {count > 1 && (
+        <>
+          <button class="pg-arrow pg-prev" type="button" aria-label="Previous picture" data-prev>‹</button>
+          <button class="pg-arrow pg-next" type="button" aria-label="Next picture" data-next>›</button>
+        </>
+      )}
+    </span>
+  </span>
+  <span class="gt-stand" aria-hidden="true"><span class="gt-neck"></span><span class="gt-foot"></span></span>
+  <span class="pg-dots" aria-hidden="true">{count > 1 && Array.from({ length: count }, (_, i) => <span class:list={['pg-dot', { on: i === 0 }]}></span>)}</span>
+</figure>
+<script>
+  import { galleries } from '../scripts/gallery.js'
+  document.addEventListener('astro:page-load', galleries)
+</script>

@@ -3,7 +3,6 @@
 import { stripe } from '../../lib/store/stripe.js'
 import { loadCatalog, sellsHere } from '../../lib/store/catalog.js'
 import { itemsMetadata, MAX_ITEMS } from '../../lib/store/orders.js'
-import { site } from '../../data/content.js'
 export const prerender = false
 
 export async function POST({ request, url, redirect }) {
@@ -13,8 +12,7 @@ export async function POST({ request, url, redirect }) {
   const items = wanted.map((slug) => catalog.find((p) => p.slug === slug && !p.hidden)).filter((p) => p && sellsHere(p))
   const s = stripe()
   if (!s || !items.length) {
-    const one = wanted.length === 1 && (catalog.find((p) => p.slug === wanted[0])?.beacons)
-    return redirect(one || (wanted.length > 1 ? '/cart?unavailable=1' : site.store), 303)
+    return redirect(wanted.length > 1 ? '/cart?unavailable=1' : wanted.length === 1 ? `/products/${encodeURIComponent(wanted[0])}` : '/shop', 303)
   }
   const back = form.get('from') === 'cart' ? '/cart' : `/products/${items[0].slug}`
 

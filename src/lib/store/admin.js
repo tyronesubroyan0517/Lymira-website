@@ -39,6 +39,10 @@ export async function saveProduct(input, origin) {
   const image = typeof input.image === 'string' && /^images\/[\w.\-]+$/.test(input.image) ? input.image : existing?.image || null
   // A cover video: a new upload, '' to remove it, or nothing to keep what is there.
   const video = typeof input.video === 'string' && /^videos\/[\w.\-]+$/.test(input.video) ? input.video : input.video === '' ? null : existing?.video
+  // Extra gallery pictures, in order: uploads ('images/...') or pictures kept in the code
+  // ('/assets/products/...'). Not sent = keep what is there.
+  const okPic = (x) => typeof x === 'string' && (/^images\/[\w.\-]+$/.test(x) || /^\/assets\/products\/[\w.\-]+\.(webp|jpe?g|png)$/.test(x))
+  const images = Array.isArray(input.images) ? input.images.filter(okPic).slice(0, 12) : existing?.images
   const files = (Array.isArray(input.files) ? input.files : [])
     .filter((f) => f && /^files\/[\w.\-]+$/.test(f.pathname))
     .map((f) => ({ pathname: f.pathname, name: text(f.name, 120) || f.pathname.split('/').pop(), size: Number(f.size) || 0 }))
@@ -65,6 +69,7 @@ export async function saveProduct(input, origin) {
     comingSoon: Boolean(input.comingSoon),
     hidden: Boolean(input.hidden),
     image,
+    images,
     video,
     files,
     updatedAt: new Date().toISOString(),
@@ -81,7 +86,7 @@ export async function saveProduct(input, origin) {
 }
 
 function stripFlags(p) {
-  const { fromCode, edited, sellsHere, ...rest } = p
+  const { fromCode, edited, sellsHere, beacons, payhip, stripe, ...rest } = p
   return rest
 }
 

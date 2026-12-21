@@ -1,20 +1,20 @@
 ---
-import Slot from './Slot.astro'
-import { categories, aed } from '../data/content.js'
-import { productImage } from '../data/store.js'
-const { p, size = '', natural = false } = Astro.props
-const c = categories.find((x) => x.id === p.category) || categories[0]
-const price = p.price ?? (p.comingSoon ? 'Coming soon' : p.whatsapp ? 'Price on request' : 'See price in store')
+// A product on the shop shelves: its gold-tablet gallery, then the label and title underneath.
+import ProductGallery from './ProductGallery.astro'
+import { aed } from '../data/content.js'
+const { p } = Astro.props
+const price = p.price ?? (p.comingSoon ? 'Coming soon' : p.whatsapp ? 'Price on request' : 'See price')
+const href = `/products/${p.slug}`
 ---
-<a class={`card ${size}`} href={`/products/${p.slug}`} data-reveal>
-  <div class="card-media">
+<article class="tcard" data-reveal>
+  <div class="tcard-media" style="position:relative">
     {p.comingSoon && <span class="badge">Coming soon</span>}
-    <Slot file={`products/${p.slug}`} src={productImage(p)} alt={p.alt} wash={c.wash} ratio="r-11" natural={natural} />
+    <ProductGallery p={p} href={href} />
   </div>
-  <div class="card-body">
+  <a class="card-body" href={href}>
     <p class="card-meta">{p.type}</p>
     <h3>{p.title}</h3>
     <p class="card-line">{p.line}</p>
     <p class={p.price ? 'price' : 'price small'}>{price}{p.price && <span class="aed"> · {aed(p.price)}</span>}</p>
-  </div>
-</a>
+  </a>
+</article>

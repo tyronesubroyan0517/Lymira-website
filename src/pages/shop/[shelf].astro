@@ -33,7 +33,7 @@ const items = shelf.slugs ? [...shelf.slugs.map((slug) => products.find((p) => p
   </section>
   <section class="section-tight shelf">
     <div class="wrap">
-      <div class="grid arch-grid">{items.map((p) => <ProductCard p={p} />)}</div>
+      <div class="shop-grid">{items.map((p) => <ProductCard p={p} />)}</div>
       {shelf.id === 'tailor-made' && <p class="muted" style="text-align:center;margin-top:2rem">Invitations, cards and storybooks can be tailor-made too. <a href="/tailor-made">See prices and how it works</a>.</p>}
     </div>
   </section>

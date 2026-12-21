@@ -14,14 +14,22 @@ npm run build      # writes dist/
 
 | To change | Edit |
 |---|---|
-| Products, prices, Beacons links, reviews, contact links | `src/data/content.js` |
+| Products, prices, reviews, contact links | `src/data/content.js` |
 | Pages | `src/pages/` (one file per page; product pages come from `products/[slug].astro`) |
 | Header, footer, page transitions | `src/layouts/Layout.astro` |
 | Colours, fonts, spacing | `src/styles/global.css` |
 | Animation | `src/scripts/motion.js` |
 
-A product with `price: null` shows "See price in store". A product without a `beacons:` link
-sends the buy button to the Beacons store home page.
+A product with `price: null` shows "See price". Every product is sold through the site's own
+store; one that is not on sale yet (no download file on the admin page) shows "Order on WhatsApp".
+
+## Product pictures (the gold tablets)
+
+Every product shows in the champagne-gold tablet as a swipeable gallery: its video first (if any),
+then its pictures. Make pictures exactly 700 × 992 pixels; other shapes are cropped to fill, centred.
+On the admin page: "Main picture", "More pictures" (add, reorder, remove) and "Cover video".
+In the code: `public/assets/products/<slug>.webp`, then `<slug>-2.webp` … `<slug>-9.webp`, and
+`<slug>.mp4` for a video. Pictures added on the admin page take the place of the ones in the code.
 
 ## Motion
 
@@ -36,14 +44,13 @@ sends the buy button to the Beacons store home page.
 
 New visitors see the free ebook offer once, a moment after their first page opens
 (`src/components/GiftPopup.astro`). Until `giftForm` in `src/data/content.js` holds an email
-service's sign-up form address, the button opens the ebook's Beacons page.
+service's sign-up form address, the button opens WhatsApp to ask Yuri for the ebook.
 
 ## Prices and checkout
 
 - Prices are in US dollars with dirhams beside them, converted at the fixed peg in `src/data/content.js`
 - A product sells on this site (Stripe Checkout, then an instant download) once it has a price and
-  at least one download file, added on the admin page. Until then its buy button goes to its
-  Beacons page (`beacons:` in `src/data/content.js`), or the Beacons store home page.
+  at least one download file, added on the admin page. Until then its button says "Order on WhatsApp".
 - Tailor-made and custom storybook prices are at the top of `src/pages/tailor-made.astro`
 
 ## The store (admin page, Stripe, downloads)
