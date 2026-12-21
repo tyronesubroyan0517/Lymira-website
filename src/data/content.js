@@ -117,7 +117,7 @@ export const products = [
   },
   {
     slug: 'poppys-feelings-bundle',
-    shelf: 'storybooks',
+    shelf: 'bundles',
     title: "Poppy's Feelings Bundle",
     category: 'little-hearts',
     type: 'Storybook + activity book',
@@ -171,7 +171,7 @@ export const products = [
   },
   {
     slug: 'hugos-kindness-bundle',
-    shelf: 'storybooks',
+    shelf: 'bundles',
     title: "Hugo's Kindness Bundle",
     category: 'little-hearts',
     type: 'Storybook + activity book',
@@ -439,7 +439,16 @@ export const reviews = [
 // The shop is arranged on these shelves, in this order.
 export const shelves = [
   { id: 'websites', name: 'Websites', blurb: 'Invitation websites your guests open with one link.' },
-  { id: 'storybooks', name: 'Storybooks', blurb: 'The Poppy series, for ages 3 to 8.' },
+  {
+    id: 'storybooks',
+    name: 'Storybooks',
+    blurb: 'The Poppy series, for ages 3 to 8.',
+    // Shown as two headed groups, in this order. Each activity book follows its story.
+    sections: [
+      { title: 'Storybooks', slugs: ['poppy-and-the-garden-of-feelings', 'poppy-and-the-lonely-hedgehog'] },
+      { title: 'Activity books', slugs: ['poppys-feelings-activity-book', 'hugos-kindness-activity-book'] },
+    ],
+  },
   { id: 'bundles', name: 'Bundles', blurb: 'A storybook and its activity book together, for less.', slugs: ['poppys-feelings-bundle', 'hugos-kindness-bundle'] },
   { id: 'journals', name: 'Journals', blurb: 'Guided pages for the quiet minutes you keep for yourself.' },
   { id: 'invites', name: 'Invitations', blurb: 'Editable Canva invitations to send on WhatsApp or by text.' },

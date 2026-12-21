@@ -1279,6 +1279,10 @@ main.flora { position: relative; --fc: clamp(70px, 19vw, 360px);
 .shop-grid > * { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
 @media (min-width: 40rem) { .shop-grid { --cols: 2; } }
 @media (min-width: 68rem) { .shop-grid { --cols: 3; } }
+/* Headed groups on a shelf (Storybooks: "Storybooks", then "Activity books"). */
+.shelf-group + .shelf-group { margin-top: clamp(3.5rem, 8vw, 5.5rem); }
+.shelf-sub { font-family: "Playfair Display", serif; font-weight: 400; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); color: #56704F; text-align: center; margin: 0 0 clamp(1.5rem, 4vw, 2.5rem); }
+.shelf-sub::after { content: ""; display: block; width: 3.5rem; height: 1px; margin: .7rem auto 0; background: #D4A874; }
 .tcard { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; text-align: center; min-width: 0; color: var(--ink); }
 .tcard .card-body { align-items: center; text-decoration: none; color: inherit; max-width: 26rem; }
 .tcard .card-body:hover h3 { color: var(--sage-deep); }

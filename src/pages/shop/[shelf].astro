@@ -19,7 +19,16 @@ const nav = [
   ['tailor-made', 'Tailor-Made', '/tailor-made'],
   ['contact', 'Contact', '/contact'],
 ]
-const items = shelf.slugs ? [...shelf.slugs.map((slug) => products.find((p) => p.slug === slug)), ...products.filter((p) => p.shelf === shelf.id && !shelf.slugs.includes(p.slug))].filter(Boolean) : products.filter((p) => p.shelf === shelf.id)
+// A product another shelf lists by name (the bundles) shows only on that shelf.
+const claimedElsewhere = new Set(shelves.filter((s) => s.id !== shelf.id).flatMap((s) => s.slugs || []))
+const bySlug = (slug) => products.find((p) => p.slug === slug)
+const listed = [...(shelf.slugs || []), ...(shelf.sections || []).flatMap((s) => s.slugs)]
+const rest = products.filter((p) => p.shelf === shelf.id && !listed.includes(p.slug) && !claimedElsewhere.has(p.slug))
+const items = [...(shelf.slugs || []).map(bySlug).filter(Boolean), ...(shelf.sections ? [] : rest)]
+// Shelves with headed groups (Storybooks): each group in its own centred grid.
+const groups = shelf.sections
+  ? [...shelf.sections.map((s) => ({ title: s.title, items: s.slugs.map(bySlug).filter(Boolean) })), ...(rest.length ? [{ title: null, items: rest }] : [])]
+  : null
 ---
 <Layout back="store" flora="full" title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
   <section class="page-head">
@@ -33,7 +42,14 @@ const items = shelf.slugs ? [...shelf.slugs.map((slug) => products.find((p) => p
   </section>
   <section class="section-tight shelf">
     <div class="wrap">
-      <div class="shop-grid">{items.map((p) => <ProductCard p={p} />)}</div>
+      {groups
+        ? groups.map((g) => (
+            <div class="shelf-group">
+              {g.title && <h2 class="shelf-sub" data-reveal>{g.title}</h2>}
+              <div class="shop-grid">{g.items.map((p) => <ProductCard p={p} />)}</div>
+            </div>
+          ))
+        : <div class="shop-grid">{items.map((p) => <ProductCard p={p} />)}</div>}
       {shelf.id === 'tailor-made' && <p class="muted" style="text-align:center;margin-top:2rem">Invitations, cards and storybooks can be tailor-made too. <a href="/tailor-made">See prices and how it works</a>.</p>}
     </div>
   </section>
