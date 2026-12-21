@@ -229,7 +229,7 @@ export const products = [
     receive: canvaReceive,
     canva: true,
     size: '5 x 7 in',
-    alt: 'Christmas As We Lived It card set, a greeting card and a photo card displayed on a phone',
+    alt: 'Christmas As We Lived It card set, a greeting card and a photo card on a festive mantel',
   },
   {
     slug: 'diwali-radiant-cards',
@@ -247,7 +247,7 @@ export const products = [
     receive: canvaReceive,
     canva: true,
     size: '5 x 7 in',
-    alt: 'Diwali Radiant card in watercolour shown on a phone screen',
+    alt: 'Radiant Diwali greeting cards in landscape and portrait among diyas and marigolds',
   },
   {
     slug: 'halloween-party-invitation',
