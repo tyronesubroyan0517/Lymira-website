@@ -1,5 +1,4 @@
 ---
-import BackTag from '../../components/BackTag.astro'
 import Layout from '../../layouts/Layout.astro'
 import Slot from '../../components/Slot.astro'
 import ProductCard from '../../components/ProductCard.astro'
@@ -50,9 +49,8 @@ if (p.poppy)
     items: ['Ages 3 to 5: read aloud together', 'Ages 6 to 8: early readers can read it themselves', 'Suited to Pre-K to Grade 2 classrooms', 'Schools: one purchase per teacher, who may print copies for their own class. Not for resale'],
   })
 ---
-<Layout title={`${p.title} | Lymira Creations`} description={`${p.problem} ${p.line} Instant digital download from Lymira Creations.`}>
+<Layout back="store" title={`${p.title} | Lymira Creations`} description={`${p.problem} ${p.line} Instant digital download from Lymira Creations.`}>
   <div class="wrap">
-    <BackTag to="store" />
     <article class="product">
       <div class="product-media">
         <div class="main-shot">

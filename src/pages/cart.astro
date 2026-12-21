@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import BackTag from '../components/BackTag.astro'
 import { products, productImage } from '../data/store.js'
 import { toCents } from '../lib/store/catalog.js'
 import { asset } from '../lib/assets.js'
@@ -12,10 +11,9 @@ const data = Object.fromEntries(
     .map((p) => [p.slug, { title: p.title, type: p.type, cents: toCents(p.price), image: productImage(p) || asset(`products/${p.slug}`), href: `/products/${p.slug}` }])
 )
 ---
-<Layout title="Your cart | Lymira Creations" description="Your Lymira Creations cart." noindex>
+<Layout back="store" title="Your cart | Lymira Creations" description="Your Lymira Creations cart." noindex>
   <section class="page-head">
     <div class="wrap section-head center" style="text-align:center">
-      <BackTag to="store" />
       <h1>Your cart</h1>
     </div>
   </section>

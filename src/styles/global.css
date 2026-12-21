@@ -81,7 +81,7 @@ h2 { font-size: clamp(2rem, 5vw, 3.6rem); color: var(--sage-deep); letter-spacin
 h3 { font-size: 1.3rem; line-height: 1.25; color: var(--ink); }
 .eyebrow { font-family: var(--label); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-ink); }
 .script { font-family: var(--script); font-weight: 400; line-height: 1.1; }
-.lede { font-size: 1.22em; line-height: 1.45; color: var(--ink); max-width: 38rem; }
+.lede { font-size: 1.22em; line-height: 1.45; color: var(--ink); max-width: min(38rem, 100%); }
 .muted { color: var(--ink-soft); }
 .stack { display: flex; flex-direction: column; gap: 1.15rem; }
 .stack-lg { display: flex; flex-direction: column; gap: clamp(2.5rem, 5vw, 4rem); }
@@ -188,8 +188,8 @@ main { display: block; padding-top: var(--header-h); }
 @keyframes page-in { from { opacity: 0; transform: translateY(48px); } }
 
 /* ---------- Sections ---------- */
-.section { padding-block: clamp(4.5rem, 11vw, 9rem); }
-.section-tight { padding-block: clamp(3rem, 7vw, 5rem); }
+.section { padding-block: clamp(3.25rem, 8vw, 6.5rem); }
+.section-tight { padding-block: clamp(2.25rem, 5vw, 3.75rem); }
 .band-blue { background: var(--wash-blue); }
 .band-lavender { background: var(--wash-lavender); }
 .band-sage { background: var(--wash-sage); }
@@ -348,8 +348,8 @@ main { display: block; padding-top: var(--header-h); }
 @media (min-width: 60rem) { .split { grid-template-columns: 0.85fr 1fr; gap: 6rem; } .split.flip > :first-child { order: 2; } }
 
 /* ---------- Page headers ---------- */
-.page-head { padding-block: clamp(3rem, 8vw, 6rem) clamp(2rem, 5vw, 3rem); }
-.page-head h1 { max-width: 18ch; }
+.page-head { padding-block: clamp(2.25rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2rem); }
+.page-head h1 { max-width: min(18ch, 100%); }
 .page-head .center h1 { margin-inline: auto; }
 .chips { display: flex; gap: 0.6rem; overflow-x: auto; scrollbar-width: none; padding-block: 0.25rem; }
 .chips::-webkit-scrollbar { display: none; }
@@ -417,11 +417,11 @@ main { display: block; padding-top: var(--header-h); }
 .contact-card .value { font-family: var(--display); font-size: 1.35rem; overflow-wrap: anywhere; user-select: all; }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--paper); border-top: 1px solid var(--line); padding-block: 4.5rem 2.5rem; }
-.footer-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; }
+.site-footer { background: var(--paper); border-top: 1px solid var(--line); padding-block: clamp(2.25rem, 5vw, 3.25rem) 2rem; }
+.footer-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; }
 .monogram-lg { width: 4.5rem; height: 4.5rem; }
 .footer-tagline { font-family: var(--script); font-size: clamp(2.6rem, 7vw, 4rem); color: var(--sage-deep); line-height: 1.1; }
-.footer-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; padding-block: 2.75rem; margin-top: 3rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.footer-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1rem; padding-block: 2rem; margin-top: 1.75rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 @media (min-width: 48rem) { .footer-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .footer-cols h2 { font-family: var(--label); font-size: 0.75rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-ink); font-weight: 500; margin-bottom: 0.9rem; }
 .footer-cols ul { display: flex; flex-direction: column; gap: 0.55rem; }
@@ -1123,3 +1123,23 @@ body::before {
 @media (prefers-reduced-motion: reduce) { .slot.cover-video video { animation: none; } }
 .slot.cover-video { background: none; box-shadow: none; }
 .slot.cover-video video { border-radius: 22px; box-shadow: 0 18px 40px rgba(58, 44, 53, 0.14); background: #EFE6D8; }
+
+/* ---------- Layout fixes (Dec 2026) ---------- */
+/* Safari sizes a centred flex child to its full max-width even when the screen is narrower,
+   pushing it off both edges. Keeping every child within its column stops that. */
+.section-head > * { min-width: 0; max-width: min(100%, var(--cap, 100%)); }
+.section-head > .lede { --cap: 38rem; }
+.page-head .section-head > h1 { --cap: 18ch; }
+.section-head, .section-head > *, .lede { overflow-wrap: break-word; }
+
+/* The "Back" tag now sits after the page content, centred, just above the footer. */
+.back-foot { padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(2rem, 5vw, 3rem); }
+.back-foot .back-tag-row { padding-top: 0; margin: 0; }
+
+/* Shop category buttons under each shop page heading. */
+.shelf-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem 0.5rem; margin-top: 0.75rem; max-width: 44rem; margin-inline: auto; }
+.shelf-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: 0.45rem 1.05rem; border-radius: 999px; border: 1px solid var(--gold); background: var(--cream); color: var(--ink); font-family: var(--label); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background 0.25s, color 0.25s, border-color 0.25s; }
+.shelf-pill:hover { border-color: var(--sage-deep); color: var(--sage-deep); }
+.shelf-pill.current, .shelf-pill.current:hover { background: var(--sage-deep); border-color: var(--sage-deep); color: var(--cream); }
+.shelf-pill:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+@media (max-width: 30rem) { .shelf-nav { gap: 0.45rem 0.4rem; } .shelf-pill { padding: 0.4rem 0.8rem; font-size: 0.72rem; letter-spacing: 0.12em; min-height: 2.4rem; } }

@@ -1,5 +1,4 @@
 ---
-import BackTag from '../../components/BackTag.astro'
 import Layout from '../../layouts/Layout.astro'
 import ProductCard from '../../components/ProductCard.astro'
 import { shelves } from '../../data/content.js'
@@ -9,27 +8,33 @@ export function getStaticPaths() {
   return shelves.map((shelf) => ({ params: { shelf: shelf.id }, props: { shelf } }))
 }
 const { shelf } = Astro.props
+// The category buttons under the heading, in the shop's order. The current page is filled.
+const nav = [
+  ['websites', 'Websites', '/shop/websites'],
+  ['invites', 'Invitations', '/shop/invites'],
+  ['cards', 'Cards', '/shop/cards'],
+  ['journals', 'Journals', '/shop/journals'],
+  ['storybooks', 'Storybooks', '/shop/storybooks'],
+  ['bundles', 'Bundles', '/shop/bundles'],
+  ['tailor-made', 'Tailor-Made', '/tailor-made'],
+  ['contact', 'Contact', '/contact'],
+]
 const items = shelf.slugs ? [...shelf.slugs.map((slug) => products.find((p) => p.slug === slug)), ...products.filter((p) => p.shelf === shelf.id && !shelf.slugs.includes(p.slug))].filter(Boolean) : products.filter((p) => p.shelf === shelf.id)
 ---
-<Layout title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
+<Layout back="store" title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
   <section class="page-head">
     <div class="wrap section-head center" style="text-align:center">
-      <BackTag to="store" />
       <h1 data-split>{shelf.name}</h1>
       <p class="lede" data-reveal>{shelf.blurb}</p>
+      <nav class="shelf-nav" aria-label="Shop categories">
+        {nav.map(([id, label, href]) => <a class:list={['shelf-pill', { current: id === shelf.id }]} href={href} aria-current={id === shelf.id ? 'page' : undefined}>{label}</a>)}
+      </nav>
     </div>
   </section>
   <section class="section-tight shelf">
     <div class="wrap">
       <div class="grid arch-grid">{items.map((p) => <ProductCard p={p} />)}</div>
       {shelf.id === 'tailor-made' && <p class="muted" style="text-align:center;margin-top:2rem">Invitations, cards and storybooks can be tailor-made too. <a href="/tailor-made">See prices and how it works</a>.</p>}
-    </div>
-  </section>
-  <section class="section-tight">
-    <div class="wrap stack center">
-      <div class="chips" style="flex-wrap:wrap;justify-content:center">
-        {shelves.filter((s) => s.id !== shelf.id).map((s) => <a class="chip" href={`/shop/${s.id}`}>{s.name}</a>)}
-      </div>
     </div>
   </section>
 </Layout>
