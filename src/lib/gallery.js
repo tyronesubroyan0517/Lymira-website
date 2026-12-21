@@ -3,6 +3,8 @@
 //             (a video removed on the admin page is null and stays removed).
 //   Pictures: the main picture (admin page, else public/assets/products/<slug>.webp),
 //             then the extra pictures (admin page, else <slug>-2.webp, <slug>-3.webp … -9).
+//   End video: public/assets/products/<slug>-end.mp4 is the last slide (its first frame
+//             in <slug>-end-poster.webp shows until it plays).
 import { asset, video as codeVideo } from './assets.js'
 
 export function gallery(p) {
@@ -11,5 +13,12 @@ export function gallery(p) {
   const extras = Array.isArray(p.images)
     ? p.images.map((x) => (x.startsWith('/') ? x : `/media/${x}`))
     : [2, 3, 4, 5, 6, 7, 8, 9].map((n) => asset(`products/${p.slug}-${n}`)).filter(Boolean)
-  return { video, pictures: [main, ...extras].filter(Boolean) }
+  const pictures = [main, ...extras].filter(Boolean)
+  const end = codeVideo(`products/${p.slug}-end`)
+  const slides = [
+    ...(video ? [{ video, poster: pictures[0] }] : []),
+    ...pictures.map((src) => ({ src })),
+    ...(end ? [{ video: end, poster: asset(`products/${p.slug}-end-poster`) || pictures[0] }] : []),
+  ]
+  return { video, pictures, slides }
 }

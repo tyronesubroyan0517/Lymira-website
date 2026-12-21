@@ -9,11 +9,11 @@ export function galleries() {
   const boxes = [...document.querySelectorAll('.pg')]
   if (!boxes.length) return
 
-  // Load a video's file only when its tablet is close to the screen.
+  // Note when a tablet comes close to the screen (its video may then load).
   near = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return
-    const v = e.target.querySelector('video[data-src]')
-    if (v) { v.src = v.dataset.src; v.removeAttribute('data-src'); v.preload = 'auto' }
+    e.target._near = true
+    e.target._sync?.()
     near.unobserve(e.target)
   }), { rootMargin: '400px 0px' })
   // Play while at least half of the tablet is in view.
@@ -26,27 +26,31 @@ export function galleries() {
     if (box._ready) { near.observe(box); seen.observe(box); return }
     box._ready = true
     const track = box.querySelector('[data-track]')
-    const video = box.querySelector('video')
-    const play = box.querySelector('[data-play]')
+    const slides = track ? [...track.children] : []
+    // Each video knows its slide; only the one on the current slide plays.
+    const vids = slides.map((el, i) => ({ i, v: el.querySelector('video'), btn: el.querySelector('[data-play]'), paused: calm() })).filter((x) => x.v)
     const dots = [...box.querySelectorAll('.pg-dot')]
-    let current = 0, userPaused = calm()
+    let current = 0
 
-    const sync = () => {
-      if (!video) return
-      const want = box._inView && current === 0 && !userPaused
-      if (want && video.paused) video.play().catch(() => { userPaused = true; label() })
-      if (!want && !video.paused) video.pause()
-      label()
+    const label = (x) => {
+      const playing = !x.v.paused
+      x.btn?.classList.toggle('is-paused', !playing)
+      x.btn?.setAttribute('aria-label', playing ? 'Pause the video' : 'Play the video')
     }
-    const label = () => {
-      if (!play) return
-      const playing = !video.paused || (box._inView && current === 0 && !userPaused)
-      play.classList.toggle('is-paused', !playing)
-      play.setAttribute('aria-label', playing ? 'Pause the video' : 'Play the video')
-    }
+    const load = (v) => { if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute('data-src'); v.preload = 'auto' } }
+    const sync = () => vids.forEach((x) => {
+      // A video's file loads once its tablet is near the screen and its slide is current or next to it.
+      if (box._near && Math.abs(current - x.i) <= 1) load(x.v)
+      const want = box._inView && current === x.i && !x.paused
+      if (want && x.v.paused) x.v.play().catch(() => { x.paused = true; label(x) })
+      if (!want && !x.v.paused) x.v.pause()
+      label(x)
+    })
     box._sync = sync
-    if (video) { video.addEventListener('play', label); video.addEventListener('pause', label) }
-    play?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); userPaused = !video.paused; if (userPaused) video.pause(); else video.play().catch(() => {}); label() })
+    vids.forEach((x) => {
+      x.v.addEventListener('play', () => label(x)); x.v.addEventListener('pause', () => label(x))
+      x.btn?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); x.paused = !x.v.paused; sync() })
+    })
 
     if (track && dots.length) {
       const go = (i) => {

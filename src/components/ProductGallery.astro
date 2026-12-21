@@ -5,8 +5,9 @@
 import Dandelion from './Dandelion.astro'
 import { gallery } from '../lib/gallery.js'
 const { p, href = null, eager = false, class: cls = '' } = Astro.props
-const { video, pictures } = gallery(p)
-const count = (video ? 1 : 0) + pictures.length
+const { slides } = gallery(p)
+const count = slides.length
+const firstPicture = slides.findIndex((x) => x.src)
 const Tag = href ? 'a' : 'div'
 const link = href ? { href, tabindex: '-1', 'aria-hidden': 'true' } : {}
 ---
@@ -17,15 +18,14 @@ const link = href ? { href, tabindex: '-1', 'aria-hidden': 'true' } : {}
         <span class="pg-empty" role="img" aria-label={p.alt || p.title}><Dandelion seeds={18} /></span>
       ) : (
         <span class="pg-track" data-track role="group" aria-roledescription="carousel" aria-label={`Pictures of ${p.title}`} tabindex={count > 1 ? '0' : undefined}>
-          {video && (
+          {slides.map((x, i) => x.video ? (
             <span class="pg-slide pg-video" aria-label={`Video of ${p.title}`}>
-              <video data-src={video} poster={pictures[0]} muted loop playsinline preload="none" aria-label={p.alt || p.title}></video>
+              <video data-src={x.video} poster={x.poster} muted loop playsinline preload="none" aria-label={`Preview video of ${p.title}`}></video>
               <button class="pg-play" type="button" aria-label="Pause the video" data-play><span class="pg-icon" aria-hidden="true"></span></button>
             </span>
-          )}
-          {pictures.map((src, i) => (
+          ) : (
             <Tag class="pg-slide" {...link}>
-              <img src={src} alt={i === 0 ? p.alt || p.title : `${p.title}, picture ${i + 1}`} width="700" height="992" loading={eager && i === 0 && !video ? 'eager' : 'lazy'} decoding="async" />
+              <img src={x.src} alt={i === firstPicture ? p.alt || p.title : `${p.title}, picture ${i + 1}`} width="700" height="992" loading={eager && i === 0 ? 'eager' : 'lazy'} decoding="async" />
             </Tag>
           ))}
         </span>
