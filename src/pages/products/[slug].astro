@@ -25,6 +25,28 @@ else if (p.tailor) buy = { href: wa(site.whatsapp, `Hello Lymira Creations, I wo
 else if (p.sellsHere) buy = { checkout: true, label: 'Buy now' }
 else buy = { href: p.stripe || p.beacons || site.store, label: p.price ? 'Buy now' : 'See price and buy' }
 
+// Product details in Google's format, so results can show the name, picture and price.
+const shot = productImage(p) || asset(`products/${p.slug}`)
+const amount = parseFloat(String(p.price ?? '').replace(/[^0-9.]/g, ''))
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.title,
+  description: [p.problem, p.line].filter(Boolean).join(' '),
+  url: `${site.domain}/products/${p.slug}`,
+  ...(shot && { image: new URL(shot, site.domain).href }),
+  brand: { '@type': 'Brand', name: site.name },
+  ...(!p.comingSoon && !p.tailor && amount > 0 && {
+    offers: {
+      '@type': 'Offer',
+      price: amount.toFixed(2),
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: `${site.domain}/products/${p.slug}`,
+    },
+  }),
+}
+
 const sections = p.receive?.length ? [{ title: 'What you will receive', items: p.receive, open: true }] : []
 if (p.canva)
   sections.push({
@@ -49,7 +71,7 @@ if (p.poppy)
     items: ['Ages 3 to 5: read aloud together', 'Ages 6 to 8: early readers can read it themselves', 'Suited to Pre-K to Grade 2 classrooms', 'Schools: one purchase per teacher, who may print copies for their own class. Not for resale'],
   })
 ---
-<Layout back="store" flora="full" title={`${p.title} | Lymira Creations`} description={`${p.problem} ${p.line} Instant digital download from Lymira Creations.`}>
+<Layout back="store" flora="full" title={`${p.title} | Lymira Creations`} description={`${p.problem} ${p.line} Instant digital download from Lymira Creations.`} schema={schema}>
   <div class="wrap">
     <article class="product">
       <div class="product-media">

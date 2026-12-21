@@ -11,10 +11,39 @@ import { wa } from '../lib/assets.js'
 const poses = ['front', 'right', 'left', 'climb', 'diagonal']
 const butterflies = ['blush-pink', 'lavender', 'powder-blue', 'sage-green', 'butter-yellow', 'peach', 'dusty-rose', 'mint-green']
 const ext = { target: '_blank', rel: 'noopener' }
+
+// Tells Google the site's name (Lymira Creations, also known as Lymira Collective),
+// who runs it and where its social pages are.
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${site.domain}/#website`,
+      url: `${site.domain}/`,
+      name: site.name,
+      alternateName: site.alsoKnownAs,
+      publisher: { '@id': `${site.domain}/#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${site.domain}/#organization`,
+      name: site.name,
+      alternateName: site.alsoKnownAs,
+      legalName: 'Lymira FZ-LLC',
+      url: `${site.domain}/`,
+      logo: `${site.domain}/assets/brand/monogram.webp`,
+      slogan: site.tagline,
+      email: site.email,
+      sameAs: site.social.map((s) => s.url),
+    },
+  ],
+}
 ---
 <Layout
   bodyClass="page-home"
-  title="Lymira Creations | SEL Storybooks & Canva Invitations"
+  title="Lymira Creations | Invitation Websites, Canva Invitations & Feelings Storybooks"
+  schema={schema}
   description="Lymira Creations is a digital products studio: self-care journals, feelings storybooks for kids, editable Canva invitations and cards, and wedding invitation websites. Instant digital download, available worldwide."
 >
   <section class="hero hero-facade">

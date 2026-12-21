@@ -21,7 +21,7 @@ const nav = [
 ]
 const items = shelf.slugs ? [...shelf.slugs.map((slug) => products.find((p) => p.slug === slug)), ...products.filter((p) => p.shelf === shelf.id && !shelf.slugs.includes(p.slug))].filter(Boolean) : products.filter((p) => p.shelf === shelf.id)
 ---
-<Layout back="store" flora="full" title={`${shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
+<Layout back="store" flora="full" title={`${shelf.seo || shelf.name} | Lymira Creations`} description={`${shelf.blurb} Instant digital downloads from Lymira Creations.`}>
   <section class="page-head">
     <div class="wrap section-head center" style="text-align:center">
       <h1 data-split>{shelf.name}</h1>

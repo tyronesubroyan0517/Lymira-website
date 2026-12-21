@@ -1,0 +1,9 @@
+# Search engines and AI assistants are welcome to read the shop.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /cart
+Disallow: /thank-you
+
+Sitemap: https://www.lymiracollective.com/sitemap.xml

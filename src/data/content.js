@@ -14,6 +14,12 @@ export const site = {
   subtagline:
     'From quiet self-care moments to milestone celebrations, creations crafted for every connection that matters.',
   domain: 'https://www.lymiracollective.com',
+  // The brand is Lymira Creations; the web address says Lymira Collective. Google is told
+  // both names belong to the same business (see the home page's structured data).
+  alsoKnownAs: ['Lymira Collective', 'lymiracollective.com'],
+  // Google Search Console's "HTML tag" code, if that verification method is used.
+  // Paste only the content value, e.g. 'abc123...'. Leave empty when verified by DNS.
+  googleVerification: '',
   store: 'https://beacons.ai/lymiracreations',
   ebook: 'https://shop.beacons.ai/lymiracreations/be879189-4a68-423e-aaa1-6eb85b101e00',
   // The address of the email sign-up form that sends the free ebook (MailerLite,
@@ -451,12 +457,12 @@ export const reviews = [
 
 // The shop is arranged on these shelves, in this order.
 export const shelves = [
-  { id: 'websites', name: 'Websites', blurb: 'Invitation websites your guests open with one link.' },
-  { id: 'storybooks', name: 'Storybooks', blurb: 'The Poppy series, for ages 3 to 8.' },
-  { id: 'bundles', name: 'Bundles', blurb: 'A storybook and its activity book together, for less.', slugs: ['poppys-feelings-bundle', 'hugos-kindness-bundle'] },
-  { id: 'journals', name: 'Journals', blurb: 'Guided pages for the quiet minutes you keep for yourself.' },
-  { id: 'invites', name: 'Invitations', blurb: 'Editable Canva invitations to send on WhatsApp or by text.' },
-  { id: 'cards', name: 'Cards', blurb: 'Editable Canva greeting cards.' },
+  { id: 'websites', name: 'Websites', seo: 'Wedding & Party Invitation Websites', blurb: 'Invitation websites your guests open with one link.' },
+  { id: 'storybooks', name: 'Storybooks', seo: 'Feelings Storybooks for Kids 3 to 8', blurb: 'The Poppy series, for ages 3 to 8.' },
+  { id: 'bundles', name: 'Bundles', seo: 'Storybook & Activity Book Bundles for Kids', blurb: 'A storybook and its activity book together, for less.', slugs: ['poppys-feelings-bundle', 'hugos-kindness-bundle'] },
+  { id: 'journals', name: 'Journals', seo: 'Digital Self-Care Journal', blurb: 'Guided pages for the quiet minutes you keep for yourself.' },
+  { id: 'invites', name: 'Invitations', seo: 'Editable Canva Invitations to Send by Text', blurb: 'Editable Canva invitations to send on WhatsApp or by text.' },
+  { id: 'cards', name: 'Cards', seo: 'Editable Canva Greeting Cards', blurb: 'Editable Canva greeting cards.' },
   { id: 'tailor-made', name: 'Tailor-Made', blurb: 'Designed only for you, in the style you choose. Ordered on WhatsApp.' },
 ]
 
