@@ -118,12 +118,12 @@ export const products = [
   {
     slug: 'poppys-feelings-bundle',
     shelf: 'bundles',
-    title: "Poppy's Feelings Bundle",
+    title: 'The Brave Breaths Bundle',
     category: 'little-hearts',
     type: 'Storybook + activity book',
     price: '$10.99',
     featured: true,
-    line: 'The storybook and its activity book together.',
+    line: 'Poppy and the Garden of Feelings, with its interactive activity book.',
     problem: 'Read the story, then practise what Poppy learned, in one download.',
     body: [
       'Poppy and the Garden of Feelings with its interactive activity book. Read about big feelings first, then explore them through play.',
@@ -134,7 +134,7 @@ export const products = [
       ...poppyReceive,
     ],
     poppy: true,
-    alt: "Poppy's Feelings Bundle, the storybook and activity book shown side by side on two devices",
+    alt: 'The Brave Breaths Bundle, the storybook on a tablet and the activity book on a phone, on a peach picnic blanket in a garden',
   },
   {
     slug: 'poppy-and-the-lonely-hedgehog',
@@ -172,12 +172,12 @@ export const products = [
   {
     slug: 'hugos-kindness-bundle',
     shelf: 'bundles',
-    title: "Hugo's Kindness Bundle",
+    title: 'The Kindness Bundle',
     category: 'little-hearts',
     type: 'Storybook + activity book',
     price: '$11.99',
     featured: true,
-    line: 'The Lonely Hedgehog story with its activity book.',
+    line: 'Poppy and the Lonely Hedgehog, with its interactive activity book.',
     problem: 'A story about empathy and the games to practise it, in one download.',
     body: [
       "Poppy and the Lonely Hedgehog with Hugo's Kindness Activity Book. Meet Hugo in the story, then practise Notice, Wonder, Care through play.",
@@ -188,7 +188,7 @@ export const products = [
       ...poppyReceive,
     ],
     poppy: true,
-    alt: "Hugo's Kindness Bundle, the storybook and activity book shown together on two devices",
+    alt: 'The Kindness Bundle, the storybook on a tablet and the activity book on a phone, on a green picnic blanket in a sunflower field',
   },
 
   // ---------------- Journals & Reflection ----------------

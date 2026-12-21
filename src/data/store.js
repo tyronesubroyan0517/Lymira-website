@@ -14,5 +14,13 @@ try {
   console.warn('[store] catalog not loaded:', e.message)
 }
 
-export const products = mergeProducts(base, catalog).map((p) => ({ ...p, sellsHere: sellsHere(p) }))
+// Renamed products. A record saved on the admin page before the rename still carries the
+// old name, so the new name and short description from content.js win until it is saved again.
+const renamed = { "Poppy's Feelings Bundle": 'poppys-feelings-bundle', "Hugo's Kindness Bundle": 'hugos-kindness-bundle' }
+const renameOld = (p) => {
+  const fresh = renamed[p.title] === p.slug && base.find((b) => b.slug === p.slug)
+  return fresh ? { ...p, title: fresh.title, line: fresh.line, alt: fresh.alt } : p
+}
+
+export const products = mergeProducts(base, catalog).map(renameOld).map((p) => ({ ...p, sellsHere: sellsHere(p) }))
 export const productImage = (p) => (p.image ? `/media/${p.image}` : null)
