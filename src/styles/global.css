@@ -1222,19 +1222,62 @@ main.flora { position: relative; --fc: clamp(70px, 19vw, 360px);
    screen height, opening on the phone booth, post box and rug, and swiping sideways. */
 .ct-scene { position: relative; }
 .ct-scroll { position: relative; }
-.ct-stage { position: relative; width: 100%; aspect-ratio: 1456 / 819; }
+.ct-stage { position: relative; width: 100%; aspect-ratio: 1672 / 941; }
 .ct-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .ct-hint { display: none; }
 @media (max-width: 47.99rem) and (orientation: portrait) {
   .ct-scroll { height: 70svh; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; }
   .ct-scroll::-webkit-scrollbar { display: none; }
   .ct-stage { width: auto; height: 100%; }
-  .ct-hint { display: block; }
+  .ct-hint { display: block; top: calc(70svh - 6.6rem); bottom: auto; }
 }
+/* The booth's screen: a WhatsApp button, placed in % of the picture so it stays put. */
+.ct-screen {
+  position: absolute; left: 44%; top: 30.2%; width: 10.8%; height: 35.2%; z-index: 2; display: block;
+  border-radius: 12% / 6.6%; container-type: inline-size; cursor: pointer;
+  transition: box-shadow .35s ease, filter .35s ease;
+}
+.ct-screen::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 40%, rgba(255, 246, 232, .5), rgba(255, 246, 232, 0) 70%); opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.ct-screen:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (hover: hover) {
+  .ct-screen:hover { box-shadow: 0 0 2.2rem .3rem rgba(255, 214, 170, .75), 0 0 .6rem rgba(212, 168, 116, .9); filter: brightness(1.06); }
+  .ct-screen:hover::after { opacity: 1; }
+}
+.ct-brand { position: absolute; left: 6%; right: 6%; top: 7%; height: 47%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; }
+.ct-mono { width: 38cqw; height: auto; filter: drop-shadow(0 1.5cqw 2cqw rgba(58, 44, 53, .2)); }
+.ct-letters { width: 86cqw; height: auto; }
+/* Incoming call: soft rings grow from the telephone every 2 seconds, and it rings a little. */
+.ct-ring { position: absolute; left: 52%; top: 80%; width: 80cqw; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none;
+  border: max(1px, .9cqw) solid rgba(222, 178, 120, .75); box-shadow: 0 0 3cqw rgba(232, 150, 150, .45), inset 0 0 3cqw rgba(232, 150, 150, .35);
+  animation: ct-ring 2s ease-out infinite; }
+.ct-ring + .ct-ring { animation-delay: .7s; }
+@keyframes ct-ring { 0% { scale: .3; opacity: 0; } 15% { opacity: .9; } 100% { scale: 1.15; opacity: 0; } }
+.ct-phone { position: absolute; left: 16.8%; top: 65.5%; width: 70.3%; height: auto; transform-origin: 50% 80%; animation: ct-ringing 2s ease-in-out infinite; pointer-events: none; }
+@keyframes ct-ringing { 0%, 30%, 100% { rotate: 0deg; } 5% { rotate: -2.5deg; } 10% { rotate: 2.5deg; } 15% { rotate: -2deg; } 20% { rotate: 1.5deg; } 25% { rotate: -.8deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .ct-ring, .ct-phone { animation: none; }
+  .ct-ring { scale: .62; opacity: .7; }
+  .ct-ring + .ct-ring { scale: .95; opacity: .4; }
+}
+/* The card under the booth: the Tailor-Made card, placed over the rug so the screen stays clear. */
+.ct-panel { position: relative; }
+@media (min-width: 48rem), (orientation: landscape) {
+  .ct-panel { margin-top: -17%; left: -0.6%; }
+}
+@media (min-width: 60rem) {
+  .ct-panel { position: relative; left: -0.6%; bottom: auto; transform: none; margin: -17.2% auto 0; }
+}
+/* WhatsApp and Email cards: the same size and position, in sage and dusty rose. */
+.ct-cards { align-items: stretch; grid-auto-rows: 1fr; }
+.ct-cards .contact-card { height: 100%; }
+.ct-cards .contact-card .btn { margin-top: auto; }
+.ct-card-wa { background: var(--wash-sage); box-shadow: inset 0 0 0 1px rgba(124, 148, 115, .45); }
+.ct-card-mail { background: var(--wash-rose); box-shadow: inset 0 0 0 1px rgba(201, 124, 124, .4); }
+.ct-card-mail .btn-ghost { background: rgba(255, 251, 244, .7); }
 .ct-body { padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(1rem, 3vw, 2rem); }
 .ct-block { width: min(1080px, calc(100% - 2 * max(20px, 4vw))); margin-inline: auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1rem; }
 .ct-block + .ct-block { margin-top: clamp(2.5rem, 6vw, 4rem); }
-.ct-head h1 { margin: 0; max-width: 18ch; }
+.ct-head h2 { margin: 0; max-width: 18ch; }
 .ct-head .lede { margin: 0 auto; }
 .ct-cards { width: min(100%, 52rem); margin-inline: auto; }
 .ct-cards .contact-card { align-items: center; text-align: center; }

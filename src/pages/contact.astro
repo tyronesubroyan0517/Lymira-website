@@ -8,27 +8,43 @@ const ext = { target: '_blank', rel: 'noopener' }
   <section class="ct-scene" aria-label="The Lymira post room">
     <div class="ct-scroll" data-ct-scroll>
       <div class="ct-stage">
-        <img class="ct-img" src="/assets/brand/contact-booth.webp" alt="A pastel post room with a rose-covered phone booth, a golden post box, a writing desk, a bicycle with flower baskets, a fountain and a patterned rug" width="1456" height="819" fetchpriority="high" decoding="async" />
+        <img class="ct-img" src="/assets/brand/contact-booth.webp" alt="A pink post room with a rose-covered phone booth, a golden post box, a writing desk, a bicycle with flower baskets, a fountain and a patterned rug" width="1672" height="941" fetchpriority="high" decoding="async" />
+        <!-- The screen inside the phone booth is a WhatsApp button. -->
+        <a class="ct-screen" href={site.whatsapp} {...ext} aria-label="Chat with Lymira Creations on WhatsApp">
+          <span class="ct-brand" aria-hidden="true">
+            <img class="ct-mono" src="/assets/brand/monogram.webp" alt="" width="480" height="480" />
+            <img class="ct-letters" src="/assets/brand/hero-lettering.webp" alt="" width="1300" height="678" />
+          </span>
+          <span class="ct-ring" aria-hidden="true"></span>
+          <span class="ct-ring" aria-hidden="true"></span>
+          <img class="ct-phone" src="/assets/brand/contact-phone.webp" alt="" width="381" height="318" aria-hidden="true" />
+        </a>
       </div>
     </div>
     <p class="swipe-hint ct-hint" data-ct-hint aria-hidden="true">← Swipe to look around →</p>
+    <div class="tm-panel ct-panel">
+      <p class="eyebrow">Contact</p>
+      <h1>Let’s create something<br /> beautiful together</h1>
+      <p class="tm-line">Questions, custom orders or a little help choosing, we’d love to hear from you.</p>
+      <a class="btn" href={site.whatsapp} {...ext}>Chat on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
   </section>
 
   <div class="ct-body">
     <section class="ct-block ct-head">
-      <h1 data-split>We would love to hear from you</h1>
+      <h2 data-split>We would love to hear from you</h2>
       <p class="lede" data-reveal>For orders, tailor-made designs, a Reconnect Call or a question about any creation.</p>
     </section>
 
     <section class="ct-block">
       <div class="contact-cards ct-cards">
-        <div class="contact-card" data-reveal>
+        <div class="contact-card ct-card-wa" data-reveal>
           <p class="eyebrow">WhatsApp</p>
           <p class="value">+971 50 179 9508</p>
           <p class="muted">The quickest way to reach us, and where tailor-made orders begin.</p>
           <a class="btn" href={site.whatsapp} {...ext}>Message us <span class="arrow" aria-hidden="true">→</span></a>
         </div>
-        <div class="contact-card" data-reveal>
+        <div class="contact-card ct-card-mail" data-reveal>
           <p class="eyebrow">Email</p>
           <p class="value">{site.email}</p>
           <p class="muted">For anything that needs a longer note.</p>

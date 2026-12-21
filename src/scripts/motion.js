@@ -761,7 +761,7 @@ function contactScene() {
   const centre = () => {
     if (swiped || scroller.scrollWidth <= scroller.clientWidth + 2) return
     auto = true
-    scroller.scrollLeft = stage.offsetWidth * 0.555 - scroller.clientWidth / 2
+    scroller.scrollLeft = stage.offsetWidth * 0.494 - scroller.clientWidth / 2
     requestAnimationFrame(() => requestAnimationFrame(() => { auto = false }))
   }
   centre()
