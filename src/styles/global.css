@@ -1273,9 +1273,12 @@ main.flora { position: relative; --fc: clamp(70px, 19vw, 360px);
 .pg-dot.on { background: #C9A063; transform: scale(1.2); }
 @media (prefers-reduced-motion: reduce) { .pg-arrow, .pg-dot { transition: none; } }
 
-/* Shop rows: one tablet per row on small phones, two on tablets and laptops. */
-.shop-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.75rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3rem); align-items: start; }
-@media (min-width: 40rem) { .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Shop rows, centred: one tablet per row on small phones, two on tablets, three on laptops
+   and desktops. A shorter last row stays centred. Tablets keep their own size rules. */
+.shop-grid { --cols: 1; --gap: clamp(1.25rem, 3vw, 2.5rem); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: clamp(2.75rem, 6vw, 4rem) var(--gap); max-width: 72rem; margin-inline: auto; }
+.shop-grid > * { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
+@media (min-width: 40rem) { .shop-grid { --cols: 2; } }
+@media (min-width: 68rem) { .shop-grid { --cols: 3; } }
 .tcard { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; text-align: center; min-width: 0; color: var(--ink); }
 .tcard .card-body { align-items: center; text-decoration: none; color: inherit; max-width: 26rem; }
 .tcard .card-body:hover h3 { color: var(--sage-deep); }
