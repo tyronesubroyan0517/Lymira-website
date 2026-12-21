@@ -25,11 +25,11 @@ store; one that is not on sale yet (no download file on the admin page) shows "O
 
 ## Product pictures (the gold tablets)
 
-Every product shows in the champagne-gold tablet as a swipeable gallery: its video first (if any),
-then its pictures. Make pictures exactly 700 × 992 pixels; other shapes are cropped to fill, centred.
+Every product shows in the champagne-gold tablet as a swipeable gallery: its pictures first, then its
+video (if any), which plays when swiped to. Make pictures exactly 700 × 992 pixels; other shapes are cropped to fill, centred.
 On the admin page: "Main picture", "More pictures" (add, reorder, remove) and "Cover video".
 In the code: `public/assets/products/<slug>.webp`, then `<slug>-2.webp` … `<slug>-9.webp`, and
-`<slug>.mp4` for a video. Pictures added on the admin page take the place of the ones in the code.
+`<slug>-end.mp4` for a video (last slide). Pictures added on the admin page take the place of the ones in the code.
 
 ## Motion
 

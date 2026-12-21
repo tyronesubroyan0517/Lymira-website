@@ -55,7 +55,7 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
       <h2>Picture</h2>
       <div class="pic">
         <img id="pic-preview" src={pic || ''} alt="" hidden={!pic} />
-        <label>Main picture <span class="hint">The first picture in the gold tablet. Exactly 700 × 992 pixels (WebP, JPG or PNG), up to 15 MB.</span>
+        <label>Main picture <span class="hint">The first slide in the gold tablet. Exactly 700 × 992 pixels (WebP, JPG or PNG), up to 15 MB.</span>
           <input type="file" name="image" accept="image/webp,image/jpeg,image/png" />
         </label>
       </div>
@@ -73,7 +73,7 @@ const join = (a) => (Array.isArray(a) ? a.join('\n') : '')
 
     <section class="card grid">
       <h2>Cover video <span class="muted small">(optional)</span></h2>
-      <p class="muted small">The first slide in the gold tablet, on the shop and the product page: silent, on a loop, playing while it is on screen. The main picture shows while it loads. Use an MP4, up to 60 MB; a short clip of 10 to 20 seconds, about 720 pixels wide, loads fastest on phones.</p>
+      <p class="muted small">Shown after the pictures in the gold tablet, on the shop and the product page: silent, on a loop, playing when a visitor swipes to it. Use an MP4, up to 60 MB; a short clip of 10 to 20 seconds, about 720 pixels wide, loads fastest on phones.</p>
       <div class="pic">
         <video id="video-preview" src={vid || undefined} muted loop playsinline autoplay hidden={!vid}></video>
         <div class="grid">
