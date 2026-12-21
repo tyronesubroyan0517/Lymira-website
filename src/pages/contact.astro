@@ -4,17 +4,24 @@ import Sprig from '../components/Sprig.astro'
 import { site } from '../data/content.js'
 const ext = { target: '_blank', rel: 'noopener' }
 ---
-<Layout back="home" title="Contact | Lymira Creations" description="Contact Lymira Creations on WhatsApp or by email for orders, tailor-made designs and enquiries.">
-  <section class="page-head">
-    <div class="wrap section-head">
-      <h1 data-split>We would love to hear from you</h1>
-      <p class="lede" data-reveal>For orders, tailor-made designs, a Reconnect Call or a question about any creation.</p>
+<Layout back="home" flora="full" title="Contact | Lymira Creations" description="Contact Lymira Creations on WhatsApp or by email for orders, tailor-made designs and enquiries.">
+  <section class="ct-scene" aria-label="The Lymira post room">
+    <div class="ct-scroll" data-ct-scroll>
+      <div class="ct-stage">
+        <img class="ct-img" src="/assets/brand/contact-booth.webp" alt="A pastel post room with a rose-covered phone booth, a golden post box, a writing desk, a bicycle with flower baskets, a fountain and a patterned rug" width="1456" height="819" fetchpriority="high" decoding="async" />
+      </div>
     </div>
+    <p class="swipe-hint ct-hint" data-ct-hint aria-hidden="true">← Swipe to look around →</p>
   </section>
 
-  <section class="section-tight">
-    <div class="wrap">
-      <div class="contact-cards">
+  <div class="ct-body">
+    <section class="ct-block ct-head">
+      <h1 data-split>We would love to hear from you</h1>
+      <p class="lede" data-reveal>For orders, tailor-made designs, a Reconnect Call or a question about any creation.</p>
+    </section>
+
+    <section class="ct-block">
+      <div class="contact-cards ct-cards">
         <div class="contact-card" data-reveal>
           <p class="eyebrow">WhatsApp</p>
           <p class="value">+971 50 179 9508</p>
@@ -28,17 +35,15 @@ const ext = { target: '_blank', rel: 'noopener' }
           <a class="btn btn-ghost" href={`mailto:${site.email}`}>Write an email</a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="wrap narrow stack center">
+    <section class="ct-block ct-follow">
       <Sprig />
       <h2 data-split>Follow the studio</h2>
-      <div class="chips" style="flex-wrap:wrap;justify-content:center" data-reveal>
+      <div class="chips" data-reveal>
         {site.social.map((s) => <a class="chip" href={s.url} {...ext}>{s.label}</a>)}
         <a class="chip" href={site.store} {...ext}>Online store</a>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </Layout>

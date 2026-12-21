@@ -1,5 +1,6 @@
 ---
 import BackTag from '../components/BackTag.astro'
+import Butterfly from '../components/Butterfly.astro'
 import { ClientRouter } from 'astro:transitions'
 import '../styles/global.css'
 import Monogram from '../components/Monogram.astro'
@@ -9,7 +10,7 @@ import { site } from '../data/content.js'
 import { products } from '../data/store.js'
 const hasCart = products.some((p) => p.sellsHere)
 
-const { title, description, bodyClass = "", noindex = false, back = null } = Astro.props
+const { title, description, bodyClass = "", noindex = false, back = null, flora = null } = Astro.props
 const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '/'), site.domain).href
 const NAV = [
   ['/', 'Home'],
@@ -88,7 +89,14 @@ const pageTransition = {
     </div>
   </header>
 
-  <main id="main" transition:animate={pageTransition}>
+  <main id="main" class:list={[{ flora: flora }]} transition:animate={pageTransition}>
+    {flora === 'full' && (
+      <div class="page-flies" aria-hidden="true">
+        <Butterfly color="blush-pink" class="bf-drift bf-small" />
+        <Butterfly color="lavender" class="bf-drift bf-small" />
+        <Butterfly color="powder-blue" class="bf-drift bf-small bf-wide" />
+      </div>
+    )}
     <slot />
     {back && <div class="back-foot"><BackTag to={back} /></div>}
   </main>

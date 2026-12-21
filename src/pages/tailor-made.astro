@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Butterfly from '../components/Butterfly.astro'
-import { site, reviews, aed } from '../data/content.js'
+import ReviewCard from '../components/ReviewCard.astro'
+import { site, reviews } from '../data/content.js'
 const ext = { target: '_blank', rel: 'noopener' }
 const book = site.whatsapp
 const steps = [
@@ -28,11 +29,13 @@ const tiers = [
     items: ['Designed from scratch in your own colours and theme', 'Everything in Essential, plus:', 'Timeline and entourage', 'Dress code and love story'],
   },
 ]
+// Custom storybooks, each card in its own colour.
 const storybooks = [
-  ['Story character', 'One custom character for your story', 40],
-  ['Mini storybook', '8 illustrated pages', 250],
-  ['Storybook + activity book', '16 pages, story and activities together', 450],
+  { name: 'Story character', line: 'One custom character for your story', usd: '$40', aed: 'AED 147', tone: 'rose' },
+  { name: 'Mini storybook', line: '8 illustrated pages', usd: '$250', aed: 'AED 918', tone: 'blue' },
+  { name: 'Storybook + activity book', line: '16 pages, story and activities together', usd: '$450', aed: 'AED 1,653', tone: 'sage' },
 ]
+const tones = ['rose', 'blue', 'lavender']
 const nutan = reviews.find((r) => r.name === 'Nutan')
 const ty = reviews.find((r) => r.about === 'Poppy and the Garden of Feelings')
 ---
@@ -72,8 +75,8 @@ const ty = reviews.find((r) => r.about === 'Poppy and the Garden of Feelings')
     <section class="tm-block">
       <h2 class="tm-h2" data-split>Choose your option</h2>
       <div class="tiers">
-        {tiers.map((t) => (
-          <article class:list={['tier', t.top && 'tier-top']} data-reveal>
+        {tiers.map((t, i) => (
+          <article class:list={['tier', `tone-${tones[i]}`]} data-reveal>
             {t.top && <p class="tier-flag">{t.top}</p>}
             <p class="tier-n">Option {t.n}</p>
             <h3>{t.name}</h3>
@@ -84,31 +87,33 @@ const ty = reviews.find((r) => r.about === 'Poppy and the Garden of Feelings')
           </article>
         ))}
       </div>
-      {nutan && <p class="yuri-aside tm-aside" data-reveal>“{nutan.quote}” {nutan.name}, {nutan.about.toLowerCase()}</p>}
+      {nutan && <ReviewCard review={nutan} />}
     </section>
 
-    <section class="tm-block" id="storybooks">
+    <section class="tm-block sb-section" id="storybooks">
       <div class="section-head center">
-        <p class="eyebrow">Custom SEL storybooks</p>
-        <h2 class="tm-h2" data-split>A story written for your child or your classroom</h2>
-        <p class="lede" data-reveal>Social-emotional learning storybooks and activity books, written and illustrated to order by a former teacher. For families, teachers and schools.</p>
+        <h2 class="tm-h2" data-split>Custom SEL storybooks</h2>
+        <p class="lede" data-reveal>A story written and illustrated for your child, your class or your school, to help little hearts understand big feelings.</p>
       </div>
-      <div class="steps">
-        {storybooks.map(([t, d, v]) => (
-          <div class="step" data-reveal><h3>{t}</h3><p>{d}</p><p class="price">${v} <span class="aed">· {aed(v)}</span></p></div>
+      <div class="tiers">
+        {storybooks.map((b) => (
+          <article class:list={['tier', 'sb-card', `tone-${b.tone}`]} data-reveal>
+            <h3>{b.name}</h3>
+            <p class="sb-line">{b.line}</p>
+            <p class="tier-price">{b.usd} <span>· {b.aed}</span></p>
+          </article>
         ))}
       </div>
-      <p class="muted tm-center" data-reveal>Storybooks for schools are quoted on request.</p>
-      {ty && (
-        <figure class="review tm-review" data-reveal>
-          <span class="review-mark" aria-hidden="true">“</span>
-          <blockquote>{ty.quote}</blockquote>
-          <figcaption><strong>{ty.name}</strong> · {ty.about}</figcaption>
-        </figure>
-      )}
+      <p class="sb-note" data-reveal>Storybooks for schools are quoted on request.</p>
       <div class="btn-row tm-center" data-reveal>
-        <a class="btn" href={book} {...ext}>Book on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href="https://wa.me/971501799508" {...ext}>Book on WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </section>
+
+    {ty && (
+      <section class="tm-block">
+        <ReviewCard review={{ ...ty, name: 'Ty' }} />
+      </section>
+    )}
   </div>
 </Layout>

@@ -667,6 +667,110 @@ function studioFlies(calm = false) {
   drifter(b, box, area, { calm, rest: [0.63, 0.3] })
 }
 
+// ---------- Floral pages: two or three faint butterflies ----------
+// They wander in the open space of the screen the visitor is looking at, and only
+// ever settle where nothing sits underneath: no words, buttons, links or pictures.
+const BUSY = 'a, button, img, video, picture, svg, canvas, iframe, input, textarea, select, label, h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption, table, .btn, .chip, .card, .slot, .shelf-pill, .contact-card, .tier, .back-tag-row, .site-header'
+function clearAt(x, y) {
+  const el = document.elementFromPoint(x, y)
+  if (!el) return false
+  if (el.closest(BUSY)) return false
+  // Any loose words directly inside the element under the point also count as text.
+  return ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
+}
+// Clear all round, with a margin of about one butterfly; points off the screen don't count.
+function roomAt(x, y, size) {
+  const vw = document.documentElement.clientWidth, a = size * 0.45, b = size * (small() ? 0.6 : 1.1)
+  const pts = [[0, 0], [-a, -a], [a, -a], [-a, a], [a, a], [-b, 0], [b, 0], [0, -b], [0, b], [-b, -b], [b, -b], [-b, b], [b, b]]
+  return pts.every(([dx, dy]) => x + dx < 0 || x + dx > vw - 1 || clearAt(x + dx, y + dy))
+}
+function freeSpot(size, avoid = []) {
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight
+  const top = (document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0) + 16
+  for (let i = 0; i < 60; i++) {
+    const edge = Math.random() < 0.65
+    // Phones have narrow margins, so there a butterfly may perch half over the screen's edge.
+    const side = small() ? 0.06 : 0.11, inset = small() ? size * 0.1 : size * 0.6
+    const x = edge ? (Math.random() < 0.5 ? gsap.utils.random(inset, vw * side) : gsap.utils.random(vw * (1 - side), vw - inset)) : gsap.utils.random(size, vw - size)
+    const y = gsap.utils.random(top + size, vh - size * 1.5)
+    if (avoid.some(([ax, ay]) => Math.hypot(ax - x, ay - y) < size * 4)) continue
+    if (roomAt(x, y, size)) return [x, y]
+  }
+  return null
+}
+function pageFlies(calm = false) {
+  const box = document.querySelector('.page-flies')
+  if (!box) return
+  const flies = [...box.querySelectorAll('.bf-drift')].filter((el) => getComputedStyle(el).display !== 'none').slice(0, small() ? 2 : 3)
+  const taken = new Map()
+  const toBox = ([x, y]) => { const r = box.getBoundingClientRect(); return { x: x - r.left, y: y - r.top } }
+  const spot = (el) => {
+    const others = flies.filter((f) => f !== el).map((f) => taken.get(f)).filter(Boolean)
+    const s = freeSpot(el.offsetWidth || 32, others)
+    if (s) taken.set(el, s)
+    return s
+  }
+  const settle = (el) => { const s = spot(el); if (s) { const p = toBox(s); gsap.set(el, { x: p.x, y: p.y, xPercent: -50, yPercent: -50, autoAlpha: 1 }) } else gsap.set(el, { autoAlpha: 0 }) }
+  if (calm) {
+    // Still: each one is set down once, in a clear spot, and stays there.
+    const place = () => flies.forEach(settle)
+    requestAnimationFrame(place)
+    return
+  }
+  let alive = true
+  const calls = []
+  flies.forEach((el, i) => {
+    wake(el)
+    gsap.set(el, { autoAlpha: 0 })
+    const next = () => {
+      if (!alive) return
+      const s = spot(el)
+      if (!s) { calls.push(gsap.delayedCall(2, next)); return }
+      const end = toBox(s)
+      // Left far behind by the scroll: slip in from the nearer side of the screen.
+      const r = el.getBoundingClientRect()
+      if (r.bottom < -40 || r.top > window.innerHeight + 40 || gsap.getProperty(el, 'opacity') === 0) {
+        const from = toBox([end.x < box.offsetWidth / 2 ? -40 : document.documentElement.clientWidth + 40, s[1] + gsap.utils.random(-80, 80)])
+        gsap.set(el, { x: from.x, y: from.y, xPercent: -50, yPercent: -50, autoAlpha: 1 })
+      }
+      flight(el, end, {
+        duration: gsap.utils.random(6, 9.5),
+        onComplete: () => {
+          // Something may have scrolled in underneath on the way: rest only if it is still clear.
+          const c = el.getBoundingClientRect(), ok = freeSpotOk(c)
+          showPose(el, 'front')
+          if (ok) breathe(el, 0.8)
+          calls.push(gsap.delayedCall(ok ? gsap.utils.random(2.5, 5) : 0.2, next))
+        },
+      })
+    }
+    calls.push(gsap.delayedCall(0.8 + i * 1.6, next))
+  })
+  extras.push({ destroy: () => { alive = false; calls.forEach((c) => c.kill()); flies.forEach((el) => { gsap.killTweensOf(el); still(el) }) } })
+}
+const freeSpotOk = (r) => roomAt(r.left + r.width / 2, r.top + r.height / 2, r.width)
+
+// ---------- Contact: the post-room scene ----------
+// Phones open centred on the phone booth, post box and rug, and can swipe sideways
+// to the bicycle and the fountain. The hint fades after the first swipe.
+function contactScene() {
+  const scroller = document.querySelector('[data-ct-scroll]')
+  if (!scroller) return
+  const stage = scroller.querySelector('.ct-stage'), hint = document.querySelector('[data-ct-hint]')
+  let auto = false, swiped = false
+  const centre = () => {
+    if (swiped || scroller.scrollWidth <= scroller.clientWidth + 2) return
+    auto = true
+    scroller.scrollLeft = stage.offsetWidth * 0.555 - scroller.clientWidth / 2
+    requestAnimationFrame(() => requestAnimationFrame(() => { auto = false }))
+  }
+  centre()
+  const onScroll = () => { if (auto) return; swiped = true; hint?.classList.add('is-gone') }
+  scroller.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', centre)
+  extras.push({ destroy: () => { scroller.removeEventListener('scroll', onScroll); window.removeEventListener('resize', centre) } })
+}
+
 // ---------- Home: statement that fills in word by word ----------
 function statement() {
   document.querySelectorAll('[data-fill]').forEach((el) => {
@@ -749,6 +853,8 @@ function init() {
       storyFlies(true)
       shopRoom(true)
       studioFlies(true)
+      pageFlies(true)
+      contactScene(true)
     })
     return
   }
@@ -769,6 +875,8 @@ function init() {
     storyFlies()
     shopRoom()
     studioFlies()
+    pageFlies()
+    contactScene()
     reveals()
     tilt()
   })

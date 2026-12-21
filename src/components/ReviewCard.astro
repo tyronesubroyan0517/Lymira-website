@@ -1,0 +1,11 @@
+---
+// A testimonial card: the wax seal, a large gold quote mark, the words, then the name.
+const { review } = Astro.props
+---
+<figure class="rv-card" data-reveal>
+  <span class="rv-edge t" aria-hidden="true"></span><span class="rv-edge b" aria-hidden="true"></span><span class="rv-edge l" aria-hidden="true"></span><span class="rv-edge r" aria-hidden="true"></span>
+  <img class="rv-seal" src="/assets/story/seal.webp" alt="" width="248" height="248" loading="lazy" decoding="async" />
+  <span class="rv-mark" aria-hidden="true">“</span>
+  <blockquote>{review.quote}</blockquote>
+  <figcaption><span class="rv-name">{review.name}</span><span class="rv-about">{review.about}</span></figcaption>
+</figure>
