@@ -90,6 +90,17 @@ Keys are pasted into Vercel only. Never put them in this repository.
 
 After adding them, redeploy once. `/admin` shows which ones are connected.
 
+### Safety
+
+- Admin sign-in allows 5 tries per visitor in 15 minutes (`src/lib/store/tries.js`). The count is kept in the
+  running server's memory. For a stronger second lock, add a rate limit on `/api/admin/login` in Vercel → Firewall.
+- Changing `ADMIN_PASSWORD` signs everyone out once the site is redeployed.
+- Every save keeps the previous product list in the Blob store, under `catalog/backups/`. To undo a mistake, copy
+  the backup you want over `catalog/products.json`.
+- A fully refunded order can no longer be downloaded.
+- Browser protections are the `headers` in `vercel.json`.
+- Run `npm audit` every month and keep Astro and `@astrojs/vercel` up to date.
+
 ### Trying it locally
 
 `ADMIN_PASSWORD=anything npm run dev`, then open http://localhost:4321/admin. Without a Blob

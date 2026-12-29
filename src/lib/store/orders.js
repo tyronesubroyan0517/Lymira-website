@@ -36,8 +36,22 @@ export async function paidOrder(sessionId) {
     return null
   }
   if (session.payment_status !== 'paid') return { session, paid: false }
+  if (await refunded(s, session)) return { session, paid: false, refunded: true }
   const expired = Date.now() / 1000 - session.created > DOWNLOAD_DAYS * 86400
   const catalog = await loadCatalog()
   const products = orderSlugs(session.metadata).map((slug) => catalog.find((p) => p.slug === slug)).filter(Boolean)
   return { session, paid: true, expired, products }
+}
+
+// True when the whole payment was given back. If Stripe cannot be asked, the buyer keeps
+// their downloads: a paying customer must never be locked out by a hiccup.
+async function refunded(s, session) {
+  if (!session.payment_intent) return false
+  try {
+    const pi = await s.paymentIntents.retrieve(String(session.payment_intent), { expand: ['latest_charge'] })
+    return Boolean(pi.latest_charge?.refunded)
+  } catch (e) {
+    console.error('[refund check]', e.message)
+    return false
+  }
 }

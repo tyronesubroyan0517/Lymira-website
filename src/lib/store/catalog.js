@@ -11,6 +11,9 @@ export async function loadCatalog() {
 }
 
 export async function saveCatalog(products) {
+  // Keep a dated copy of the list as it was, so a mistake can be undone.
+  const before = await readJSON(CATALOG_PATH)
+  if (before) await writeJSON(`catalog/backups/${new Date().toISOString().replace(/[:.]/g, '-')}.json`, before)
   await writeJSON(CATALOG_PATH, { updatedAt: new Date().toISOString(), products })
 }
 

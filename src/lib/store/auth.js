@@ -4,7 +4,8 @@ import crypto from 'node:crypto'
 export const COOKIE = 'lymira_admin'
 const WEEK = 7 * 24 * 60 * 60
 
-const secret = () => process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || ''
+// The password is always part of the key, so changing it signs everyone out.
+const secret = () => `${process.env.ADMIN_SESSION_SECRET || ''}:${process.env.ADMIN_PASSWORD || ''}`
 const sign = (v) => crypto.createHmac('sha256', 'lymira-admin:' + secret()).update(v).digest('base64url')
 
 export function passwordMatches(input) {

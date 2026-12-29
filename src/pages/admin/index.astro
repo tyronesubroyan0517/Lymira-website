@@ -11,6 +11,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store')
 const signedIn = isAdmin(Astro.cookies)
 const noPassword = !process.env.ADMIN_PASSWORD
 const wrong = Astro.url.searchParams.has('wrong')
+const wait = Astro.url.searchParams.has('wait')
 const saved = Astro.url.searchParams.get('saved')
 const list = signedIn ? await allProducts() : []
 const status = signedIn ? setupStatus() : null
@@ -28,6 +29,7 @@ const how = (p) =>
         <form method="post" action="/api/admin/login">
           <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus /></label>
           {wrong && <p style="color:#8A4545">That password did not match. Please try again.</p>}
+          {wait && <p style="color:#8A4545">Too many tries. Please wait 15 minutes, then try again.</p>}
           <button class="btn" type="submit">Sign in</button>
         </form>
       )}

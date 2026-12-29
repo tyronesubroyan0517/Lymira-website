@@ -60,6 +60,12 @@ const one = items.length === 1 ? items[0] : null
           <p class="thanks-line">Download links last {DOWNLOAD_DAYS} days. Send us a message and we will send your files again.</p>
           <a class="btn" href={site.whatsapp} {...ext}>Message us on WhatsApp</a>
         </>
+      ) : order?.refunded ? (
+        <>
+          <h1>This order was refunded</h1>
+          <p class="thanks-line">The downloads are closed now. If this looks wrong, send us a message and we will help.</p>
+          <a class="btn" href={site.whatsapp} {...ext}>Message us on WhatsApp</a>
+        </>
       ) : order && !order.paid ? (
         <>
           <h1>Your payment is still processing</h1>
