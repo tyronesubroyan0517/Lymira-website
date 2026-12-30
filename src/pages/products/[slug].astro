@@ -5,6 +5,7 @@ import ProductCard from '../../components/ProductCard.astro'
 import { site, categories, shelves, aed } from '../../data/content.js'
 import { products } from '../../data/store.js'
 import { wa } from '../../lib/assets.js'
+import { toCents } from '../../lib/store/catalog.js'
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }))
@@ -49,7 +50,7 @@ if (p.poppy)
 ---
 <Layout back="store" flora="full" title={`${p.title} | Lymira Creations`} description={`${p.problem} ${p.line} Instant digital download from Lymira Creations.`}>
   <div class="wrap">
-    <article class="product">
+    <article class="product" data-pixel-product={p.slug} data-cents={toCents(p.price) || 0}>
       <div class="product-media">
         <div class="main-shot" style="position:relative">
           {p.comingSoon && <span class="badge">Coming soon</span>}

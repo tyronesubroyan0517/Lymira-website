@@ -46,6 +46,14 @@ New visitors see the free ebook offer once, a moment after their first page open
 (`src/components/GiftPopup.astro`). Until `giftForm` in `src/data/content.js` holds an email
 service's sign-up form address, the button opens WhatsApp to ask Yuri for the ebook.
 
+## Meta Pixel and the cookie question
+
+`metaPixel` in `src/data/content.js` is the number of "Lymira Pixel" in Meta Events Manager. Nothing loads
+from Meta until a visitor says yes to the cookie question; "Cookie choice" in the footer changes the answer.
+Then the site sends: PageView, ViewContent, AddToCart, InitiateCheckout and Purchase (once per order).
+Meta's code never runs on `/thank-you`, because that address opens the buyer's downloads; the purchase is
+sent from the hidden page `/order-recorded` instead. The code is in `src/scripts/meta-pixel.js`.
+
 ## Prices and checkout
 
 - Prices are in US dollars with dirhams beside them, converted at the fixed peg in `src/data/content.js`

@@ -1,0 +1,14 @@
+---
+// The small question about Meta's ad cookie. Shown until the visitor answers; the
+// "Cookie choice" link in the footer opens it again. See src/scripts/meta-pixel.js.
+import { site } from '../data/content.js'
+---
+{site.metaPixel && (
+  <section class="cookie-ask" id="cookie-ask" data-pixel={site.metaPixel} aria-label="Cookie choice" hidden transition:persist="cookie-ask">
+    <p>May we use a Meta (Facebook and Instagram) cookie to see which of our ads bring people here? The shop works either way.</p>
+    <div class="cookie-btns">
+      <button type="button" data-cookie-answer="yes">Yes, that’s fine</button>
+      <button type="button" data-cookie-answer="no">No, thank you</button>
+    </div>
+  </section>
+)}

@@ -20,6 +20,9 @@ export const site = {
   // The address of the email sign-up form that sends the free ebook (MailerLite,
   // Kit and similar services give you one). Leave empty to ask for it on WhatsApp.
   giftForm: '',
+  // The Meta Pixel ("Lymira Pixel" in Meta Events Manager): shows which ads bring visitors
+  // and buyers. Leave empty to switch it, and the cookie question, off.
+  metaPixel: '1931172271383176',
   // The day the store opened. The story invitation counts the days since.
   founded: '2026-08-11',
   whatsapp: 'https://wa.me/971501799508',

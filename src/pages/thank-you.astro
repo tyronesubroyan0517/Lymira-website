@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro'
 import GoldTablet from '../components/GoldTablet.astro'
 import { site } from '../data/content.js'
 import { paidOrder, DOWNLOAD_DAYS } from '../lib/store/orders.js'
+import { createHash } from 'node:crypto'
 export const prerender = false
 
 const id = Astro.url.searchParams.get('session_id')
@@ -13,8 +14,20 @@ const items = order?.products || []
 const emailed = Boolean(process.env.RESEND_API_KEY) && order?.session?.customer_details?.email
 const ext = { target: '_blank', rel: 'noopener' }
 const one = items.length === 1 ? items[0] : null
+
+// What the Meta Pixel may know about a new order: the items, the amount and a one-way
+// code for the order (never the session id, which opens the downloads).
+const isNew = order?.paid && Date.now() / 1000 - order.session.created < 2 * 86400
+const sale = isNew && {
+  'data-eid': createHash('sha256').update(`lymira-order:${id}`).digest('hex').slice(0, 32),
+  'data-cents': order.session.amount_total,
+  'data-currency': order.session.currency.toUpperCase(),
+  'data-items': items.map((p) => p.slug).join(','),
+}
 ---
-<Layout title="Thank you | Lymira Creations" description="Your Lymira Creations downloads." noindex>
+<Layout title="Thank you | Lymira Creations" description="Your Lymira Creations downloads." noindex privateUrl>
+  <div hidden data-pixel-private></div>
+  {sale && <div hidden data-pixel-order {...sale}></div>}
   <section class="section thanks">
     <div class="wrap thanks-inner">
       {order?.paid && items.length && !order.expired ? (
