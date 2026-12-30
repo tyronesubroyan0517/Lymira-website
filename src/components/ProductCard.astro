@@ -1,7 +1,6 @@
 ---
 // A product on the shop shelves: its gold-tablet gallery, then the label and title underneath.
 import ProductGallery from './ProductGallery.astro'
-import { aed } from '../data/content.js'
 const { p } = Astro.props
 const price = p.price ?? (p.comingSoon ? 'Coming soon' : p.whatsapp ? 'Price on request' : 'See price')
 const href = `/products/${p.slug}`
@@ -15,6 +14,6 @@ const href = `/products/${p.slug}`
     <p class="card-meta">{p.type}</p>
     <h3>{p.title}</h3>
     <p class="card-line">{p.line}</p>
-    <p class={p.price ? 'price' : 'price small'}>{price}{p.price && <span class="aed"> · {aed(p.price)}</span>}</p>
+    <p class={p.price ? 'price' : 'price small'}>{price}</p>
   </a>
 </article>

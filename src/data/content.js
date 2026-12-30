@@ -456,5 +456,3 @@ export const shelves = [
   { id: 'tailor-made', name: 'Tailor-Made', blurb: 'Designed only for you, in the style you choose. Ordered on WhatsApp.' },
 ]
 
-// US dollars to UAE dirhams at the fixed peg (1 USD = 3.6725 AED), rounded to a whole dirham.
-export const aed = (usd) => `AED ${Math.round(parseFloat(String(usd).replace(/[^0-9.]/g, '')) * 3.6725).toLocaleString('en-US')}`

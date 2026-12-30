@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro'
 import ProductGallery from '../../components/ProductGallery.astro'
 import ProductCard from '../../components/ProductCard.astro'
-import { site, categories, shelves, aed } from '../../data/content.js'
+import { site, categories, shelves } from '../../data/content.js'
 import { products } from '../../data/store.js'
 import { wa } from '../../lib/assets.js'
 
@@ -60,7 +60,7 @@ if (p.poppy)
         <p class="eyebrow">{p.type}</p>
         <h1 data-split>{p.title}</h1>
         {p.subtitle && <p class="product-sub">{p.subtitle}</p>}
-        {p.price ? <p class="product-price">{p.price} <span class="aed">· {aed(p.price)}</span></p> : p.priceNote ? <p class="price small">{p.priceNote}</p> : p.comingSoon ? <p class="price small">Coming soon</p> : null}
+        {p.price ? <p class="product-price">{p.price}</p> : p.priceNote ? <p class="price small">{p.priceNote}</p> : p.comingSoon ? <p class="price small">Coming soon</p> : null}
         <p class="problem">{p.problem}</p>
         {(p.body || []).map((b) => <p>{b}</p>)}
         <div class="btn-row">

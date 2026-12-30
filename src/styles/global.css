@@ -538,7 +538,6 @@ body::before {
 .hero-banner .hero-center { padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter-r) 0 var(--gutter-l); }
 
 /* ---------- Prices in dirhams ---------- */
-.aed { font-size: 0.78em; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
 .rate strong small { display: block; font-size: 0.7em; font-weight: 500; opacity: 0.85; text-align: right; }
 .rate-lead strong small { font-size: 0.6em; }
 

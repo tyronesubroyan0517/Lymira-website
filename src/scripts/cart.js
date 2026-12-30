@@ -2,7 +2,6 @@
 // Digital products, so each one is in the cart at most once.
 const KEY = 'lymira-cart'
 const MAX = 20
-const AED = 3.6725
 
 export function readCart() {
   try {
@@ -20,7 +19,6 @@ export const addToCart = (slug) => { const c = readCart(); if (!c.includes(slug)
 export const removeFromCart = (slug) => writeCart(readCart().filter((s) => s !== slug))
 
 const money = (cents) => `$${(cents / 100).toFixed(2)}`
-const aed = (cents) => `AED ${Math.round((cents / 100) * AED).toLocaleString('en-US')}`
 
 function paintBadge() {
   const n = readCart().length
@@ -108,7 +106,6 @@ function cartPage() {
   summary.hidden = valid.length === 0
   list.hidden = valid.length === 0
   root.querySelector('[data-cart-total]').textContent = money(total)
-  root.querySelector('[data-cart-aed]').textContent = aed(total)
   root.querySelector('[data-cart-n]').textContent = `${valid.length} item${valid.length === 1 ? '' : 's'}`
 }
 
