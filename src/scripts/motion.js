@@ -900,9 +900,13 @@ function teardown() {
 const GIFT_KEY = 'lymira-gift-seen'
 const seen = () => { try { return localStorage.getItem(GIFT_KEY) === '1' } catch { return false } }
 const remember = () => { try { localStorage.setItem(GIFT_KEY, '1') } catch {} }
+// Product pages are left clear, so someone arriving from an ad sees the product first.
+const onProduct = () => location.pathname.startsWith('/products/')
 function gift() {
   const dlg = document.getElementById('gift-popup')
-  if (!dlg || dlg.dataset.bound) return
+  if (!dlg) return
+  offerGift(dlg)
+  if (dlg.dataset.bound) return
   dlg.dataset.bound = '1'
   const close = () => { remember(); dlg.close() }
   dlg.addEventListener('close', () => { remember(); lenis?.start() })
@@ -923,9 +927,11 @@ function gift() {
       btn.disabled = false; msg.textContent = 'That didn’t go through. Please try again in a moment.'
     }
   })
-  if (seen()) return
+}
+function offerGift(dlg) {
+  if (seen() || onProduct()) return
   setTimeout(() => {
-    if (seen() || dlg.open) return
+    if (seen() || dlg.open || onProduct()) return
     lenis?.stop()
     dlg.showModal()
     if (!reduce()) gsap.fromTo(dlg.querySelector('.gift-card'), { y: 40, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' })
