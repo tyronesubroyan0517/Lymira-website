@@ -95,6 +95,12 @@ After adding them, redeploy once. `/admin` shows which ones are connected.
 `ADMIN_PASSWORD=anything npm run dev`, then open http://localhost:4321/admin. Without a Blob
 token, uploads and the catalog are kept in a local `.data/` folder (ignored by git).
 
+## Meta Pixel
+
+`metaPixel` in `src/data/content.js` holds the Pixel ID (empty turns it off) and `src/scripts/pixel.js`
+does the work: page views, product views, add to cart, checkout started and real sales. It only runs on
+the live domain, and skips visitors in the UK and Europe until the site asks for cookie consent.
+
 ## Adding artwork
 
 Every image area is a labelled placeholder until its file exists. Put a file with the

@@ -10,7 +10,7 @@ import { site } from '../data/content.js'
 import { products } from '../data/store.js'
 const hasCart = products.some((p) => p.sellsHere)
 
-const { title, description, bodyClass = "", noindex = false, back = null, flora = null } = Astro.props
+const { title, description, bodyClass = "", noindex = false, back = null, flora = null, privateUrl = false } = Astro.props
 const canonical = new URL(Astro.url.pathname.replace(/\/index$/, '/'), site.domain).href
 const NAV = [
   ['/', 'Home'],
@@ -39,6 +39,7 @@ const pageTransition = {
   <title>{title}</title>
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex" />}
+  {privateUrl && <meta name="referrer" content="strict-origin" />}
   <link rel="canonical" href={canonical} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lymira Creations" />
@@ -122,8 +123,10 @@ const pageTransition = {
   <script>
     import { boot } from '../scripts/motion.js'
     import { initCart } from '../scripts/cart.js'
+    import { initPixel } from '../scripts/pixel.js'
     boot()
     initCart()
+    initPixel()
   </script>
 </body>
 </html>

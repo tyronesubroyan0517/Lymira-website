@@ -1,5 +1,6 @@
 ---
 // After Stripe Checkout the buyer lands here with their download buttons.
+import { createHash } from 'node:crypto'
 import Layout from '../layouts/Layout.astro'
 import GoldTablet from '../components/GoldTablet.astro'
 import { site } from '../data/content.js'
@@ -11,10 +12,16 @@ const order = await paidOrder(id)
 Astro.response.headers.set('Cache-Control', 'private, no-store')
 const items = order?.products || []
 const emailed = Boolean(process.env.RESEND_API_KEY) && order?.session?.customer_details?.email
+// What Meta is told about a real sale: never the session id, which opens the downloads.
+const s = order?.session
+const sale = order?.paid && !order.expired && s.livemode && items.length
+  ? { id: createHash('sha256').update(s.id).digest('hex').slice(0, 32), cents: s.amount_total, currency: s.currency.toUpperCase(), slugs: items.map((p) => p.slug).join(',') }
+  : null
 const ext = { target: '_blank', rel: 'noopener' }
 const one = items.length === 1 ? items[0] : null
 ---
-<Layout title="Thank you | Lymira Creations" description="Your Lymira Creations downloads." noindex>
+<Layout title="Thank you | Lymira Creations" description="Your Lymira Creations downloads." noindex privateUrl>
+  {sale && <div id="sale" hidden data-id={sale.id} data-cents={sale.cents} data-currency={sale.currency} data-slugs={sale.slugs} />}
   <section class="section thanks">
     <div class="wrap thanks-inner">
       {order?.paid && items.length && !order.expired ? (

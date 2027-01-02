@@ -5,6 +5,7 @@ import ProductCard from '../../components/ProductCard.astro'
 import { site, categories, shelves } from '../../data/content.js'
 import { products } from '../../data/store.js'
 import { wa } from '../../lib/assets.js'
+import { toCents } from '../../lib/store/catalog.js'
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }))
@@ -66,7 +67,7 @@ if (p.poppy)
         <div class="btn-row">
           {buy.checkout ? (
             <>
-              <button class="btn add-cart" type="button" data-add-to-cart={p.slug} data-title={p.title}><span data-label>Add to cart</span></button>
+              <button class="btn add-cart" type="button" data-add-to-cart={p.slug} data-title={p.title} data-cents={toCents(p.price)}><span data-label>Add to cart</span></button>
               <form method="post" action="/api/checkout" data-astro-reload>
                 <input type="hidden" name="slug" value={p.slug} />
                 <button class="btn btn-ghost buy-now" type="submit">{buy.label} <span class="arrow" aria-hidden="true">→</span></button>
