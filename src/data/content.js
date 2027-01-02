@@ -22,6 +22,8 @@ export const site = {
   giftForm: '',
   // The day the store opened. The story invitation counts the days since.
   founded: '2026-08-11',
+  // Meta Pixel ID (public, it is visible on every site that uses one). Empty turns it off.
+  metaPixel: '1931172271383176',
   whatsapp: 'https://wa.me/971501799508',
   email: 'hello@lymiracollective.com',
   legal: 'Lymira Creations is a trading name of Lymira FZ-LLC.',
